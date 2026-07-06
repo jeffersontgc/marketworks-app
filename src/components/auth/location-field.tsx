@@ -29,7 +29,7 @@ const LocationField: React.FC<Props> = ({ value, onChange, error }) => {
       if (status !== "granted") {
         Alert.alert(
           "Permiso denegado",
-          "Necesitamos el permiso de ubicación. Activalo en Ajustes.",
+          "Necesitamos el permiso de ubicación. Actívelo en Ajustes.",
         );
         return;
       }
@@ -42,7 +42,7 @@ const LocationField: React.FC<Props> = ({ value, onChange, error }) => {
       });
       setOpen(false);
     } catch {
-      Alert.alert("Error", "No pudimos obtener tu ubicación. Revisá los permisos.");
+      Alert.alert("Error", "No pudimos obtener su ubicación. Revise los permisos.");
     } finally {
       setLocating(false);
     }
@@ -83,15 +83,15 @@ const LocationField: React.FC<Props> = ({ value, onChange, error }) => {
       </View>
       {error ? (
         <Text className="mt-1.5 font-sans text-sm text-destructive">
-          Capturá tu ubicación para continuar.
+          Capture su ubicación para continuar.
         </Text>
       ) : null}
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Compartir tu ubicación">
+      <Modal open={open} onClose={() => setOpen(false)} title="Compartir su ubicación">
         <Text className="font-sans text-sm leading-relaxed text-ink/70">
-          Necesitamos tu ubicación para conectarte con personas y servicios
-          cercanos. No se muestra tu ubicación exacta a otros usuarios y podrás
-          gestionarla luego desde tu cuenta.
+          Necesitamos su ubicación para conectarle con personas y servicios
+          cercanos. No se muestra su ubicación exacta a otros usuarios y podrá
+          gestionarla luego desde su cuenta.
         </Text>
         <Button
           className="mt-5"

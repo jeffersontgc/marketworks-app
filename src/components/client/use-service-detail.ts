@@ -97,7 +97,7 @@ export const useServiceDetail = () => {
 
   const openContact = () => {
     if (!user?.uuid) {
-      Alert.alert("Iniciá sesión", "Iniciá sesión como cliente para contactar.");
+      Alert.alert("Inicie sesión", "Inicie sesión como cliente para contactar.");
       return;
     }
     const def = addresses.find((a: { isDefault?: boolean }) => a.isDefault);
@@ -111,7 +111,7 @@ export const useServiceDetail = () => {
 
   const handleContact = async () => {
     if (!addressUuid) {
-      Alert.alert("Elegí una dirección", "Necesitás una dirección guardada.");
+      Alert.alert("Elija una dirección", "Necesita una dirección guardada.");
       return;
     }
     try {

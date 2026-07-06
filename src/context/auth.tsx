@@ -10,6 +10,7 @@ import { useRouter } from "expo-router";
 import { getToken, setToken, clearToken } from "@/lib/auth-token";
 import { setOnUnauthenticated } from "@/lib/apollo";
 import { UserRole } from "@/graphql/enums";
+import { LOGIN_WITH_GOOGLE } from "@/utils/querys";
 import type { AuthPayload, LoginInput, RegisterInput, User } from "@/graphql/types";
 
 interface AuthResult {
@@ -21,6 +22,8 @@ interface AuthContextProps {
   user: User | null;
   loading: boolean;
   signIn: (input: LoginInput) => Promise<AuthResult>;
+  /** Inicia sesión con un idToken de Google (expo-auth-session). */
+  signInWithGoogle: (idToken: string) => Promise<AuthResult>;
   signUpClient: (input: RegisterInput) => Promise<AuthResult>;
   signUpProfessional: (input: RegisterInput) => Promise<AuthResult>;
   signOut: () => Promise<void>;
@@ -59,7 +62,6 @@ const ME_QUERY = gql`
       uuid firstname lastname email phone description
       latitude longitude pictureProfile isVerified verificationStatus
       unreadNotifications unreadMessages handlesEmergencies isBilingual languages
-      earningsThisMonth
       role { uuid value name status }
       workType { uuid name }
       city { uuid name }
@@ -90,6 +92,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     REGISTER_PROFESSIONAL_MUTATION,
   );
   const [logoutMutation] = useMutation(LOGOUT_MUTATION);
+  const [googleMutation] = useMutation(LOGIN_WITH_GOOGLE);
 
   const { data, refetch } = useQuery(ME_QUERY, {
     skip: !hasToken,
@@ -144,6 +147,15 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  const signInWithGoogle = async (idToken: string): Promise<AuthResult> => {
+    try {
+      const res = await googleMutation({ variables: { idToken } });
+      return finishAuth(res.data?.loginWithGoogle);
+    } catch (err: any) {
+      return { error: true, message: err.message || "Error al entrar con Google" };
+    }
+  };
+
   const signUpClient = async (input: RegisterInput): Promise<AuthResult> => {
     try {
       const res = await registerClientMutation({ variables: { input } });
@@ -188,6 +200,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       user,
       loading,
       signIn,
+      signInWithGoogle,
       signUpClient,
       signUpProfessional,
       signOut,

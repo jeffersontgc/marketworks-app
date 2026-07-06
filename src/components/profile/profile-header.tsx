@@ -21,7 +21,7 @@ const ProfileHeader: React.FC<Props> = ({ active }) => {
       <View>
         <Text className="font-display text-3xl text-ink">Mi perfil</Text>
         <Text className="mt-1 font-sans text-base text-ink/70">
-          Gestioná tu información, tus documentos y tu verificación.
+          Gestione su información, sus documentos y su verificación.
         </Text>
       </View>
 

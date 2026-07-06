@@ -7,6 +7,10 @@ Las variables **`EXPO_PUBLIC_*`** se embeben en el bundle (son públicas, llegan
 | `EXPO_PUBLIC_API_URL` | `http://localhost:3000` | `lib/config.ts`, `lib/upload.ts`, `messages/chat-thread.tsx` | Base URL del backend (REST `/files/uploadFile` + socket `/conversations`). |
 | `EXPO_PUBLIC_GRAPHQL_URL` | `${API_URL}/graphql` | `lib/apollo.ts`, `lib/config.ts` | Endpoint GraphQL. Solo hace falta si NO está en `{API_URL}/graphql`. |
 | `EXPO_PUBLIC_STRIPE_PRICE_ID` | — (sin default) | flujo de suscripción del profesional | Price ID del plan Pro para el checkout. |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | — (sin default) | `app/(auth)/login.tsx` (`Google.useIdTokenAuthRequest`) | OAuth Web Client ID de Google (Sign-In con `expo-auth-session`). |
+| `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` | — (sin default) | `app/(auth)/login.tsx` (`Google.useIdTokenAuthRequest`) | OAuth Android Client ID de Google (Sign-In con `expo-auth-session`). |
+
+> **Google Sign-In:** las dos vars `EXPO_PUBLIC_GOOGLE_*` habilitan el botón "Continuar con Google" del login (deps `expo-auth-session` + `expo-crypto`). Sin ellas el request no se inicializa y el botón queda deshabilitado. Ver [`auth.md`](./auth.md).
 
 ## Archivos de entorno
 

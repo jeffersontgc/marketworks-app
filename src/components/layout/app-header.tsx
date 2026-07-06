@@ -7,13 +7,12 @@ import {
   MessageSquare,
   User as UserIcon,
   LogOut,
-  Wallet,
 } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
 import { Image } from "@/tw/image";
 import { useAuth } from "@/context/auth";
 import { useGlobal } from "@/context/global";
-import { getInitials, formatCordoba } from "@/utils/utils";
+import { getInitials } from "@/utils/utils";
 
 interface Props {
   /** Prefijo de rutas del rol activo. */
@@ -50,9 +49,8 @@ const AppHeader: React.FC<Props> = ({ basePath }) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, signOut } = useAuth();
-  const { unreadNotifications, unreadMessages, earningsThisMonth } = useGlobal();
+  const { unreadNotifications, unreadMessages } = useGlobal();
   const [menuOpen, setMenuOpen] = React.useState(false);
-  const isProfessional = basePath === "/professional";
 
   const go = (path: string) => {
     setMenuOpen(false);
@@ -74,17 +72,6 @@ const AppHeader: React.FC<Props> = ({ basePath }) => {
       </Text>
 
       <View className="flex-row items-center gap-0.5">
-        {isProfessional ? (
-          <Pressable
-            onPress={() => go(`${basePath}/analytics`)}
-            className="mr-1.5 flex-row items-center gap-1.5 rounded-full bg-ink px-3 py-2 active:opacity-80"
-          >
-            <Wallet color="#ff6a4c" size={15} />
-            <Text className="font-sans-bold text-sm text-white">
-              {formatCordoba(earningsThisMonth)}
-            </Text>
-          </Pressable>
-        ) : null}
         <IconButton onPress={() => go(`${basePath}/messages`)} badge={unreadMessages}>
           <MessageSquare color="#1e1b2e" size={22} />
         </IconButton>

@@ -79,7 +79,7 @@ export const useClientBookingDetail = () => {
 
   const handleReport = async () => {
     if (!reportReason) {
-      Alert.alert("Elegí un motivo");
+      Alert.alert("Elija un motivo");
       return;
     }
     try {

@@ -1,11 +1,10 @@
 import React from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { Controller, useForm } from "react-hook-form";
 import { useQuery } from "@apollo/client";
 import { View, Text, Link } from "@/tw";
 import TextField from "@/components/ui/text-field";
 import Button from "@/components/ui/button";
+import AuthScreen from "@/components/auth/auth-screen";
 import Combobox from "@/components/ui/combobox";
 import Switch from "@/components/ui/switch";
 import LocationField from "@/components/auth/location-field";
@@ -61,26 +60,19 @@ const ProfessionalRegisterForm: React.FC = () => {
       handlesEmergencies,
     });
     setSubmitting(false);
-    if (res.error) setFormError(res.message ?? "No pudimos crear tu cuenta.");
+    if (res.error) setFormError(res.message ?? "No pudimos crear su cuenta.");
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white" style={{ flex: 1 }}>
-      <KeyboardAwareScrollView
-        contentContainerStyle={{ padding: 24 }}
-        keyboardShouldPersistTaps="handled"
-        enableOnAndroid
-        extraScrollHeight={20}
-      >
-        <View className="self-start rounded-lg bg-coral px-3 py-1">
-          <Text className="font-sans text-sm font-medium text-white">Profesional</Text>
-        </View>
-        <Text className="mt-4 font-display text-3xl text-ink">Crea tu perfil</Text>
-        <Text className="mt-2 font-sans text-base text-ink/70">
-          Completá tu información para destacar y recibir más solicitudes.
-        </Text>
+    <AuthScreen>
+      <Text className="text-center font-display text-3xl text-ink">
+        Cree su perfil
+      </Text>
+      <Text className="mt-2 text-center font-sans text-base text-ink/60">
+        Complete su información para destacar y recibir más solicitudes.
+      </Text>
 
-        <View className="mt-6 gap-4">
+      <View className="mt-8 gap-4">
           <Controller
             control={control}
             name="firstname"
@@ -174,7 +166,7 @@ const ProfessionalRegisterForm: React.FC = () => {
             options={workOptions}
             value={workTypeUuid}
             onChange={(v) => setWorkTypeUuid(v as string)}
-            placeholder="Seleccioná tu oficio"
+            placeholder="Seleccione su oficio"
           />
           <Combobox
             label="Idiomas"
@@ -182,7 +174,7 @@ const ProfessionalRegisterForm: React.FC = () => {
             options={LANGUAGES}
             value={languages}
             onChange={(v) => setLanguages(v as string[])}
-            placeholder="Agregá uno o varios"
+            placeholder="Agregue uno o varios"
           />
 
           <View className="gap-3 rounded-2xl border border-ink/10 p-4">
@@ -220,16 +212,15 @@ const ProfessionalRegisterForm: React.FC = () => {
         </View>
 
         <Text className="mt-4 text-center font-sans text-sm text-ink/55">
-          Creá tu perfil gratis · Sin comisión por trabajo
+          Cree su perfil gratis · Sin comisión por trabajo
         </Text>
         <View className="mt-6 flex-row items-center justify-center gap-1">
-          <Text className="font-sans text-sm text-ink/70">¿Ya tenés cuenta?</Text>
+          <Text className="font-sans text-sm text-ink/70">¿Ya tiene cuenta?</Text>
           <Link href="/login" className="font-sans text-sm font-bold text-coral">
-            Iniciá sesión
+            Inicie sesión
           </Link>
         </View>
-      </KeyboardAwareScrollView>
-    </SafeAreaView>
+    </AuthScreen>
   );
 };
 

@@ -430,7 +430,7 @@ const ChatThread: React.FC = () => {
             <TextInput
               value={text}
               onChangeText={setText}
-              placeholder={uploading ? "Subiendo archivo…" : "Escribí un mensaje…"}
+              placeholder={uploading ? "Subiendo archivo…" : "Escriba un mensaje…"}
               placeholderTextColor="#1e1b2e66"
               multiline
               editable={!uploading}

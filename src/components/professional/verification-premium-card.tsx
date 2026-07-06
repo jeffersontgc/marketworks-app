@@ -13,7 +13,7 @@ const VerificationPremiumCard: React.FC<{ className?: string }> = ({ className }
         Verificación profesional
       </Text>
       <Text className="mt-1 font-sans text-sm text-white/70">
-        Subí tus documentos y, con el plan Pro activo, solicitá la verificación
+        Suba sus documentos y, con el plan Pro activo, solicite la verificación
         para destacar y generar más confianza.
       </Text>
     </View>

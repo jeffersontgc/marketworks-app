@@ -95,7 +95,7 @@ const ServiceAttributesForm: React.FC<Props> = ({ workUuid, value, onChange }) =
         <View className="flex-row items-center gap-2">
           <Sparkles color="#ff6a4c" size={16} />
           <Text className="font-sans text-sm font-bold text-ink">
-            Detalles de tu especialidad
+            Detalles de su especialidad
           </Text>
           <Text className="ml-auto font-sans text-sm text-ink/60">{percent}%</Text>
         </View>
@@ -103,7 +103,7 @@ const ServiceAttributesForm: React.FC<Props> = ({ workUuid, value, onChange }) =
           <View className="h-full rounded-full bg-coral" style={{ width: `${percent}%` }} />
         </View>
         <Text className="mt-2 font-sans text-xs text-ink/60">
-          Es opcional, pero entre más detalles, más y mejores clientes te encuentran.
+          Es opcional, pero entre más detalles, más y mejores clientes lo encuentran.
         </Text>
       </View>
 
@@ -160,7 +160,7 @@ const ServiceAttributesForm: React.FC<Props> = ({ workUuid, value, onChange }) =
               label={a.label}
               isMulti={isMulti}
               options={options}
-              placeholder="Seleccioná…"
+              placeholder="Seleccione…"
               value={isMulti ? (v?.optionValues ?? []) : (v?.optionValues?.[0] ?? "")}
               onChange={(val) =>
                 setValue(a.key, {

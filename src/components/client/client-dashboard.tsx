@@ -260,7 +260,7 @@ const ClientDashboard: React.FC = () => {
   if (loading && bookings.length === 0) {
     return (
       <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
-        <Loader label="Cargando tu panel…" className="flex-1" />
+        <Loader label="Cargando su panel…" className="flex-1" />
       </SafeAreaView>
     );
   }
@@ -277,7 +277,7 @@ const ClientDashboard: React.FC = () => {
               {user?.firstname} {user?.lastname}
             </Text>
             <Text className="mt-1 font-sans text-base text-ink/70">
-              Encuentra y contrata profesionales de confianza cerca de ti.
+              Encuentre y contrate profesionales de confianza cerca de usted.
             </Text>
           </View>
           <Button onPress={() => router.push("/client/explore")}>
@@ -403,14 +403,14 @@ const ClientDashboard: React.FC = () => {
         ) : (
           <View className="rounded-3xl bg-ink p-6">
             <View className="self-start rounded-lg bg-coral px-3 py-1">
-              <Text className="font-sans text-sm text-white">Empieza aquí</Text>
+              <Text className="font-sans text-sm text-white">Empiece aquí</Text>
             </View>
             <Text className="mt-3 font-display text-2xl text-white">
-              ¿Qué necesitas resolver hoy?
+              ¿Qué necesita resolver hoy?
             </Text>
             <Text className="mt-2 font-sans text-sm text-white/70">
-              Explorá profesionales verificados por oficio y ubicación, negociá
-              por chat y contratá sin sustos.
+              Explore profesionales verificados por oficio y ubicación, negocie
+              por chat y contrate sin sustos.
             </Text>
             <Button
               variant="accent"
@@ -487,7 +487,7 @@ const ClientDashboard: React.FC = () => {
             </View>
           ) : (
             <Text className="mt-4 rounded-2xl border border-dashed border-ink/15 p-6 text-center font-sans text-sm text-ink/55">
-              {hero ? "No tenés otras reservas activas." : "Todavía no tenés reservas activas."}
+              {hero ? "No tiene otras reservas activas." : "Todavía no tiene reservas activas."}
             </Text>
           )}
         </View>
@@ -500,7 +500,7 @@ const ClientDashboard: React.FC = () => {
               <Text className="font-display text-base text-ink">Pendientes de reseña</Text>
             </View>
             <Text className="mt-1 font-sans text-xs text-ink/55">
-              Calificá tu experiencia y ayudá a otros clientes.
+              Califique su experiencia y ayude a otros clientes.
             </Text>
             <View className="mt-3 gap-2">
               {pendingReview.slice(0, 3).map((b) => (
@@ -586,7 +586,7 @@ const ClientDashboard: React.FC = () => {
             <QuickLink
               icon={Search}
               label="Explorar"
-              desc="Buscá profesionales"
+              desc="Busque profesionales"
               onPress={() => router.push("/client/explore")}
             />
             <QuickLink
@@ -600,7 +600,7 @@ const ClientDashboard: React.FC = () => {
             <QuickLink
               icon={MessageSquare}
               label="Mensajes"
-              desc="Tus conversaciones"
+              desc="Sus conversaciones"
               badge={unreadMessages}
               onPress={() => router.push("/client/messages")}
             />

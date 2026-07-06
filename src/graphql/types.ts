@@ -33,7 +33,6 @@ export interface User {
   verificationStatus?: VerificationStatus | string | null;
   unreadNotifications?: number | null;
   unreadMessages?: number | null;
-  earningsThisMonth?: number | null;
   handlesEmergencies?: boolean | null;
   isBilingual?: boolean | null;
   languages?: string[] | null;

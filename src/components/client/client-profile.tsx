@@ -66,7 +66,7 @@ const ClientProfile: React.FC = () => {
         <View>
           <Text className="font-display text-3xl text-ink">Mi perfil</Text>
           <Text className="mt-1 font-sans text-base text-ink/70">
-            Tus datos y direcciones para contratar más rápido.
+            Sus datos y direcciones para contratar más rápido.
           </Text>
         </View>
 
@@ -120,7 +120,7 @@ const ClientProfile: React.FC = () => {
                 Mis direcciones
               </Text>
               <Text className="mt-0.5 font-sans text-sm text-ink/60">
-                Las usás al contratar para indicar dónde es el trabajo.
+                Las usa al contratar para indicar dónde es el trabajo.
               </Text>
             </View>
             <Button variant="secondary" onPress={openCreate}>
@@ -131,7 +131,7 @@ const ClientProfile: React.FC = () => {
 
           {addresses.length === 0 ? (
             <Text className="font-sans text-sm text-ink/55">
-              Aún no tenés direcciones guardadas.
+              Aún no tiene direcciones guardadas.
             </Text>
           ) : (
             <View className="gap-3">
@@ -285,7 +285,7 @@ const ClientProfile: React.FC = () => {
         title="Eliminar dirección"
       >
         <Text className="font-sans text-sm text-ink/70">
-          ¿Seguro que querés eliminar{" "}
+          ¿Seguro que quiere eliminar{" "}
           <Text className="font-bold text-ink">
             {deleteTarget?.label || "esta dirección"}
           </Text>

@@ -96,7 +96,7 @@ export const useClientProfile = () => {
       if (status !== "granted") {
         Alert.alert(
           "Permiso denegado",
-          "Necesitamos el permiso de ubicación. Activalo en Ajustes.",
+          "Necesitamos el permiso de ubicación. Actívelo en Ajustes.",
         );
         return;
       }
@@ -108,7 +108,7 @@ export const useClientProfile = () => {
         longitude: pos.coords.longitude,
       });
     } catch {
-      Alert.alert("Error", "No pudimos obtener tu ubicación. Revisá los permisos.");
+      Alert.alert("Error", "No pudimos obtener su ubicación. Revise los permisos.");
     } finally {
       setLocating(false);
     }
@@ -134,7 +134,7 @@ export const useClientProfile = () => {
 
   const saveAddress = async () => {
     if (!loc) {
-      Alert.alert("Falta la ubicación", "Capturá la ubicación de la dirección.");
+      Alert.alert("Falta la ubicación", "Capture la ubicación de la dirección.");
       return;
     }
     setSavingAddr(true);

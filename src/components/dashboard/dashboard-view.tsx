@@ -134,7 +134,7 @@ const DashboardView: React.FC = () => {
     return (
       <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
         <AppHeader basePath="/professional" />
-        <Loader label="Cargando tu panel…" className="flex-1" />
+        <Loader label="Cargando su panel…" className="flex-1" />
       </SafeAreaView>
     );
   }
@@ -160,7 +160,7 @@ const DashboardView: React.FC = () => {
             {user?.firstname} {user?.lastname}
           </Text>
           <Text className="mt-1 font-sans text-base text-ink/70">
-            Esto es lo que necesitás atender hoy.
+            Esto es lo que necesita atender hoy.
           </Text>
         </View>
 
@@ -202,10 +202,10 @@ const DashboardView: React.FC = () => {
           ) : (
             <View className="rounded-3xl border border-dashed border-ink/15 bg-white p-6">
               <Text className="font-sans-bold text-ink">
-                No tenés trabajos para hoy
+                No tiene trabajos para hoy
               </Text>
               <Text className="mt-1 font-sans text-sm text-ink/60">
-                Publicá o activá tus servicios para recibir nuevas reservas.
+                Publique o active sus servicios para recibir nuevas reservas.
               </Text>
               <Button
                 variant="secondary"
@@ -225,7 +225,7 @@ const DashboardView: React.FC = () => {
               <Coins color="#1e1b2e" size={24} />
             </View>
             <Text className="mt-4 font-sans text-sm font-bold uppercase text-coral">
-              Tus ingresos
+              Sus ingresos
             </Text>
             <Text className="mt-3 font-display text-4xl text-coral">
               {formatCordoba(pendingEarnings)}
@@ -257,10 +257,10 @@ const DashboardView: React.FC = () => {
               <Text className="font-sans text-xs font-medium text-ink">Plan Pro</Text>
             </View>
             <Text className="mt-2 font-display text-xl text-white">
-              Tu resumen de ingresos
+              Su resumen de ingresos
             </Text>
             <Text className="mt-1 font-sans text-sm text-white/70">
-              Con Pro ves cuánto tenés por cobrar, lo cobrado del mes y tu agenda
+              Con Pro ve cuánto tiene por cobrar, lo cobrado del mes y su agenda
               completa de un vistazo.
             </Text>
             <Button
@@ -278,7 +278,7 @@ const DashboardView: React.FC = () => {
           <View className="rounded-3xl border border-ink/10 bg-white p-5">
             <View className="flex-row items-center justify-between">
               <View>
-                <Text className="font-display text-lg text-ink">Tu agenda</Text>
+                <Text className="font-display text-lg text-ink">Su agenda</Text>
                 <Text className="font-sans text-sm text-ink/55">
                   Próximos trabajos por atender
                 </Text>
@@ -319,7 +319,7 @@ const DashboardView: React.FC = () => {
               </View>
             ) : (
               <Text className="mt-4 font-sans text-sm text-ink/55">
-                No tenés trabajos agendados por ahora.
+                No tiene trabajos agendados por ahora.
               </Text>
             )}
           </View>
@@ -347,9 +347,9 @@ const DashboardView: React.FC = () => {
             className="flex-row items-center justify-between rounded-3xl border border-ink/10 bg-white p-5 active:opacity-90"
           >
             <View className="flex-1">
-              <Text className="font-sans font-bold text-ink">Gestioná tus reservas</Text>
+              <Text className="font-sans font-bold text-ink">Gestione sus reservas</Text>
               <Text className="mt-1 font-sans text-sm text-ink/65">
-                Aceptá, actualizá y completá tus trabajos.
+                Acepte, actualice y complete sus trabajos.
               </Text>
             </View>
             <View className="h-10 w-10 items-center justify-center rounded-full bg-coral">
@@ -368,11 +368,11 @@ const DashboardView: React.FC = () => {
           >
             <View className="flex-1">
               <Text className="font-sans font-bold text-ink">
-                {hasActiveSubscription ? "Revisá tus estadísticas" : "Completá tu perfil"}
+                {hasActiveSubscription ? "Revise sus estadísticas" : "Complete su perfil"}
               </Text>
               <Text className="mt-1 font-sans text-sm text-ink/65">
                 {hasActiveSubscription
-                  ? "Mirá tu tendencia de ingresos y reputación."
+                  ? "Mire su tendencia de ingresos y reputación."
                   : "Un perfil verificado consigue más clientes."}
               </Text>
             </View>

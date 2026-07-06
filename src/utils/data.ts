@@ -256,22 +256,22 @@ export const PRO_HIGHLIGHTS: { icon: LucideIcon; title: string; desc: string }[]
   {
     icon: InfinityIcon,
     title: "Trabajos ilimitados",
-    desc: "Acepta todos los clientes que quieras, sin el tope de 3 al mes.",
+    desc: "Acepte todos los clientes que quiera, sin el tope de 3 al mes.",
   },
   {
     icon: Sparkles,
     title: "Aparece primero",
-    desc: "Posicionamiento destacado en las búsquedas de tu zona.",
+    desc: "Posicionamiento destacado en las búsquedas de su zona.",
   },
   {
     icon: TrendingUp,
     title: "Estadísticas",
-    desc: "Mide tus ingresos, conversión y reputación.",
+    desc: "Mida sus ingresos, conversión y reputación.",
   },
   {
     icon: Headphones,
     title: "Soporte prioritario",
-    desc: "Te atendemos antes que al resto.",
+    desc: "Le atendemos antes que al resto.",
   },
 ];
 
@@ -280,7 +280,7 @@ export type PlanCellValue = string | boolean;
 export const PLAN_COMPARISON: { feature: string; free: PlanCellValue; pro: PlanCellValue }[] = [
   { feature: "Trabajos al mes", free: "3", pro: "Ilimitados" },
   { feature: "Posicionamiento en búsquedas", free: "Normal", pro: "Destacado" },
-  { feature: "Estadísticas de tu negocio", free: false, pro: true },
+  { feature: "Estadísticas de su negocio", free: false, pro: true },
   { feature: "Soporte", free: "Estándar", pro: "Prioritario" },
   { feature: "Comisión por trabajo", free: "0%", pro: "0%" },
   { feature: "Perfil verificado", free: true, pro: true },

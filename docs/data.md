@@ -11,6 +11,8 @@ Cliente Apollo v3 (`@apollo/client ^3.14`), montado con `ApolloProvider` normal 
 
 > v1 **no refresca** el token: ante `UNAUTHENTICATED` cierra sesión. Ver el TODO de refresh en [`auth.md`](./auth.md).
 
+> **Los contextos (`src/context/`) no guardan data de servidor cruda** (reservas, servicios, etc.): eso vive en la caché de Apollo. Los contextos solo exponen identidad (`auth`), señales de UI (`global`) y algún estado transversal derivado del perfil (`professional`: suscripción/documentos; `client`: ubicación). Ver [`architecture.md`](./architecture.md).
+
 ## Endpoints (`src/lib/config.ts`)
 
 ```ts
@@ -31,8 +33,9 @@ Documentos exportados en `UPPER_SNAKE_CASE`, agrupados por módulo con comentari
 - `// ─── Estadísticas ───`: `BASIC_ANALYTICS`, `PRO_ANALYTICS`.
 - `// ─── Cobertura ───`: `MY_COVERAGES`, `CREATE_COVERAGE`, `UPDATE_COVERAGE`, `REMOVE_COVERAGE`.
 - `// ─── Suscripción (Stripe) ───`: `CREATE_CHECKOUT_SESSION`, `CREATE_CUSTOMER_PORTAL`.
+- `// ─── Auth: reset de contraseña + Google ───`: `REQUEST_PASSWORD_RESET`, `RESET_PASSWORD`, `LOGIN_WITH_GOOGLE`.
 
-Operaciones ligadas a un solo contexto van inline con `gql`: `context/auth.tsx` (login/registerClient/registerProfessional/logout/me/myDocuments) y `components/messages/chat-thread.tsx` (`ConversationDetail`, `MarkConversationAsRead`, `RespondToOffer`).
+Operaciones ligadas a un solo contexto van inline con `gql`: `context/auth.tsx` (login/registerClient/registerProfessional/logout/me), `context/professional.tsx` (`myDocuments`) y `components/messages/chat-thread.tsx` (`ConversationDetail`, `MarkConversationAsRead`, `RespondToOffer`).
 
 ```tsx
 import { useQuery } from "@apollo/client";

@@ -22,6 +22,7 @@ import Button from "@/components/ui/button";
 import Loader from "@/components/ui/loader";
 import AppHeader from "@/components/layout/app-header";
 import { useAnalytics } from "@/components/analytics/use-analytics";
+import ChartCard from "./chart-card";
 
 const INK = "#1e1b2e";
 const CORAL = "#ff6a4c";
@@ -38,18 +39,6 @@ const Kpi: React.FC<{ icon: LucideIcon; label: string; value: string }> = ({
     </View>
     <Text className="mt-4 font-display text-2xl text-ink">{value}</Text>
     <Text className="mt-1 font-sans text-sm text-ink/60">{label}</Text>
-  </View>
-);
-
-const ChartCard: React.FC<{
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
-}> = ({ title, subtitle, children }) => (
-  <View className="rounded-3xl border border-ink/10 bg-white p-6">
-    <Text className="font-sans text-lg font-bold text-ink">{title}</Text>
-    <Text className="mt-0.5 font-sans text-sm text-ink/55">{subtitle}</Text>
-    <View className="mt-6">{children}</View>
   </View>
 );
 
@@ -106,7 +95,7 @@ const AnalyticsView: React.FC = () => {
         <View>
           <Text className="font-display text-3xl text-ink">Estadísticas</Text>
           <Text className="mt-1 font-sans text-base text-ink/70">
-            Mide tu desempeño y haz crecer tu negocio.
+            Mida su desempeño y haga crecer su negocio.
           </Text>
         </View>
 
@@ -154,7 +143,7 @@ const AnalyticsView: React.FC = () => {
             {/* Conversión de negociación */}
             <ChartCard
               title="Conversión de negociación"
-              subtitle="Qué tan seguido tus chats terminan en contratación"
+              subtitle="Qué tan seguido sus chats terminan en contratación"
             >
               <View className="flex-row items-center gap-6">
                 <PieChart
@@ -208,7 +197,7 @@ const AnalyticsView: React.FC = () => {
             {trend.length > 0 ? (
               <ChartCard
                 title="Tendencia de ingresos"
-                subtitle="Lo que has ganado mes a mes en los últimos meses"
+                subtitle="Lo que ha ganado mes a mes en los últimos meses"
               >
                 <LineChart
                   areaChart
@@ -352,7 +341,10 @@ const AnalyticsView: React.FC = () => {
             </ChartCard>
 
             {/* Reputación */}
-            <ChartCard title="Reputación" subtitle="Distribución de tus reseñas">
+            <ChartCard
+              title="Reputación"
+              subtitle="Distribución de sus reseñas"
+            >
               <View className="flex-row items-center gap-6">
                 <PieChart
                   donut
@@ -390,8 +382,8 @@ const AnalyticsView: React.FC = () => {
               </Text>
               <Text className="mt-2 font-sans text-sm text-white/65">
                 {rep.mostProfitableServiceName
-                  ? "Es el servicio que más ingresos te ha generado. Considera destacarlo y mantener tu disponibilidad."
-                  : "Cuando completes más trabajos, aquí verás cuál es tu servicio más rentable."}
+                  ? "Es el servicio que más ingresos le ha generado. Considere destacarlo y mantener su disponibilidad."
+                  : "Cuando complete más trabajos, aquí verá cuál es su servicio más rentable."}
               </Text>
             </View>
           </>
@@ -409,12 +401,12 @@ const AnalyticsView: React.FC = () => {
                   </Text>
                 </View>
                 <Text className="mt-2 font-display text-xl text-white">
-                  Desbloquea las estadísticas avanzadas
+                  Desbloquee las estadísticas avanzadas
                 </Text>
                 <Text className="mt-1 font-sans text-sm text-white/70">
-                  Con Pro accedes a tu tendencia de ingresos mes a mes, el embudo
-                  de negociación, tu servicio más rentable, ingreso promedio por
-                  trabajo y gráficas de tu reputación.
+                  Con Pro accede a su tendencia de ingresos mes a mes, el embudo
+                  de negociación, su servicio más rentable, ingreso promedio por
+                  trabajo y gráficas de su reputación.
                 </Text>
               </View>
             </View>

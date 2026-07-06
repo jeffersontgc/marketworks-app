@@ -168,7 +168,7 @@ const NotificationsView: React.FC<Props> = ({ basePath }) => {
       <View>
         <Text className="font-display text-3xl text-ink">Notificaciones</Text>
         <Text className="mt-1 font-sans text-base text-ink/70">
-          Mensajes, reseñas y novedades de tu cuenta.
+          Mensajes, reseñas y novedades de su cuenta.
         </Text>
       </View>
       {hasUnread ? (
@@ -223,7 +223,7 @@ const NotificationsView: React.FC<Props> = ({ basePath }) => {
             </View>
             <Text className="mt-3 font-sans font-bold text-ink">
               {notifications.length === 0
-                ? "No tenés notificaciones"
+                ? "No tiene notificaciones"
                 : "Sin notificaciones ese día"}
             </Text>
           </View>

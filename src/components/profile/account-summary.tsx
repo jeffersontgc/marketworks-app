@@ -31,8 +31,8 @@ const AccountSummary: React.FC = () => {
           </Text>
           <Text className="font-sans text-sm text-white/65">
             {hasActiveSubscription
-              ? "Gestioná tu suscripción."
-              : "Mejorá a Pro para crecer tu negocio."}
+              ? "Gestione su suscripción."
+              : "Mejore a Pro para crecer su negocio."}
           </Text>
         </View>
         <ChevronRight color="#ffffff99" size={18} />

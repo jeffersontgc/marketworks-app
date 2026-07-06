@@ -28,7 +28,7 @@ const bookingHint = (b: ClientBookingRow) => {
   if (PIN_BOOKING_STATUSES.has(b.status))
     return { icon: KeyRound, text: "PIN listo para iniciar" };
   if (b.status === BookingStatus.Completed && !b.review)
-    return { icon: Star, text: "Calificá tu experiencia" };
+    return { icon: Star, text: "Califique su experiencia" };
   return null;
 };
 
@@ -43,7 +43,7 @@ const BookingsManager: React.FC = () => {
       <View>
         <Text className="font-display text-3xl text-ink">Mis reservas</Text>
         <Text className="mt-1 font-sans text-base text-ink/70">
-          Seguí el estado de los servicios que contrataste.
+          Siga el estado de los servicios que contrató.
         </Text>
       </View>
       <FlatList
@@ -84,7 +84,7 @@ const BookingsManager: React.FC = () => {
     return (
       <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
         <View className="p-5">{Header}</View>
-        <Loader label="Cargando tus reservas…" className="flex-1" />
+        <Loader label="Cargando sus reservas…" className="flex-1" />
       </SafeAreaView>
     );
   }
@@ -105,13 +105,13 @@ const BookingsManager: React.FC = () => {
             </View>
             <Text className="mt-4 font-sans font-bold text-ink">
               {bookings.length === 0
-                ? "Todavía no tenés reservas"
+                ? "Todavía no tiene reservas"
                 : "No hay reservas en este filtro"}
             </Text>
             {bookings.length === 0 ? (
               <>
                 <Text className="mt-1 text-center font-sans text-sm text-ink/60">
-                  Explorá profesionales y contactá a uno para empezar.
+                  Explore profesionales y contacte a uno para empezar.
                 </Text>
                 <Button
                   className="mt-6"

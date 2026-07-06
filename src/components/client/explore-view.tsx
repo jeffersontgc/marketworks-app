@@ -21,7 +21,7 @@ const ExploreView: React.FC = () => {
       <View>
         <Text className="font-display text-3xl text-ink">Explorar</Text>
         <Text className="mt-1 font-sans text-base text-ink/70">
-          Filtrá por oficio, verificación, experiencia, especialidad y más.
+          Filtre por oficio, verificación, experiencia, especialidad y más.
         </Text>
       </View>
 
@@ -99,7 +99,7 @@ const ExploreView: React.FC = () => {
             <View className="mt-8 items-center rounded-3xl border border-dashed border-ink/15 bg-white p-10">
               <Text className="font-sans font-bold text-ink">Sin resultados</Text>
               <Text className="mt-1 text-center font-sans text-sm text-ink/60">
-                Probá con menos filtros o cambiá el oficio.
+                Pruebe con menos filtros o cambie el oficio.
               </Text>
               {f.chips.length > 0 && (
                 <Button variant="secondary" className="mt-4" onPress={f.clearAll}>

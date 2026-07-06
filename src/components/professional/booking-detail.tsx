@@ -306,7 +306,7 @@ const BookingDetail: React.FC = () => {
       {/* Modal PIN */}
       <Modal open={pinOpen} onClose={() => setPinOpen(false)} title="Iniciar trabajo">
         <Text className="font-sans text-sm text-ink/70">
-          Pedile al cliente el PIN de inicio e ingresalo para comenzar.
+          Pídale al cliente el PIN de inicio e ingréselo para comenzar.
         </Text>
         <TextInput
           value={pin}

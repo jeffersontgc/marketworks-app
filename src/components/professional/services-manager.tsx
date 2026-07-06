@@ -29,7 +29,7 @@ const ServicesManager: React.FC = () => {
         </Button>
       </View>
       <Text className="font-sans text-base text-ink/70">
-        Publicá lo que ofrecés para que los clientes te contraten.
+        Publique lo que ofrece para que los clientes lo contraten.
       </Text>
     </View>
   );
@@ -38,7 +38,7 @@ const ServicesManager: React.FC = () => {
     return (
       <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
         <View className="p-5">{Header}</View>
-        <Loader label="Cargando tus servicios…" className="flex-1" />
+        <Loader label="Cargando sus servicios…" className="flex-1" />
       </SafeAreaView>
     );
   }
@@ -58,10 +58,10 @@ const ServicesManager: React.FC = () => {
               <Briefcase color="#1e1b2e66" size={28} />
             </View>
             <Text className="mt-4 font-sans font-bold text-ink">
-              Aún no tenés servicios
+              Aún no tiene servicios
             </Text>
             <Text className="mt-1 text-center font-sans text-sm text-ink/60">
-              Publicá tu primer servicio con su precio para empezar a recibir
+              Publique su primer servicio con su precio para empezar a recibir
               clientes.
             </Text>
             <Button
@@ -136,7 +136,7 @@ const ServicesManager: React.FC = () => {
         title="Eliminar servicio"
       >
         <Text className="font-sans text-sm text-ink/70">
-          ¿Seguro que querés eliminar{" "}
+          ¿Seguro que quiere eliminar{" "}
           <Text className="font-bold text-ink">{deleteTarget?.title}</Text>? Esta
           acción no se puede deshacer.
         </Text>

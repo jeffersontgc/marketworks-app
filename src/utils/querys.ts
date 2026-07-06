@@ -621,6 +621,50 @@ export const REMOVE_SERVICE = gql`
   }
 `;
 
+// ─── Auth: reset de contraseña + Google ─────────────────────────────────────
+
+export const REQUEST_PASSWORD_RESET = gql`
+  mutation RequestPasswordReset($email: String!) {
+    requestPasswordReset(email: $email) {
+      status
+      message
+    }
+  }
+`;
+
+export const RESET_PASSWORD = gql`
+  mutation ResetPassword(
+    $email: String!
+    $code: String!
+    $newPassword: String!
+  ) {
+    resetPassword(email: $email, code: $code, newPassword: $newPassword) {
+      status
+      message
+    }
+  }
+`;
+
+export const LOGIN_WITH_GOOGLE = gql`
+  mutation LoginWithGoogle($idToken: String!) {
+    loginWithGoogle(idToken: $idToken) {
+      accessToken
+      user {
+        uuid
+        email
+        firstname
+        lastname
+        role {
+          uuid
+          value
+          name
+          status
+        }
+      }
+    }
+  }
+`;
+
 // ─── Estadísticas (analytics) ───────────────────────────────────────────────
 
 /** KPIs básicos (disponibles en todos los planes). */

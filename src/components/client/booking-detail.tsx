@@ -229,7 +229,7 @@ const BookingDetail: React.FC = () => {
                   ))}
               </View>
               <Text className="mt-4 text-center font-sans text-sm text-ink/60">
-                Dale este PIN al profesional cuando llegue para iniciar el trabajo.
+                Déle este PIN al profesional cuando llegue para iniciar el trabajo.
               </Text>
             </View>
           </View>
@@ -300,7 +300,7 @@ const BookingDetail: React.FC = () => {
         {/* Reseña existente */}
         {booking.review ? (
           <View className="rounded-3xl border border-ink/10 bg-white p-5">
-            <Text className="font-sans text-sm font-bold text-ink">Tu reseña</Text>
+            <Text className="font-sans text-sm font-bold text-ink">Su reseña</Text>
             <View className="mt-2 flex-row gap-0.5">
               {[1, 2, 3, 4, 5].map((i) => (
                 <Star
@@ -362,10 +362,10 @@ const BookingDetail: React.FC = () => {
             </View>
             <View className="flex-1">
               <Text className="font-sans text-sm font-bold text-ink">
-                ¿Tuviste un problema?
+                ¿Tuvo un problema?
               </Text>
               <Text className="font-sans text-xs text-ink/55">
-                Reportá al profesional y lo revisamos de forma confidencial.
+                Reporte al profesional y lo revisamos de forma confidencial.
               </Text>
             </View>
           </View>
@@ -381,7 +381,7 @@ const BookingDetail: React.FC = () => {
       {/* Modal cancelar */}
       <Modal open={cancelOpen} onClose={() => setCancelOpen(false)} title="Cancelar reserva">
         <Text className="font-sans text-sm text-ink/70">
-          ¿Seguro que querés cancelar esta reserva? No se puede deshacer.
+          ¿Seguro que quiere cancelar esta reserva? No se puede deshacer.
         </Text>
         <View className="mt-5 gap-3">
           <Button fullWidth loading={cancelling} loadingText="Cancelando…" onPress={handleCancel}>
@@ -395,7 +395,7 @@ const BookingDetail: React.FC = () => {
 
       {/* Modal reseña */}
       <Modal open={reviewOpen} onClose={() => setReviewOpen(false)} title="Calificar al profesional">
-        <Text className="font-sans text-sm text-ink/70">¿Cómo fue tu experiencia?</Text>
+        <Text className="font-sans text-sm text-ink/70">¿Cómo fue su experiencia?</Text>
         <View className="mt-3 flex-row gap-1.5">
           {[1, 2, 3, 4, 5].map((i) => (
             <Pressable key={i} onPress={() => setRating(i)}>
@@ -409,7 +409,7 @@ const BookingDetail: React.FC = () => {
         </View>
         <TextInput
           multiline
-          placeholder="Contá cómo te fue (opcional)"
+          placeholder="Cuente cómo le fue (opcional)"
           placeholderTextColor="#1e1b2e66"
           value={comment}
           onChangeText={setComment}
@@ -434,7 +434,7 @@ const BookingDetail: React.FC = () => {
           options={REPORT_REASONS}
           value={reportReason}
           onChange={(v) => setReportReason(v as string)}
-          placeholder="Elegí un motivo"
+          placeholder="Elija un motivo"
         />
         <TextInput
           multiline

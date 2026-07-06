@@ -41,12 +41,12 @@ Reglas funcionales que el código y la UI deben respetar. Son **idénticas a la 
 
 ## Suscripción (plan Pro)
 
-- `hasActiveSubscription` es `true` si `subscription.status ∈ {ACTIVE, TRIALING}` (`useAuth`).
+- `hasActiveSubscription` es `true` si `subscription.status ∈ {ACTIVE, TRIALING}` (`useProfessional()` — antes en `useAuth`).
 - Free: tope de 3 trabajos/mes, posicionamiento normal, 0% comisión. Pro: trabajos ilimitados, aparece primero, estadísticas, soporte prioritario (`PRO_HIGHLIGHTS`, `PLAN_COMPARISON` en `utils/data.ts`).
 - El checkout/portal de Stripe se abre con `expo-web-browser` (`CREATE_CHECKOUT_SESSION` / `CREATE_CUSTOMER_PORTAL`).
 
 ## Copy y moneda
 
-- Tratamiento de **"tú/vos"** (voseo) en la interfaz general; **3ª persona** solo en los labels de atributos.
+- Tratamiento formal de **"usted"** en toda la interfaz (se migró el voseo); los labels de atributos van en **3ª persona / usted**.
 - Sin cifras inventadas de usuarios/ventas; diferenciadores verificables ("0 comisiones", "trabajos ilimitados").
 - Precios en córdobas: `formatPrice` / `formatCordoba` (`utils/utils.ts`) formatean `NIO` como `C$`; "A convenir" (`NEGOTIABLE_PRICE`) o sin precio base se muestra como texto.

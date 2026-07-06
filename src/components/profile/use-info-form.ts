@@ -85,7 +85,7 @@ export const useInfoForm = () => {
   const handlePhoto = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
-      Alert.alert("Permiso requerido", "Necesitamos acceso a tus fotos.");
+      Alert.alert("Permiso requerido", "Necesitamos acceso a sus fotos.");
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -114,7 +114,7 @@ export const useInfoForm = () => {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert("Permiso denegado", "Activá el permiso de ubicación en Ajustes.");
+        Alert.alert("Permiso denegado", "Active el permiso de ubicación en Ajustes.");
         return;
       }
       const pos = await Location.getCurrentPositionAsync({
@@ -125,7 +125,7 @@ export const useInfoForm = () => {
         longitude: pos.coords.longitude,
       });
     } catch {
-      Alert.alert("Error", "No pudimos obtener tu ubicación.");
+      Alert.alert("Error", "No pudimos obtener su ubicación.");
     } finally {
       setLocating(false);
     }

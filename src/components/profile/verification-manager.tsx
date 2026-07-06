@@ -35,7 +35,7 @@ const BENEFITS: { icon: LucideIcon; title: string; desc: string }[] = [
   },
   {
     icon: Search,
-    title: "Aparecés primero",
+    title: "Aparece primero",
     desc: "Los perfiles verificados tienen prioridad en las búsquedas.",
   },
   {
@@ -46,7 +46,7 @@ const BENEFITS: { icon: LucideIcon; title: string; desc: string }[] = [
   {
     icon: Star,
     title: "Mayor reputación",
-    desc: "Refuerza tus reseñas con el respaldo de MarketWorks.",
+    desc: "Refuerce sus reseñas con el respaldo de MarketWorks.",
   },
 ];
 
@@ -86,10 +86,10 @@ const VerificationManager: React.FC = () => {
           <VerifiedCheck verified size="md" />
           <View className="flex-1">
             <Text className="font-display text-xl text-white">
-              Tu perfil está verificado
+              Su perfil está verificado
             </Text>
             <Text className="mt-1 font-sans text-sm text-white/70">
-              Disfrutás de todos los beneficios de un perfil verificado.
+              Disfruta de todos los beneficios de un perfil verificado.
             </Text>
           </View>
         </View>
@@ -103,7 +103,7 @@ const VerificationManager: React.FC = () => {
               Solicitud en revisión
             </Text>
             <Text className="mt-1 font-sans text-sm text-ink/70">
-              Estamos revisando tus documentos. Te avisamos pronto.
+              Estamos revisando sus documentos. Le avisamos pronto.
             </Text>
           </View>
         </View>
@@ -115,10 +115,10 @@ const VerificationManager: React.FC = () => {
             </View>
             <View className="flex-1">
               <Text className="font-display text-xl text-ink">
-                Tu perfil aún no está verificado
+                Su perfil aún no está verificado
               </Text>
               <Text className="mt-1 font-sans text-sm text-ink/70">
-                Verificate para generar más confianza y conseguir más clientes.
+                Verifíquese para generar más confianza y conseguir más clientes.
               </Text>
             </View>
           </View>
@@ -157,7 +157,7 @@ const VerificationManager: React.FC = () => {
       {/* Modal de solicitud */}
       <Modal open={open} onClose={() => setOpen(false)} title="Solicitar verificación">
         <Text className="font-sans text-sm text-ink/70">
-          Para verificar tu cuenta necesitás cumplir con lo siguiente:
+          Para verificar su cuenta necesita cumplir con lo siguiente:
         </Text>
         <View className="mt-4 gap-3">
           {[
@@ -186,8 +186,8 @@ const VerificationManager: React.FC = () => {
         {!canRequest ? (
           <Text className="mt-4 rounded-2xl bg-mist p-4 font-sans text-sm text-ink/70">
             {!hasActiveSubscription
-              ? "Activá el plan Pro y subí tus documentos para solicitar la verificación."
-              : "Subí al menos un documento en Documentos para continuar."}
+              ? "Active el plan Pro y suba sus documentos para solicitar la verificación."
+              : "Suba al menos un documento en Documentos para continuar."}
           </Text>
         ) : null}
 

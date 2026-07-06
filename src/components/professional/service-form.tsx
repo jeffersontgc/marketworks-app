@@ -77,7 +77,7 @@ const ServiceForm: React.FC = () => {
           options={workOptions}
           value={workUuid}
           onChange={(v) => handleWorkChange(v as string)}
-          placeholder="Seleccioná el oficio de este servicio"
+          placeholder="Seleccione el oficio de este servicio"
         />
 
         <Combobox
@@ -103,7 +103,7 @@ const ServiceForm: React.FC = () => {
           </Text>
           <TextInput
             multiline
-            placeholder="Describí qué incluye el servicio."
+            placeholder="Describa qué incluye el servicio."
             placeholderTextColor="#1e1b2e66"
             value={description}
             onChangeText={setDescription}
@@ -133,11 +133,11 @@ const ServiceForm: React.FC = () => {
               options={coverageOptions}
               value={coverageUuids}
               onChange={(v) => setCoverageUuids(v as string[])}
-              placeholder="Todas tus zonas"
+              placeholder="Todas sus zonas"
             />
           ) : (
             <Text className="font-sans text-xs text-ink/55">
-              Definí tus zonas en Perfil → Cobertura para limitar este servicio.
+              Defina sus zonas en Perfil → Cobertura para limitar este servicio.
             </Text>
           )}
         </View>

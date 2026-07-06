@@ -61,7 +61,7 @@ const DocumentsManager: React.FC = () => {
 
   const handleUpload = async () => {
     if (!asset) {
-      Alert.alert("Elegí un archivo");
+      Alert.alert("Elija un archivo");
       return;
     }
     setSubmitting(true);
@@ -92,7 +92,7 @@ const DocumentsManager: React.FC = () => {
 
       <View className="flex-row items-center justify-between gap-3">
         <Text className="flex-1 font-sans text-sm text-ink/70">
-          Subí los documentos que respaldan tu identidad y competencia.
+          Suba los documentos que respaldan su identidad y competencia.
         </Text>
         <Button onPress={() => setOpen(true)}>
           <Plus color="#ffffff" size={18} />
@@ -104,10 +104,10 @@ const DocumentsManager: React.FC = () => {
         <View className="items-center rounded-3xl border border-dashed border-ink/15 bg-white p-10">
           <FileText color="#1e1b2e4d" size={40} />
           <Text className="mt-3 font-sans font-medium text-ink">
-            Aún no tenés documentos
+            Aún no tiene documentos
           </Text>
           <Text className="mt-1 text-center font-sans text-sm text-ink/60">
-            Subí tu primer documento para avanzar con la verificación.
+            Suba su primer documento para avanzar con la verificación.
           </Text>
         </View>
       ) : (
@@ -158,7 +158,7 @@ const DocumentsManager: React.FC = () => {
         >
           <UploadCloud color="#1e1b2e66" size={28} />
           <Text className="font-sans text-sm font-medium text-ink">
-            {asset ? asset.name : "Tocá para elegir un archivo"}
+            {asset ? asset.name : "Toque para elegir un archivo"}
           </Text>
           <Text className="font-sans text-xs text-ink/50">PDF o imagen</Text>
         </Pressable>

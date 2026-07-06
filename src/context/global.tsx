@@ -6,8 +6,6 @@ interface GlobalContextProps {
   unreadNotifications: number;
   /** Mensajes sin leer (para el badge del header). */
   unreadMessages: number;
-  /** Ganancias cobradas del mes en curso (profesional) — badge del header. */
-  earningsThisMonth: number;
   /** Refresca la sesión (`me`) para actualizar contadores/estado. */
   refreshSession: () => Promise<void>;
 }
@@ -29,15 +27,9 @@ const GlobalProvider = ({ children }: { children: React.ReactNode }) => {
     () => ({
       unreadNotifications: user?.unreadNotifications ?? 0,
       unreadMessages: user?.unreadMessages ?? 0,
-      earningsThisMonth: user?.earningsThisMonth ?? 0,
       refreshSession: updateSession,
     }),
-    [
-      user?.unreadNotifications,
-      user?.unreadMessages,
-      user?.earningsThisMonth,
-      updateSession,
-    ],
+    [user?.unreadNotifications, user?.unreadMessages, updateSession],
   );
 
   return (

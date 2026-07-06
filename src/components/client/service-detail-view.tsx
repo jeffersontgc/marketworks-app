@@ -395,14 +395,14 @@ const ServiceDetailView: React.FC = () => {
       {/* Modal contratar */}
       <Modal open={contactOpen} onClose={() => setContactOpen(false)} title="Solicitar contacto">
         <Text className="font-sans text-sm text-ink/65">
-          Elegí cuándo y dónde necesitás el servicio. El precio final lo acordás
+          Elija cuándo y dónde necesita el servicio. El precio final lo acuerda
           por chat.
         </Text>
 
         {addresses.length === 0 ? (
           <View className="mt-4 rounded-2xl bg-mist p-4">
             <Text className="font-sans text-sm text-ink/70">
-              Necesitás una dirección guardada para indicar dónde es el trabajo.
+              Necesita una dirección guardada para indicar dónde es el trabajo.
             </Text>
             <Button
               className="mt-3 self-start"
@@ -421,7 +421,7 @@ const ServiceDetailView: React.FC = () => {
               options={addressOptions}
               value={addressUuid}
               onChange={(v) => setAddressUuid(v as string)}
-              placeholder="Elegí una dirección"
+              placeholder="Elija una dirección"
             />
             <View>
               <Text className="mb-1.5 font-sans text-sm font-medium text-ink">

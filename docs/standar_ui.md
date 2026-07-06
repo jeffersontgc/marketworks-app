@@ -78,10 +78,13 @@ Componentes de `react-native` que **no** llevan `className` (se usan crudos y se
 
 Dos fuentes cargadas con `expo-font` / `@expo-google-fonts` en `src/app/_layout.tsx` (`useFonts`):
 
-- **Cuerpo:** Plus Jakarta Sans → `--font-sans` → utilidad **`font-sans`**. Variantes cargadas: `PlusJakartaSans_400Regular` (default), `_600SemiBold`, `_700Bold`.
+- **Cuerpo:** Plus Jakarta Sans, con **una utilidad por peso** (cada peso es una familia cargada aparte):
+  - `font-sans` → `--font-sans` = `PlusJakartaSans_400Regular` (regular, default).
+  - `font-sans-medium` → `--font-sans-medium` = `PlusJakartaSans_600SemiBold`.
+  - `font-sans-bold` → `--font-sans-bold` = `PlusJakartaSans_700Bold`.
 - **Display (títulos y números grandes):** Sora ExtraBold → `--font-display` → utilidad **`font-display`**.
 
-> ⚠️ En RN el peso de fuente **lo define la variante cargada**, no `font-bold`. `font-display` ya es ExtraBold. Para cuerpo bold usá `font-sans font-bold` (mapea a la variante 700 cargada). No agregues fuentes nuevas sin cargarlas en `_layout.tsx`.
+> ⚠️ En RN el peso de fuente **lo define la familia cargada**, no `font-medium`/`font-bold` (que **no sintetizan grosor** sobre `font-sans`). Para texto semibold/bold usá **`font-sans-medium`** / **`font-sans-bold`** (no `font-sans font-bold`). `font-display` ya es ExtraBold. No agregues fuentes nuevas sin cargarlas en `_layout.tsx`.
 
 Escala (referencia del código real):
 
@@ -260,6 +263,8 @@ En la web hay clases `.card-pop`/`.mark-lime` en `globals.css`. En RN **no** se 
 - **Contenedor de pantalla:** `flex-1 bg-cloud` (o `bg-white` en auth) + un `ScrollView` con `contentContainerClassName="p-5 gap-5"`. Padding estándar de pantalla `p-5`/`p-6`; de card `p-5`.
 - **Alto:** `flex-1` (nunca alturas fijas de pantalla). Repetir `style={{ flex: 1 }}` junto a `className="flex-1"` en `SafeAreaView` es el patrón usado (robustez).
 - **Sin scroll horizontal accidental**; imágenes con tamaño explícito (`style={{ width, height }}`) o `w-full`.
+- **`StatusBar`:** `<StatusBar style="dark" />` está montado global en el root layout (fondos claros). Solo las pantallas de fondo oscuro (`welcome`, gate `index`, shell `AuthScreen`) declaran localmente `<StatusBar style="light" />`.
+- **Header compartido:** las pantallas **raíz de tab** de ambos roles (dashboards) montan `AppHeader` (`components/layout/app-header.tsx`) con la prop `basePath` (`"/professional"`/`"/client"`). Da acceso a mensajes, notificaciones (con badge de no leídos) y al menú del avatar (Mi perfil / Cerrar sesión). No dupliques esa fila en cada pantalla.
 
 ### Listas: `FlatList`, no `.map` en `ScrollView`
 
@@ -306,10 +311,10 @@ En la web hay clases `.card-pop`/`.mark-lime` en `globals.css`. En RN **no** se 
 
 ## 9. Copy (texto de interfaz)
 
-- Español, tratamiento de **"tú/vos"** (voseo cercano, como en el código: "¿No tenés cuenta?", "Registrate"), tono cercano y profesional.
+- Español, tratamiento formal de **"usted"** en **todo** el texto visible ("¿No tiene cuenta?", "Regístrese", "Inicie sesión", "Ingrese el código"), tono cercano y profesional. **No usar voseo** ("tenés"/"registrate") — se migró todo a usted.
 - **Sin cifras inventadas** (usuarios/ventas). Diferenciadores verificables ("0 comisiones", "trabajos ilimitados").
 - CTAs: verbo + acción ("Explorar servicios", "Crear cuenta").
-- **Labels de atributos por oficio en 3ª persona / usted** ("¿Atiende a domicilio?", "Tamaños que maneja") — el mismo label lo lee el profesional y el cliente. Vienen del backend; no los reescribas en "vos".
+- **Labels de atributos por oficio en 3ª persona / usted** ("¿Atiende a domicilio?", "Tamaños que maneja") — el mismo label lo lee el profesional y el cliente. Vienen del backend; no los reescribas.
 - Moneda en córdobas: `formatPrice` / `formatCordoba` (`utils/utils.ts`) formatean `NIO` como `C$`.
 
 ---

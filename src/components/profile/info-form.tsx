@@ -134,7 +134,7 @@ const InfoForm: React.FC = () => {
           options={LANGUAGES}
           value={languages}
           onChange={(v) => setLanguages(v as string[])}
-          placeholder="Agrega uno o varios"
+          placeholder="Agregue uno o varios"
         />
 
         <Controller
@@ -147,7 +147,7 @@ const InfoForm: React.FC = () => {
               </Text>
               <TextInput
                 multiline
-                placeholder="Cuéntales a los clientes sobre tu experiencia y servicios."
+                placeholder="Cuénteles a los clientes sobre su experiencia y servicios."
                 placeholderTextColor="#1e1b2e66"
                 value={value}
                 onChangeText={onChange}
@@ -167,14 +167,14 @@ const InfoForm: React.FC = () => {
 
         <Combobox
           label="Oficio principal"
-          placeholder="Selecciona tu oficio"
+          placeholder="Seleccione su oficio"
           options={workOptions}
           value={workTypeUuid}
           onChange={(v) => setWorkTypeUuid(v as string)}
         />
         <Combobox
           label="Departamento"
-          placeholder="Selecciona"
+          placeholder="Seleccione"
           options={cityOptions}
           value={cityUuid}
           onChange={(v) => {
@@ -184,7 +184,7 @@ const InfoForm: React.FC = () => {
         />
         <Combobox
           label="Municipio"
-          placeholder={cityUuid ? "Selecciona" : "Elige un departamento primero"}
+          placeholder={cityUuid ? "Seleccione" : "Elija un departamento primero"}
           options={muniOptions}
           value={municipalityUuid}
           onChange={(v) => setMunicipalityUuid(v as string)}
@@ -211,8 +211,8 @@ const InfoForm: React.FC = () => {
               </Text>
               <Text className="font-sans text-xs text-ink/55">
                 {location
-                  ? "Tu ubicación está guardada. Mejora la cercanía en las búsquedas."
-                  : "Compártela para que te encuentren clientes cercanos."}
+                  ? "Su ubicación está guardada. Mejora la cercanía en las búsquedas."
+                  : "Compártala para que lo encuentren clientes cercanos."}
               </Text>
             </View>
           </View>
@@ -235,13 +235,13 @@ const InfoForm: React.FC = () => {
         <Text className="font-sans text-lg font-bold text-ink">Preferencias</Text>
         <Switch
           label="Atiendo emergencias"
-          description="Aparecerás en búsquedas de servicios urgentes."
+          description="Aparecerá en búsquedas de servicios urgentes."
           checked={handlesEmergencies}
           onChange={setHandlesEmergencies}
         />
         <Switch
           label="Soy bilingüe"
-          description="Indica que atiendes en más de un idioma."
+          description="Indica que atiende en más de un idioma."
           checked={isBilingual}
           onChange={setIsBilingual}
         />

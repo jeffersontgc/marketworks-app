@@ -2,7 +2,6 @@ import React from "react";
 import { Alert } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { gql, useQuery, useMutation } from "@apollo/client";
-import { useGlobal } from "@/context/global";
 import { BookingStatus } from "@/graphql/enums";
 import { BOOKING_TIMELINE_STEPS } from "@/utils/data";
 import {
@@ -21,7 +20,6 @@ const START_BOOKING_PIN = gql`
 /** Lógica del detalle de reserva: query, timeline, cambios de estado y PIN de inicio. */
 export const useBookingDetail = () => {
   const { uuid } = useLocalSearchParams<{ uuid: string }>();
-  const { refreshSession } = useGlobal();
 
   const { data, loading, refetch } = useQuery(PROFESSIONAL_BOOKING_DETAIL, {
     variables: { uuid: uuid ?? "" },
@@ -54,9 +52,6 @@ export const useBookingDetail = () => {
         variables: { input: { uuid: booking.uuid, status: next } },
       });
       await refetch();
-      // Al completar, refrescamos la sesión para actualizar el badge de
-      // ganancias del mes en el header.
-      if (next === BookingStatus.Completed) await refreshSession();
     } catch (err: any) {
       Alert.alert("Error", err.message || "No se pudo actualizar.");
     }
@@ -65,7 +60,7 @@ export const useBookingDetail = () => {
   const handleStart = async () => {
     if (!booking) return;
     if (pin.trim().length < 4) {
-      Alert.alert("PIN inválido", "Pedile el PIN al cliente.");
+      Alert.alert("PIN inválido", "Pídale el PIN al cliente.");
       return;
     }
     try {
@@ -74,7 +69,7 @@ export const useBookingDetail = () => {
       setPin("");
       await refetch();
     } catch (err: any) {
-      Alert.alert("PIN incorrecto", err.message || "Verificá el PIN con el cliente.");
+      Alert.alert("PIN incorrecto", err.message || "Verifique el PIN con el cliente.");
     }
   };
 

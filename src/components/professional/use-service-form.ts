@@ -140,12 +140,12 @@ export const useServiceForm = () => {
 
   const handleSubmit = async () => {
     if (!title.trim() || !description.trim()) {
-      Alert.alert("Faltan datos", "Completá el título y la descripción.");
+      Alert.alert("Faltan datos", "Complete el título y la descripción.");
       return;
     }
     const priceValue = needsPrice ? parseFloat(basePrice) : null;
     if (needsPrice && (!basePrice || Number.isNaN(priceValue))) {
-      Alert.alert("Precio inválido", "Ingresá un precio base válido.");
+      Alert.alert("Precio inválido", "Ingrese un precio base válido.");
       return;
     }
     const invalidDay = schedules.find((d) => d.enabled && d.startTime >= d.endTime);
