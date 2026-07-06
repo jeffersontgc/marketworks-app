@@ -1,0 +1,719 @@
+/**
+ * Documentos GraphQL (queries y mutations) compartidos de la app.
+ * Centralizados aquí para no declararlos dentro de los componentes.
+ */
+
+import { gql } from "@apollo/client";
+
+// ─── Catálogos ────────────────────────────────────────────────────────────────
+
+export const WORKS = gql`
+  query Works {
+    works(page: 1, take: 100) {
+      data {
+        uuid
+        name
+      }
+    }
+  }
+`;
+
+/** Atributos especializados de un oficio (formulario dinámico + filtros). */
+export const WORK_ATTRIBUTES = gql`
+  query WorkAttributes($uuid: String!) {
+    work(uuid: $uuid) {
+      uuid
+      name
+      attributes {
+        uuid
+        key
+        label
+        type
+        unit
+        helpText
+        isFilterable
+        sortOrder
+        dependsOnKey
+        dependsOnValue
+        options {
+          value
+          label
+        }
+      }
+    }
+  }
+`;
+
+// ─── Servicios ────────────────────────────────────────────────────────────────
+
+export const MY_SERVICES = gql`
+  query MyServices($professionalUuid: String!) {
+    services(professionalUuid: $professionalUuid, take: 100) {
+      data {
+        uuid
+        title
+        description
+        priceType
+        basePrice
+        currency
+        isActive
+        schedules {
+          dayOfWeek
+          enabled
+          startTime
+          endTime
+        }
+        coverages {
+          uuid
+          label
+          allCoverage
+        }
+        work {
+          uuid
+          name
+        }
+        attributeValues {
+          attributeKey
+          optionValues
+          valueText
+          valueNumber
+          valueBool
+        }
+      }
+    }
+  }
+`;
+
+/** Lista de departamentos/ciudades para el filtro de ubicación. */
+export const CITIES = gql`
+  query Cities {
+    cities {
+      uuid
+      name
+    }
+  }
+`;
+
+/** Municipios de una ciudad (para el filtro de ubicación). */
+export const MUNICIPALITIES = gql`
+  query Municipalities($cityUuid: String!) {
+    municipalities(cityUuid: $cityUuid) {
+      uuid
+      name
+    }
+  }
+`;
+
+/** Reseñas públicas de un profesional (para el detalle del servicio). */
+export const SERVICE_REVIEWS = gql`
+  query ServiceReviews($professionalUuid: String!, $take: Int) {
+    reviews(professionalUuid: $professionalUuid, take: $take) {
+      uuid
+      rating
+      comment
+      replyText
+      replyAt
+      createdAt
+      client {
+        firstname
+        lastname
+        pictureProfile
+      }
+      booking {
+        service {
+          title
+        }
+      }
+    }
+  }
+`;
+
+/** Búsqueda de servicios del cliente (explorar) con filtros avanzados. */
+export const EXPLORE_SERVICES = gql`
+  query ExploreServices(
+    $search: String
+    $workUuid: String
+    $attributeFilters: [ServiceAttributeFilterInput!]
+    $numericFilters: [ServiceAttributeNumericFilterInput!]
+    $booleanFilters: [ServiceAttributeBooleanFilterInput!]
+    $verifiedOnly: Boolean
+    $bilingual: Boolean
+    $handlesEmergencies: Boolean
+    $languages: [String!]
+    $cityUuid: String
+    $municipalityUuid: String
+    $minRating: Float
+    $priceTypes: [String!]
+    $minPrice: Float
+    $maxPrice: Float
+    $onlyActive: Boolean
+    $take: Int!
+  ) {
+    services(
+      search: $search
+      workUuid: $workUuid
+      attributeFilters: $attributeFilters
+      numericFilters: $numericFilters
+      booleanFilters: $booleanFilters
+      verifiedOnly: $verifiedOnly
+      bilingual: $bilingual
+      handlesEmergencies: $handlesEmergencies
+      languages: $languages
+      cityUuid: $cityUuid
+      municipalityUuid: $municipalityUuid
+      minRating: $minRating
+      priceTypes: $priceTypes
+      minPrice: $minPrice
+      maxPrice: $maxPrice
+      onlyActive: $onlyActive
+      take: $take
+    ) {
+      total
+      data {
+        uuid
+        title
+        description
+        priceType
+        basePrice
+        currency
+        isActive
+        professional {
+          uuid
+          firstname
+          lastname
+          pictureProfile
+          isVerified
+          rating
+          reviewsCount
+          city {
+            name
+          }
+          workType {
+            name
+          }
+        }
+        work {
+          uuid
+          name
+        }
+      }
+    }
+  }
+`;
+
+/** Perfil público de un profesional (para la vista de explorar del cliente). */
+export const PROFESSIONAL_PROFILE = gql`
+  query ProfessionalProfile($uuid: String!) {
+    user(uuid: $uuid) {
+      uuid
+      firstname
+      lastname
+      pictureProfile
+      isVerified
+      rating
+      reviewsCount
+      description
+      isBilingual
+      handlesEmergencies
+      languages
+      workType {
+        name
+      }
+      city {
+        name
+      }
+      municipality {
+        name
+      }
+    }
+  }
+`;
+
+/** Servicios activos de un profesional (para su perfil). */
+export const PROFESSIONAL_SERVICES = gql`
+  query ProfessionalServices($professionalUuid: String!) {
+    services(professionalUuid: $professionalUuid, onlyActive: true, take: 100) {
+      data {
+        uuid
+        title
+        description
+        priceType
+        basePrice
+        currency
+        work {
+          name
+        }
+        attributeValues {
+          attributeKey
+          optionValues
+          valueBool
+        }
+      }
+    }
+  }
+`;
+
+/** Detalle de un servicio para el cliente (vista de explorar). */
+export const SERVICE_DETAIL = gql`
+  query ServiceDetail($uuid: String!) {
+    service(uuid: $uuid) {
+      uuid
+      title
+      description
+      priceType
+      basePrice
+      currency
+      professional {
+        uuid
+        firstname
+        lastname
+        pictureProfile
+        isVerified
+        verificationStatus
+        rating
+        reviewsCount
+        description
+        isBilingual
+        handlesEmergencies
+        languages
+        city {
+          name
+        }
+        municipality {
+          name
+        }
+      }
+      work {
+        uuid
+        name
+      }
+      coverages {
+        uuid
+        label
+        allCoverage
+      }
+      schedules {
+        dayOfWeek
+        enabled
+        startTime
+        endTime
+      }
+      attributeValues {
+        attributeKey
+        optionValues
+        valueText
+        valueNumber
+        valueBool
+        attribute {
+          label
+          type
+          unit
+        }
+      }
+    }
+  }
+`;
+
+/** Contacta a un profesional desde un servicio (crea/reusa la conversación). */
+export const CONTACT_PROFESSIONAL = gql`
+  mutation ContactProfessional(
+    $clientUuid: String!
+    $serviceUuid: String!
+    $scheduledDate: String
+    $addressUuid: String
+  ) {
+    contactProfessional(
+      clientUuid: $clientUuid
+      serviceUuid: $serviceUuid
+      scheduledDate: $scheduledDate
+      addressUuid: $addressUuid
+    ) {
+      status
+      uuid
+    }
+  }
+`;
+
+// ─── Perfil y direcciones del cliente ───────────────────────────────────────
+
+export const UPDATE_MY_PROFILE = gql`
+  mutation UpdateMyProfile($input: UpdateMyProfileInput!) {
+    updateMyProfile(input: $input) {
+      status
+    }
+  }
+`;
+
+export const MY_ADDRESSES = gql`
+  query MyAddresses {
+    myAddresses {
+      uuid
+      label
+      reference
+      latitude
+      longitude
+      isDefault
+    }
+  }
+`;
+
+export const CREATE_ADDRESS = gql`
+  mutation CreateAddress($input: CreateUserAddressInput!) {
+    createAddress(input: $input) {
+      status
+      uuid
+    }
+  }
+`;
+
+export const UPDATE_ADDRESS = gql`
+  mutation UpdateAddress($input: UpdateUserAddressInput!) {
+    updateAddress(input: $input) {
+      status
+    }
+  }
+`;
+
+export const REMOVE_ADDRESS = gql`
+  mutation RemoveAddress($uuid: String!) {
+    removeAddress(uuid: $uuid) {
+      status
+    }
+  }
+`;
+
+// ─── Reservas del cliente ───────────────────────────────────────────────────
+
+/** Actividad reciente para el dashboard (últimas notificaciones). */
+export const RECENT_NOTIFICATIONS = gql`
+  query RecentNotifications($userUuid: String!, $take: Int) {
+    notifications(userUuid: $userUuid, take: $take) {
+      data {
+        uuid
+        type
+        title
+        description
+        isRead
+        createdAt
+        redirectUuid
+      }
+    }
+  }
+`;
+
+/** Reservas que recibe un PROFESIONAL (incluye datos del cliente). */
+export const PROFESSIONAL_BOOKINGS = gql`
+  query ProfessionalBookings($professionalUuid: String!) {
+    bookings(professionalUuid: $professionalUuid, take: 100) {
+      data {
+        uuid
+        title
+        status
+        scheduledAt
+        startedAt
+        createdAt
+        totalPrice
+        address
+        service {
+          title
+        }
+        client {
+          uuid
+          firstname
+          lastname
+          pictureProfile
+        }
+        conversation {
+          uuid
+        }
+        review {
+          rating
+        }
+      }
+    }
+  }
+`;
+
+/** Detalle de una reserva para el PROFESIONAL (con dirección + cliente). */
+export const PROFESSIONAL_BOOKING_DETAIL = gql`
+  query ProfessionalBookingDetail($uuid: String!) {
+    booking(uuid: $uuid) {
+      uuid
+      title
+      description
+      status
+      scheduledAt
+      startedAt
+      createdAt
+      totalPrice
+      startPin
+      address
+      latitude
+      longitude
+      service {
+        uuid
+        title
+        description
+        priceType
+        basePrice
+      }
+      client {
+        uuid
+        firstname
+        lastname
+        pictureProfile
+        phone
+      }
+      conversation {
+        uuid
+      }
+      review {
+        rating
+        comment
+        replyText
+      }
+    }
+  }
+`;
+
+export const CLIENT_BOOKINGS = gql`
+  query ClientBookings($clientUuid: String!) {
+    bookings(clientUuid: $clientUuid, take: 100) {
+      data {
+        uuid
+        title
+        status
+        scheduledAt
+        startedAt
+        createdAt
+        totalPrice
+        startPin
+        address
+        service {
+          title
+        }
+        professional {
+          uuid
+          firstname
+          lastname
+          pictureProfile
+          isVerified
+          rating
+          reviewsCount
+        }
+        conversation {
+          uuid
+        }
+        review {
+          rating
+        }
+      }
+    }
+  }
+`;
+
+export const CLIENT_BOOKING_DETAIL = gql`
+  query ClientBookingDetail($uuid: String!) {
+    booking(uuid: $uuid) {
+      uuid
+      title
+      description
+      status
+      scheduledAt
+      createdAt
+      startedAt
+      totalPrice
+      startPin
+      address
+      latitude
+      longitude
+      service {
+        uuid
+        title
+        description
+        priceType
+        basePrice
+      }
+      professional {
+        uuid
+        firstname
+        lastname
+        pictureProfile
+        isVerified
+        rating
+        reviewsCount
+        phone
+        description
+        city {
+          name
+        }
+        municipality {
+          name
+        }
+      }
+      conversation {
+        uuid
+      }
+      review {
+        rating
+        comment
+        replyText
+      }
+    }
+  }
+`;
+
+export const UPDATE_BOOKING_STATUS = gql`
+  mutation UpdateBookingStatus($input: UpdateBookingInput!) {
+    updateBooking(input: $input) {
+      status
+    }
+  }
+`;
+
+export const CREATE_REVIEW = gql`
+  mutation CreateReview($input: CreateReviewInput!) {
+    createReview(input: $input) {
+      status
+    }
+  }
+`;
+
+export const CREATE_USER_REPORT = gql`
+  mutation CreateUserReport($input: CreateUserReportInput!) {
+    createUserReport(input: $input) {
+      status
+    }
+  }
+`;
+
+export const MY_COVERAGES_FOR_SERVICE = gql`
+  query MyCoveragesForService {
+    myCoverages {
+      uuid
+      label
+      allCoverage
+    }
+  }
+`;
+
+export const CREATE_SERVICE = gql`
+  mutation CreateService($input: CreateServiceInput!) {
+    createService(input: $input) {
+      status
+    }
+  }
+`;
+
+export const UPDATE_SERVICE = gql`
+  mutation UpdateService($input: UpdateServiceInput!) {
+    updateService(input: $input) {
+      status
+    }
+  }
+`;
+
+export const REMOVE_SERVICE = gql`
+  mutation RemoveService($uuid: String!) {
+    removeService(uuid: $uuid) {
+      status
+    }
+  }
+`;
+
+// ─── Estadísticas (analytics) ───────────────────────────────────────────────
+
+/** KPIs básicos (disponibles en todos los planes). */
+export const BASIC_ANALYTICS = gql`
+  query MyBasicAnalytics($uuid: String!) {
+    professionalFinancials(professionalUuid: $uuid) {
+      totalEarnedNio
+      totalEarnedUsd
+      monthlyCompletedJobsCount
+      jobsCompletedCount
+      jobsCancelledCount
+    }
+    professionalReputation(professionalUuid: $uuid) {
+      avgRating
+      totalReviewsCount
+      fiveStarCount
+      mostProfitableServiceName
+    }
+  }
+`;
+
+/** Métricas exclusivas del plan Pro (el backend las bloquea para Free). */
+export const PRO_ANALYTICS = gql`
+  query MyProAnalytics($uuid: String!) {
+    professionalConversions(professionalUuid: $uuid) {
+      chatsOpenedCount
+      offersSentCount
+      offersAcceptedCount
+      offersRejectedCount
+      chatToBookingRate
+    }
+    professionalMonthlyTrend(professionalUuid: $uuid) {
+      year
+      month
+      earnedNio
+      jobsCompletedCount
+    }
+  }
+`;
+
+// ─── Cobertura del profesional ──────────────────────────────────────────────
+
+export const MY_COVERAGES = gql`
+  query MyCoverages {
+    myCoverages {
+      uuid
+      allCoverage
+      label
+      latitude
+      longitude
+      radiusKm
+    }
+  }
+`;
+
+export const CREATE_COVERAGE = gql`
+  mutation CreateCoverage($input: CreateCoverageInput!) {
+    createCoverage(input: $input) {
+      status
+    }
+  }
+`;
+
+export const UPDATE_COVERAGE = gql`
+  mutation UpdateCoverage($input: UpdateCoverageInput!) {
+    updateCoverage(input: $input) {
+      status
+    }
+  }
+`;
+
+export const REMOVE_COVERAGE = gql`
+  mutation RemoveCoverage($uuid: String!) {
+    removeCoverage(uuid: $uuid) {
+      status
+    }
+  }
+`;
+
+// ─── Suscripción (Stripe) ───────────────────────────────────────────────────
+
+export const CREATE_CHECKOUT_SESSION = gql`
+  mutation CreateCheckoutSession($input: CheckoutSessionInput!) {
+    createCheckoutSession(input: $input) {
+      url
+    }
+  }
+`;
+
+export const CREATE_CUSTOMER_PORTAL = gql`
+  mutation CreateCustomerPortal {
+    createCustomerPortal {
+      url
+    }
+  }
+`;

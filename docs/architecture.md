@@ -1,0 +1,88 @@
+# Arquitectura de la app
+
+## Stack
+
+| Área            | Tecnología |
+| --------------- | ---------- |
+| Framework       | **Expo SDK ~56** (`expo ~56.0.12`) + **Expo Router ~56** (routing file-based en `src/app/`) |
+| Runtime         | React **19.2** + React Native **0.85** |
+| Lenguaje        | TypeScript (`~6.0.3`) |
+| Estilos         | **NativeWind v5 (preview)** + **`react-native-css`** + Tailwind v4 — **CSS-first** (`@theme` en `src/global.css`, sin `tailwind.config.js`, sin `babel.config.js`) |
+| Datos           | **Apollo Client 3** (`@apollo/client ^3.14`) con `ApolloProvider` normal (sin SSR) |
+| Formularios     | `react-hook-form` (vía `Controller`) |
+| Iconos          | `lucide-react-native` |
+| Fuentes         | `@expo-google-fonts/sora` + `@expo-google-fonts/plus-jakarta-sans` + `expo-font` |
+| Realtime        | `socket.io-client` (chat) |
+| Mapas           | `react-native-maps` (cobertura del profesional) + `expo-location` (GPS) |
+| Gráficos        | `react-native-gifted-charts` (+ `react-native-svg`) — analytics del profesional |
+| Fechas nativas  | `@react-native-community/datetimepicker` |
+| Archivos        | `expo-image-picker` (foto de perfil), `expo-document-picker` (documentos/chat) |
+| Token seguro    | `expo-secure-store` |
+| Áreas seguras   | `react-native-safe-area-context` |
+| Teclado         | `react-native-keyboard-aware-scroll-view` |
+| Imágenes        | `expo-image` (vía wrapper `@/tw/image`) |
+| Animación       | `react-native-reanimated` (+ `react-native-worklets`) |
+| Navegador       | `expo-web-browser` (checkout de Stripe / portal) |
+| Utilidades      | `clsx`, `tailwind-merge` |
+
+## Configuración de estilos (CSS-first, sin config JS)
+
+A diferencia de un setup NativeWind clásico, aquí:
+
+- **No hay `tailwind.config.js` ni `babel.config.js`.** Los tokens y utilidades salen de `src/global.css` (`@theme`), importado en `src/app/_layout.tsx`.
+- **`metro.config.js`** aplica `withNativewind(config, { inlineVariables: false, globalClassNamePolyfill: false })`. El `globalClassNamePolyfill: false` significa que **`className` NO se inyecta globalmente** — por eso existen los wrappers `@/tw` (§ ver [`standar_ui.md`](./standar_ui.md)).
+- **`postcss.config.mjs`** usa `@tailwindcss/postcss` (requerido para Tailwind v4).
+- `nativewind-env.d.ts` / `expo-env.d.ts` dan los tipos.
+- `resolutions`/`overrides` fijan `lightningcss@1.30.1` (compatibilidad del compilador CSS).
+
+## Root layout — providers (`src/app/_layout.tsx`)
+
+Orden de montaje (una sola vez, en la raíz):
+
+```
+SafeAreaProvider
+  └─ ApolloProvider (client de src/lib/apollo.ts)
+       └─ AuthProvider (src/context/auth.tsx)
+            └─ Stack (screenOptions: headerShown false)
+```
+
+- Carga fuentes con `useFonts` (`Sora_800ExtraBold`, `PlusJakartaSans_400/600/700`) y mantiene el splash (`expo-splash-screen`) hasta que cargan.
+- Importa `../global.css` (tokens + utilidades).
+- **No hay middleware** como en la web: los guards de rol viven en los `_layout.tsx` de cada grupo (ver [`routing.md`](./routing.md)).
+
+## Estructura de carpetas (`src/`)
+
+```
+src/
+├── app/                 ← rutas (Expo Router): _layout raíz, (auth)/, client/, professional/
+├── components/          ← por módulo (ui, auth, client, professional, profile, dashboard, analytics, messages, notifications)
+├── context/             ← auth.tsx (AuthProvider / useAuth)
+├── hook/                ← useDebounce.ts
+├── lib/                 ← apollo.ts, auth-token.ts (SecureStore), config.ts, upload.ts
+├── tw/                  ← wrappers CSS (index.tsx, image.tsx, animated.tsx)
+├── utils/               ← querys.ts (GraphQL), data.ts (catálogos), utils.ts (helpers)
+├── graphql/             ← enums.ts + types.ts (espejo del backend; codegen diferido)
+└── global.css           ← tokens @theme + fuentes
+```
+
+Ver el mapa completo en [`PROJECT_STRUCTURE_CONTEXT.md`](./PROJECT_STRUCTURE_CONTEXT.md).
+
+## Módulos nativos: Expo Go vs dev build
+
+| Módulo | ¿Corre en Expo Go? | Nota |
+| ------ | ------------------ | ---- |
+| Apollo, socket.io, react-hook-form, lucide, fuentes, safe-area, keyboard-aware, reanimated | ✅ Sí | JS puro / incluidos en el runtime de Expo Go |
+| `expo-location` (GPS del registro y perfil) | ✅ Sí | `LocationField` funciona en Expo Go |
+| `expo-image-picker`, `expo-document-picker`, `expo-secure-store`, `@react-native-community/datetimepicker` | ✅ Sí | módulos incluidos en Expo Go |
+| **`react-native-maps`** (mapa de cobertura) | ❌ No | Requiere **dev build** o APK; usa Google Maps (Android) / Apple Maps (iOS). |
+| **`react-native-gifted-charts` con degradado** + `react-native-linear-gradient` | ⚠️ Parcial | La librería `react-native-linear-gradient` es nativa → **dev build**. Sin dev build, evitar degradados en las gráficas. |
+
+Regla: para probar mapas y gráficas con degradado, generar un **dev client** (`eas build --profile development`) o el **APK preview** (`eas build -p android --profile preview`). Ver [`PROJECT_STRUCTURE_CONTEXT.md`](./PROJECT_STRUCTURE_CONTEXT.md) para los comandos.
+
+## Diferencias clave con la web
+
+- **Sin SSR** → Apollo se monta con `ApolloProvider` normal (no `experimental-nextjs-app-support`).
+- **Sin middleware** → guards por layout de rol.
+- **Sin cookies** → token en `expo-secure-store` (ver [`auth.md`](./auth.md)).
+- **`className` no global** → wrappers `@/tw` obligatorios.
+- **Sin refresh token todavía** (v1): ante `UNAUTHENTICATED` se cierra sesión (TODO en `lib/auth-token.ts`).

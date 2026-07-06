@@ -1,0 +1,98 @@
+import React from "react";
+import { Alert } from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import { gql, useQuery, useMutation } from "@apollo/client";
+import { useGlobal } from "@/context/global";
+import { BookingStatus } from "@/graphql/enums";
+import { BOOKING_TIMELINE_STEPS } from "@/utils/data";
+import {
+  PROFESSIONAL_BOOKING_DETAIL,
+  UPDATE_BOOKING_STATUS,
+} from "@/utils/querys";
+
+const START_BOOKING_PIN = gql`
+  mutation StartBookingWithPin($uuid: String!, $pin: String!) {
+    startBookingWithPin(uuid: $uuid, pin: $pin) {
+      status
+    }
+  }
+`;
+
+/** Lógica del detalle de reserva: query, timeline, cambios de estado y PIN de inicio. */
+export const useBookingDetail = () => {
+  const { uuid } = useLocalSearchParams<{ uuid: string }>();
+  const { refreshSession } = useGlobal();
+
+  const { data, loading, refetch } = useQuery(PROFESSIONAL_BOOKING_DETAIL, {
+    variables: { uuid: uuid ?? "" },
+    skip: !uuid,
+    fetchPolicy: "cache-and-network",
+  });
+  const booking = data?.booking;
+
+  const [updateBooking, { loading: updating }] =
+    useMutation(UPDATE_BOOKING_STATUS);
+  const [startBooking, { loading: starting }] = useMutation(START_BOOKING_PIN);
+
+  const [pinOpen, setPinOpen] = React.useState(false);
+  const [pin, setPin] = React.useState("");
+
+  const status: BookingStatus | undefined = booking?.status;
+  const isCancelled = status === BookingStatus.Cancelled;
+  const currentStep = BOOKING_TIMELINE_STEPS.findIndex((s) => s.status === status);
+  const hasCoords = booking?.latitude != null && booking?.longitude != null;
+  const mapsQuery = booking
+    ? hasCoords
+      ? `${booking.latitude},${booking.longitude}`
+      : encodeURIComponent(booking.address ?? "")
+    : "";
+
+  const changeStatus = async (next: BookingStatus) => {
+    if (!booking) return;
+    try {
+      await updateBooking({
+        variables: { input: { uuid: booking.uuid, status: next } },
+      });
+      await refetch();
+      // Al completar, refrescamos la sesión para actualizar el badge de
+      // ganancias del mes en el header.
+      if (next === BookingStatus.Completed) await refreshSession();
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "No se pudo actualizar.");
+    }
+  };
+
+  const handleStart = async () => {
+    if (!booking) return;
+    if (pin.trim().length < 4) {
+      Alert.alert("PIN inválido", "Pedile el PIN al cliente.");
+      return;
+    }
+    try {
+      await startBooking({ variables: { uuid: booking.uuid, pin: pin.trim() } });
+      setPinOpen(false);
+      setPin("");
+      await refetch();
+    } catch (err: any) {
+      Alert.alert("PIN incorrecto", err.message || "Verificá el PIN con el cliente.");
+    }
+  };
+
+  return {
+    booking,
+    loading,
+    status,
+    isCancelled,
+    currentStep,
+    hasCoords,
+    mapsQuery,
+    updating,
+    starting,
+    pinOpen,
+    setPinOpen,
+    pin,
+    setPin,
+    changeStatus,
+    handleStart,
+  };
+};

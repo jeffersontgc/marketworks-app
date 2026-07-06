@@ -1,0 +1,297 @@
+/**
+ * Data estática de la app (opciones de selects, catálogos fijos, etc.).
+ */
+
+import type { LucideIcon } from "lucide-react-native";
+import {
+  CalendarPlus,
+  Check,
+  MapPin,
+  Play,
+  Infinity as InfinityIcon,
+  Sparkles,
+  TrendingUp,
+  Headphones,
+  MessageSquare,
+  Star,
+  CalendarCheck,
+  Bell,
+} from "lucide-react-native";
+import { BookingStatus, NotificationType } from "@/graphql/enums";
+
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+/** Motivos para reportar a un usuario (clave = enum ReportReason del backend). */
+export const REPORT_REASONS: SelectOption[] = [
+  { value: "SCAM", label: "Estafa o fraude" },
+  { value: "NO_SHOW", label: "No se presentó" },
+  { value: "BAD_BEHAVIOR", label: "Mal comportamiento" },
+  { value: "POOR_WORK", label: "Trabajo deficiente" },
+  { value: "OTHER", label: "Otro" },
+];
+
+/** Idiomas disponibles para el perfil del profesional. */
+export const LANGUAGES: SelectOption[] = [
+  { value: "Español", label: "Español" },
+  { value: "Inglés", label: "Inglés" },
+  { value: "Miskito", label: "Miskito" },
+  { value: "Mayangna (Sumo)", label: "Mayangna (Sumo)" },
+  { value: "Rama", label: "Rama" },
+  { value: "Creole (Kriol)", label: "Creole (Kriol)" },
+  { value: "Garífuna", label: "Garífuna" },
+  { value: "Portugués", label: "Portugués" },
+  { value: "Francés", label: "Francés" },
+  { value: "Mandarín", label: "Mandarín" },
+];
+
+/** Tipos de precio para un servicio del profesional. */
+export const SERVICE_PRICE_TYPES: SelectOption[] = [
+  { value: "Precio fijo", label: "Precio fijo" },
+  { value: "Por hora", label: "Por hora" },
+  { value: "A convenir", label: "A convenir" },
+];
+
+/** Valor de `priceType` que no requiere precio base. */
+export const NEGOTIABLE_PRICE = "A convenir";
+
+/**
+ * Claves de atributos que ya se resumen como badges en el detalle del servicio,
+ * por lo que se excluyen del desglose de "Especialidad y detalles".
+ */
+export const SUMMARIZED_ATTRIBUTE_KEYS = new Set<string>([
+  "experiencia_anios",
+  "a_domicilio",
+  "garantia",
+  "emergencias",
+]);
+
+/** Días de la semana (clave = enum DayOfWeek del backend). */
+export const WEEK_DAYS: SelectOption[] = [
+  { value: "MONDAY", label: "Lunes" },
+  { value: "TUESDAY", label: "Martes" },
+  { value: "WEDNESDAY", label: "Miércoles" },
+  { value: "THURSDAY", label: "Jueves" },
+  { value: "FRIDAY", label: "Viernes" },
+  { value: "SATURDAY", label: "Sábado" },
+  { value: "SUNDAY", label: "Domingo" },
+];
+
+/**
+ * Opciones de hora en incrementos de 30 min, en formato 12h (AM/PM).
+ * `value` se guarda en 24h "HH:mm"; `label` se muestra en 12h.
+ */
+export const TIME_OPTIONS: SelectOption[] = Array.from(
+  { length: 48 },
+  (_, i) => {
+    const h24 = Math.floor(i / 2);
+    const min = i % 2 === 0 ? "00" : "30";
+    const value = `${String(h24).padStart(2, "0")}:${min}`;
+    const period = h24 < 12 ? "AM" : "PM";
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return { value, label: `${h12}:${min} ${period}` };
+  },
+);
+
+/** Formatea una hora "HH:mm" (24h) a 12h con AM/PM. Devuelve "" si es inválida. */
+export const formatTime12h = (hhmm?: string | null): string => {
+  if (!hhmm) return "";
+  const [hStr, mStr] = hhmm.split(":");
+  const h = Number(hStr);
+  if (Number.isNaN(h)) return "";
+  const period = h < 12 ? "AM" : "PM";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${mStr ?? "00"} ${period}`;
+};
+
+/** Horario por defecto al crear un servicio (Lun-Vie 8:00 AM – 5:00 PM). */
+export interface DaySchedule {
+  dayOfWeek: string;
+  enabled: boolean;
+  startTime: string;
+  endTime: string;
+}
+
+export const DEFAULT_SCHEDULE: DaySchedule[] = WEEK_DAYS.map((d) => ({
+  dayOfWeek: d.value,
+  enabled: d.value !== "SATURDAY" && d.value !== "SUNDAY",
+  startTime: "08:00",
+  endTime: "17:00",
+}));
+
+/** Tipos de documento que un profesional puede subir para verificarse. */
+export const DOCUMENT_TYPES: SelectOption[] = [
+  { value: "Documento de identidad", label: "Documento de identidad" },
+  { value: "Antecedentes penales", label: "Antecedentes penales" },
+  { value: "Certificación / título", label: "Certificación / título" },
+  { value: "Certificación de salud", label: "Certificación de salud" },
+  { value: "Currículum (CV)", label: "Currículum (CV)" },
+  { value: "Otro", label: "Otro" },
+];
+
+/** Meses abreviados (para etiquetas de gráficas de tendencia). */
+export const MONTHS_SHORT = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+];
+
+/** Filtros de la lista de reservas del profesional. */
+export const BOOKING_STATUS_FILTERS: {
+  value: BookingStatus | "ALL";
+  label: string;
+}[] = [
+  { value: "ALL", label: "Todas" },
+  { value: BookingStatus.Pending, label: "Pendientes" },
+  { value: BookingStatus.Accepted, label: "Aceptadas" },
+  { value: BookingStatus.OnTheWay, label: "En camino" },
+  { value: BookingStatus.InProgress, label: "En progreso" },
+  { value: BookingStatus.Completed, label: "Completadas" },
+  { value: BookingStatus.Cancelled, label: "Canceladas" },
+];
+
+/** Pasos del timeline de una reserva (estado → etiqueta + ícono). */
+export interface BookingStep {
+  status: BookingStatus;
+  label: string;
+  icon: LucideIcon;
+}
+
+export const BOOKING_TIMELINE_STEPS: BookingStep[] = [
+  { status: BookingStatus.Pending, label: "Solicitada", icon: CalendarPlus },
+  { status: BookingStatus.Accepted, label: "Aceptada", icon: Check },
+  { status: BookingStatus.OnTheWay, label: "En camino", icon: MapPin },
+  { status: BookingStatus.InProgress, label: "En progreso", icon: Play },
+  { status: BookingStatus.Completed, label: "Completada", icon: Check },
+];
+
+// ─── Reservas del cliente ───────────────────────────────────────────────────
+/** Estados de una reserva que se consideran "activos" (en curso). */
+export const ACTIVE_BOOKING_STATUSES = new Set<BookingStatus>([
+  BookingStatus.Pending,
+  BookingStatus.Accepted,
+  BookingStatus.OnTheWay,
+  BookingStatus.InProgress,
+]);
+
+/** Estados en los que el PIN de inicio está disponible para el cliente. */
+export const PIN_BOOKING_STATUSES = new Set<BookingStatus>([
+  BookingStatus.Accepted,
+  BookingStatus.OnTheWay,
+]);
+
+/** Estados en los que el cliente todavía puede cancelar la reserva. */
+export const CANCELABLE_BOOKING_STATUSES = new Set<BookingStatus>([
+  BookingStatus.Pending,
+  BookingStatus.Accepted,
+  BookingStatus.OnTheWay,
+]);
+
+/** Estados en los que tiene sentido coordinar (mostrar contacto directo). */
+export const CONTACTABLE_BOOKING_STATUSES = new Set<BookingStatus>([
+  BookingStatus.Accepted,
+  BookingStatus.OnTheWay,
+  BookingStatus.InProgress,
+]);
+
+/** Filtros de la lista de reservas del cliente. */
+export type ClientBookingFilter = "all" | "active" | "completed" | "cancelled";
+
+export const CLIENT_BOOKING_FILTERS: {
+  key: ClientBookingFilter;
+  label: string;
+}[] = [
+  { key: "all", label: "Todas" },
+  { key: "active", label: "Activas" },
+  { key: "completed", label: "Completadas" },
+  { key: "cancelled", label: "Canceladas" },
+];
+
+/** Ícono por tipo de notificación (actividad reciente del cliente). */
+export const NOTIFICATION_ICONS: Record<NotificationType, LucideIcon> = {
+  [NotificationType.Message]: MessageSquare,
+  [NotificationType.Review]: Star,
+  [NotificationType.ServiceNew]: Sparkles,
+  [NotificationType.Booking]: CalendarCheck,
+};
+
+/** Ícono por defecto de una notificación sin tipo reconocido. */
+export const NOTIFICATION_FALLBACK_ICON: LucideIcon = Bell;
+
+/** Sub-navegación del perfil del profesional (Información / Cobertura / …). */
+export type ProfileTabKey =
+  | "info"
+  | "coverage"
+  | "documents"
+  | "verification";
+
+export const PROFILE_TABS: {
+  key: ProfileTabKey;
+  label: string;
+  route: string;
+}[] = [
+  { key: "info", label: "Información", route: "/professional/profile" },
+  { key: "coverage", label: "Cobertura", route: "/professional/profile/coverage" },
+  { key: "documents", label: "Documentos", route: "/professional/profile/documents" },
+  {
+    key: "verification",
+    label: "Verificación",
+    route: "/professional/profile/verification",
+  },
+];
+
+// ─── Suscripción (plan Pro) ─────────────────────────────────────────────────
+export const PRO_HIGHLIGHTS: { icon: LucideIcon; title: string; desc: string }[] = [
+  {
+    icon: InfinityIcon,
+    title: "Trabajos ilimitados",
+    desc: "Acepta todos los clientes que quieras, sin el tope de 3 al mes.",
+  },
+  {
+    icon: Sparkles,
+    title: "Aparece primero",
+    desc: "Posicionamiento destacado en las búsquedas de tu zona.",
+  },
+  {
+    icon: TrendingUp,
+    title: "Estadísticas",
+    desc: "Mide tus ingresos, conversión y reputación.",
+  },
+  {
+    icon: Headphones,
+    title: "Soporte prioritario",
+    desc: "Te atendemos antes que al resto.",
+  },
+];
+
+export type PlanCellValue = string | boolean;
+
+export const PLAN_COMPARISON: { feature: string; free: PlanCellValue; pro: PlanCellValue }[] = [
+  { feature: "Trabajos al mes", free: "3", pro: "Ilimitados" },
+  { feature: "Posicionamiento en búsquedas", free: "Normal", pro: "Destacado" },
+  { feature: "Estadísticas de tu negocio", free: false, pro: true },
+  { feature: "Soporte", free: "Estándar", pro: "Prioritario" },
+  { feature: "Comisión por trabajo", free: "0%", pro: "0%" },
+  { feature: "Perfil verificado", free: true, pro: true },
+];
+
+export const SUBSCRIPTION_STATUS_LABEL: Record<string, string> = {
+  ACTIVE: "Activa",
+  TRIALING: "En periodo de prueba",
+  PAST_DUE: "Pago pendiente",
+  UNPAID: "Sin pagar",
+  CANCELED: "Cancelada",
+  INCOMPLETE: "Incompleta",
+  INCOMPLETE_EXPIRED: "Expirada",
+};

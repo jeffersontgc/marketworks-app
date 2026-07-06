@@ -1,0 +1,92 @@
+# Capa de datos
+
+## Apollo Client (`src/lib/apollo.ts`)
+
+Cliente Apollo v3 (`@apollo/client ^3.14`), montado con `ApolloProvider` normal en el root layout (no hay SSR). Cadena de links: `errorLink → authLink → httpLink`.
+
+- **`httpLink`**: apunta a `GRAPHQL_URL` (`EXPO_PUBLIC_GRAPHQL_URL` o `http://localhost:3000/graphql`).
+- **`authLink`** (`setContext`, async): lee el token con `getToken()` de **`expo-secure-store`** y lo adjunta como `authorization: Bearer <token>`. **No usa cookies** (diferencia clave con la web).
+- **`errorLink`** (`onError`): si algún `graphQLError.extensions.code === "UNAUTHENTICATED"`, llama `clearToken()` y dispara `onUnauthenticated()`. El `AuthProvider` registra ese callback con `setOnUnauthenticated(cb)` (borra la sesión y redirige a `/login`).
+- **`cache`**: `InMemoryCache` por defecto.
+
+> v1 **no refresca** el token: ante `UNAUTHENTICATED` cierra sesión. Ver el TODO de refresh en [`auth.md`](./auth.md).
+
+## Endpoints (`src/lib/config.ts`)
+
+```ts
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000";
+export const GRAPHQL_URL = process.env.EXPO_PUBLIC_GRAPHQL_URL ?? `${API_URL}/graphql`;
+```
+
+`GRAPHQL_URL` se deriva de `API_URL` si no se define aparte. **Ojo:** en dispositivo/emulador `localhost` no apunta a tu PC — ver [`environment.md`](./environment.md).
+
+## Operaciones GraphQL — `src/utils/querys.ts`
+
+Documentos exportados en `UPPER_SNAKE_CASE`, agrupados por módulo con comentarios de sección. Son **los mismos documentos que la web** (reuso máximo):
+
+- `// ─── Catálogos ───`: `WORKS`, `WORK_ATTRIBUTES`, `CITIES`, `MUNICIPALITIES`.
+- `// ─── Servicios ───`: `MY_SERVICES`, `SERVICE_REVIEWS`, `EXPLORE_SERVICES`, `PROFESSIONAL_PROFILE`, `PROFESSIONAL_SERVICES`, `SERVICE_DETAIL`, `CONTACT_PROFESSIONAL`, `MY_COVERAGES_FOR_SERVICE`, `CREATE_SERVICE`, `UPDATE_SERVICE`, `REMOVE_SERVICE`.
+- `// ─── Perfil y direcciones del cliente ───`: `UPDATE_MY_PROFILE`, `MY_ADDRESSES`, `CREATE_ADDRESS`, `UPDATE_ADDRESS`, `REMOVE_ADDRESS`.
+- `// ─── Reservas ───`: `RECENT_NOTIFICATIONS`, `PROFESSIONAL_BOOKINGS`, `PROFESSIONAL_BOOKING_DETAIL`, `CLIENT_BOOKINGS`, `CLIENT_BOOKING_DETAIL`, `UPDATE_BOOKING_STATUS`, `CREATE_REVIEW`, `CREATE_USER_REPORT`.
+- `// ─── Estadísticas ───`: `BASIC_ANALYTICS`, `PRO_ANALYTICS`.
+- `// ─── Cobertura ───`: `MY_COVERAGES`, `CREATE_COVERAGE`, `UPDATE_COVERAGE`, `REMOVE_COVERAGE`.
+- `// ─── Suscripción (Stripe) ───`: `CREATE_CHECKOUT_SESSION`, `CREATE_CUSTOMER_PORTAL`.
+
+Operaciones ligadas a un solo contexto van inline con `gql`: `context/auth.tsx` (login/registerClient/registerProfessional/logout/me/myDocuments) y `components/messages/chat-thread.tsx` (`ConversationDetail`, `MarkConversationAsRead`, `RespondToOffer`).
+
+```tsx
+import { useQuery } from "@apollo/client";
+import { CLIENT_BOOKINGS } from "@/utils/querys";
+
+const { data, loading } = useQuery(CLIENT_BOOKINGS, {
+  variables: { clientUuid: user?.uuid ?? "" },
+  skip: !user?.uuid,
+  fetchPolicy: "cache-and-network",
+});
+```
+
+## fetchPolicy
+
+| Política | Cuándo |
+| -------- | ------ |
+| `cache-and-network` | Listas, detalles, dashboards, documentos (datos que cambian). |
+| `cache-first` | Catálogos estáticos: oficios, ciudades, atributos. |
+| `network-only` | `me` (en `context/auth.tsx`). |
+
+## El backend hace TODO el filtrado
+
+El front no filtra listas grandes: arma variables y las envía; el matching/orden lo hace el backend.
+
+- **Inputs de texto** (búsqueda, rangos de precio) → **`hook/useDebounce`** (recomendado **300ms**; el default del hook es 500ms, pasá `300` explícito). Una consulta cuando el usuario deja de escribir.
+- **Toggles / checkboxes / selects** → se aplican al instante.
+
+Datos estáticos de UI (opciones de select, filtros) viven en `utils/data.ts`, no se consultan al backend.
+
+## Enums y tipos — `src/graphql/enums.ts` + `types.ts`
+
+- **Codegen diferido:** hoy son un **espejo manual** del backend (`enums.ts`: `BookingStatus`, `NotificationType`, `UserRole`, `VerificationStatus`, `MessageType`, `OfferStatus`; `types.ts`: `User`, `Role`, `Subscription`, `LoginInput`, `RegisterInput`, `LatLng`, `AuthPayload`). Los nombres de miembro (PascalCase) coinciden con lo que generaría codegen, para que el código de las vistas sea idéntico al de la web.
+- En la **Fase 5** se reemplazan por los tipos generados con `graphql-codegen` apuntando al mismo backend. Hasta entonces, para campos/operaciones nuevas basta `gql` inline en `querys.ts`.
+- El backend debe **reiniciarse** para exponer operaciones nuevas.
+
+## Realtime — chat (`socket.io-client`)
+
+`components/messages/chat-thread.tsx` abre un socket a `${API_URL}/conversations`. El token (SecureStore) se pasa al conectar. Eventos (mismos que la web):
+
+| Dirección | Evento | Uso |
+| --------- | ------ | --- |
+| emit | `join_conversation` | al conectar (`{ conversationUuid }`) |
+| emit | `leave_conversation` | al desmontar |
+| emit | `read_conversation` | marcar como leída |
+| emit | `send_message` | enviar mensaje (texto y ofertas) |
+| on | `new_message` | mensaje entrante → actualiza el hilo |
+| on | `messages_read` | acuse de lectura |
+
+Las ofertas se responden con `RespondToOffer` (inline). Los mensajes se listan con **`FlatList`** (`listRef`). Adjuntos: `expo-document-picker` + `uploadFile`.
+
+## Subidas de archivos — `src/lib/upload.ts`
+
+```ts
+uploadFile(asset: { uri: string; name: string; type: string }): Promise<string>
+```
+
+`POST multipart/form-data` a `${API_URL}/files/uploadFile`; devuelve `public_url` (S3). En RN el `FormData` recibe `{ uri, name, type }` (no un `File`). Usado en foto de perfil, documentos de verificación y adjuntos del chat. Lanza error legible si falla.
