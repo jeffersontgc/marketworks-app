@@ -1,7 +1,7 @@
-import { Alert } from "react-native";
 import { useMutation } from "@apollo/client";
 import * as WebBrowser from "expo-web-browser";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import { useProfessional } from "@/context/professional";
 import {
   CREATE_CHECKOUT_SESSION,
@@ -14,6 +14,7 @@ const PRICE_ID = process.env.EXPO_PUBLIC_STRIPE_PRICE_ID ?? "";
 export const useSubscription = () => {
   const { user, updateSession } = useAuth();
   const { hasActiveSubscription } = useProfessional();
+  const toast = useToast();
   const subscription = user?.subscription ?? null;
 
   const [checkout, { loading: checkoutLoading }] = useMutation(
@@ -32,10 +33,7 @@ export const useSubscription = () => {
 
   const handleSubscribe = async () => {
     if (!PRICE_ID) {
-      Alert.alert(
-        "Configuración pendiente",
-        "Falta configurar el plan de Stripe (EXPO_PUBLIC_STRIPE_PRICE_ID).",
-      );
+      toast.warning("Falta configurar el plan de Stripe.");
       return;
     }
     try {
@@ -44,9 +42,9 @@ export const useSubscription = () => {
       });
       const url = data?.createCheckoutSession?.url;
       if (url) await openUrl(url);
-      else Alert.alert("Error", "No se pudo iniciar el pago. Intentá de nuevo.");
+      else toast.error("No se pudo iniciar el pago. Intente de nuevo.");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo iniciar el pago.");
+      toast.error(err.message || "No se pudo iniciar el pago.");
     }
   };
 
@@ -55,9 +53,9 @@ export const useSubscription = () => {
       const { data } = await openPortal();
       const url = data?.createCustomerPortal?.url;
       if (url) await openUrl(url);
-      else Alert.alert("Error", "No se pudo abrir el portal de gestión.");
+      else toast.error("No se pudo abrir el portal de gestión.");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo abrir el portal.");
+      toast.error(err.message || "No se pudo abrir el portal.");
     }
   };
 

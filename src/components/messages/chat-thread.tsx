@@ -1,5 +1,5 @@
 import React from "react";
-import { Alert, FlatList, Keyboard, Platform } from "react-native";
+import { FlatList, Keyboard, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { gql, useQuery, useMutation, useApolloClient } from "@apollo/client";
@@ -9,6 +9,7 @@ import { ArrowLeft, Send, Check, CheckCheck, Paperclip, DollarSign } from "lucid
 import { View, Text, Pressable, TextInput } from "@/tw";
 import { Image } from "@/tw/image";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import { getToken } from "@/lib/auth-token";
 import { uploadFile } from "@/lib/upload";
 import { API_URL } from "@/lib/config";
@@ -69,6 +70,7 @@ const ChatThread: React.FC = () => {
   const { uuid } = useLocalSearchParams<{ uuid: string }>();
   const router = useRouter();
   const { user, updateSession } = useAuth();
+  const toast = useToast();
   const myUuid = user?.uuid;
 
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
@@ -219,7 +221,7 @@ const ChatThread: React.FC = () => {
         files: [{ url, type: a.mimeType ?? "application/octet-stream" }],
       });
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo subir el archivo.");
+      toast.error(err.message || "No se pudo subir el archivo.");
     } finally {
       setUploading(false);
     }
@@ -231,8 +233,9 @@ const ChatThread: React.FC = () => {
       await respondOffer({ variables: { messageUuid, userUuid: myUuid, accept } });
       await refetch();
       await updateSession();
-    } catch {
-      /* noop */
+      toast.success(accept ? "Oferta aceptada" : "Oferta rechazada");
+    } catch (err: any) {
+      toast.error(err.message || "No se pudo responder a la oferta.");
     }
   };
 

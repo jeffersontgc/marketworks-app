@@ -1,10 +1,11 @@
 import React from "react";
-import { Alert, Linking } from "react-native";
+import { Linking } from "react-native";
 import { gql, useMutation } from "@apollo/client";
 import * as DocumentPicker from "expo-document-picker";
 import { FileText, Trash2, Plus, UploadCloud } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
 import { useProfessional } from "@/context/professional";
+import { useToast } from "@/context/toast";
 import { uploadFile, type UploadAsset } from "@/lib/upload";
 import { DOCUMENT_TYPES } from "@/utils/data";
 import Button from "@/components/ui/button";
@@ -30,6 +31,7 @@ const REMOVE_USER_DOC = gql`
 /** Gestor de documentos (port del web, subida con expo-document-picker). */
 const DocumentsManager: React.FC = () => {
   const { userDocs, refetchDocs } = useProfessional();
+  const toast = useToast();
 
   const [open, setOpen] = React.useState(false);
   const [docType, setDocType] = React.useState(DOCUMENT_TYPES[0].value);
@@ -61,7 +63,7 @@ const DocumentsManager: React.FC = () => {
 
   const handleUpload = async () => {
     if (!asset) {
-      Alert.alert("Elija un archivo");
+      toast.warning("Elija un archivo");
       return;
     }
     setSubmitting(true);
@@ -70,8 +72,9 @@ const DocumentsManager: React.FC = () => {
       await createDoc({ variables: { input: { documentType: docType, fileUrl } } });
       await refetchDocs();
       reset();
+      toast.success("Documento subido");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo subir el documento.");
+      toast.error(err.message || "No se pudo subir el documento.");
     } finally {
       setSubmitting(false);
     }
@@ -81,8 +84,9 @@ const DocumentsManager: React.FC = () => {
     try {
       await removeDoc({ variables: { uuid } });
       await refetchDocs();
+      toast.success("Documento eliminado");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo eliminar.");
+      toast.error(err.message || "No se pudo eliminar el documento.");
     }
   };
 

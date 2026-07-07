@@ -16,6 +16,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import apolloClient from "@/lib/apollo";
 import AuthProvider from "@/context/auth";
 import GlobalProvider from "@/context/global";
+import ToastProvider from "@/context/toast";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -43,7 +44,9 @@ export default function RootLayout() {
       <ApolloProvider client={apolloClient}>
         <AuthProvider>
           <GlobalProvider>
-            <Stack screenOptions={{ headerShown: false }} />
+            <ToastProvider>
+              <Stack screenOptions={{ headerShown: false }} />
+            </ToastProvider>
           </GlobalProvider>
         </AuthProvider>
       </ApolloProvider>

@@ -1,5 +1,4 @@
 import React from "react";
-import { Alert } from "react-native";
 import { gql, useMutation } from "@apollo/client";
 import {
   BadgeCheck,
@@ -14,6 +13,7 @@ import {
 import { View, Text } from "@/tw";
 import { useAuth } from "@/context/auth";
 import { useProfessional } from "@/context/professional";
+import { useToast } from "@/context/toast";
 import { VerificationStatus } from "@/graphql/enums";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
@@ -54,6 +54,7 @@ const BENEFITS: { icon: LucideIcon; title: string; desc: string }[] = [
 const VerificationManager: React.FC = () => {
   const { user, updateSession } = useAuth();
   const { hasActiveSubscription, userDocs } = useProfessional();
+  const toast = useToast();
   const [open, setOpen] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const [requestVerification] = useMutation(REQUEST_VERIFICATION);
@@ -70,9 +71,9 @@ const VerificationManager: React.FC = () => {
       await requestVerification();
       await updateSession();
       setOpen(false);
-      Alert.alert("Listo", "Solicitud de verificación enviada.");
+      toast.success("Solicitud enviada");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo enviar la solicitud.");
+      toast.error(err.message || "No se pudo enviar la solicitud.");
     } finally {
       setSubmitting(false);
     }

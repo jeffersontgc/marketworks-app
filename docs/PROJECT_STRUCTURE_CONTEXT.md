@@ -56,7 +56,7 @@ src/
 │   └── notifications/ ← notifications-view
 │
 ├── tw/               ← wrappers CSS: index.tsx (View/Text/Pressable/ScrollView/TextInput/Link/…), image.tsx, animated.tsx
-├── context/          ← auth.tsx + global.tsx (raíz) · professional.tsx + client.tsx (montados por rol)
+├── context/          ← auth.tsx + global.tsx + toast.tsx (raíz) · professional.tsx + client.tsx (montados por rol)
 ├── hook/             ← useDebounce.ts
 ├── lib/              ← apollo.ts, auth-token.ts (SecureStore), config.ts, upload.ts
 ├── utils/            ← querys.ts (GraphQL), data.ts (catálogos), utils.ts (helpers)

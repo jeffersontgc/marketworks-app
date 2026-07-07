@@ -1,8 +1,8 @@
 import React from "react";
-import { Alert } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useQuery, useMutation } from "@apollo/client";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import { MY_SERVICES, UPDATE_SERVICE, REMOVE_SERVICE } from "@/utils/querys";
 
 export interface Service {
@@ -18,6 +18,7 @@ export interface Service {
 /** Lógica de la lista de servicios: query, activar/desactivar y eliminar. */
 export const useServices = () => {
   const { user } = useAuth();
+  const toast = useToast();
 
   const professionalUuid = user?.uuid ?? "";
   const { data, loading, refetch } = useQuery(MY_SERVICES, {
@@ -67,8 +68,9 @@ export const useServices = () => {
           );
         },
       });
+      toast.success("Disponibilidad actualizada");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo actualizar.");
+      toast.error(err.message || "No se pudo actualizar la disponibilidad.");
     }
   };
 
@@ -78,8 +80,9 @@ export const useServices = () => {
       await removeService({ variables: { uuid: deleteTarget.uuid } });
       await refetch();
       setDeleteTarget(null);
+      toast.success("Servicio eliminado");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo eliminar.");
+      toast.error(err.message || "No se pudo eliminar el servicio.");
     }
   };
 

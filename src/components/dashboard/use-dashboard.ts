@@ -1,8 +1,8 @@
 import React from "react";
-import { Alert } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useQuery, useMutation } from "@apollo/client";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import { useProfessional } from "@/context/professional";
 import { BookingStatus } from "@/graphql/enums";
 import {
@@ -26,6 +26,7 @@ export interface DashboardBooking {
 export const useDashboard = () => {
   const { user } = useAuth();
   const { hasActiveSubscription } = useProfessional();
+  const toast = useToast();
 
   const { data, loading, refetch } = useQuery(PROFESSIONAL_BOOKINGS, {
     variables: { professionalUuid: user?.uuid ?? "" },
@@ -138,8 +139,9 @@ export const useDashboard = () => {
         variables: { input: { uuid, status: BookingStatus.Completed } },
       });
       await refetch();
+      toast.success("Trabajo completado");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo completar.");
+      toast.error(err.message || "No se pudo completar el trabajo.");
     }
   };
 

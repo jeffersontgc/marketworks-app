@@ -1,8 +1,8 @@
 import React from "react";
-import { Alert } from "react-native";
 import * as Location from "expo-location";
 import { useQuery, useMutation } from "@apollo/client";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import {
   UPDATE_MY_PROFILE,
   MY_ADDRESSES,
@@ -27,6 +27,7 @@ export interface Address {
  */
 export const useClientProfile = () => {
   const { user, updateSession, signOut } = useAuth();
+  const toast = useToast();
 
   // ── Información personal ──
   const [firstname, setFirstname] = React.useState("");
@@ -45,7 +46,7 @@ export const useClientProfile = () => {
 
   const saveInfo = async () => {
     if (!firstname.trim() || !lastname.trim()) {
-      Alert.alert("Faltan datos", "Nombre y apellido son obligatorios.");
+      toast.warning("Nombre y apellido son obligatorios.");
       return;
     }
     setSavingInfo(true);
@@ -60,9 +61,9 @@ export const useClientProfile = () => {
         },
       });
       await updateSession();
-      Alert.alert("Perfil actualizado");
+      toast.success("Perfil actualizado");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo guardar.");
+      toast.error(err.message || "No se pudo guardar el perfil.");
     } finally {
       setSavingInfo(false);
     }
@@ -94,10 +95,7 @@ export const useClientProfile = () => {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert(
-          "Permiso denegado",
-          "Necesitamos el permiso de ubicación. Actívelo en Ajustes.",
-        );
+        toast.warning("Active el permiso de ubicación en Ajustes.");
         return;
       }
       const pos = await Location.getCurrentPositionAsync({
@@ -108,7 +106,7 @@ export const useClientProfile = () => {
         longitude: pos.coords.longitude,
       });
     } catch {
-      Alert.alert("Error", "No pudimos obtener su ubicación. Revise los permisos.");
+      toast.error("No pudimos obtener su ubicación. Revise los permisos.");
     } finally {
       setLocating(false);
     }
@@ -134,7 +132,7 @@ export const useClientProfile = () => {
 
   const saveAddress = async () => {
     if (!loc) {
-      Alert.alert("Falta la ubicación", "Capture la ubicación de la dirección.");
+      toast.warning("Capture la ubicación de la dirección.");
       return;
     }
     setSavingAddr(true);
@@ -167,8 +165,9 @@ export const useClientProfile = () => {
       }
       await refetch();
       setOpen(false);
+      toast.success("Dirección guardada");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo guardar la dirección.");
+      toast.error(err.message || "No se pudo guardar la dirección.");
     } finally {
       setSavingAddr(false);
     }
@@ -180,8 +179,9 @@ export const useClientProfile = () => {
         variables: { input: { uuid: a.uuid, isDefault: true } },
       });
       await refetch();
+      toast.success("Dirección actualizada");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo actualizar.");
+      toast.error(err.message || "No se pudo actualizar la dirección.");
     }
   };
 
@@ -191,8 +191,9 @@ export const useClientProfile = () => {
       await removeAddress({ variables: { uuid: deleteTarget.uuid } });
       await refetch();
       setDeleteTarget(null);
+      toast.success("Dirección eliminada");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo eliminar.");
+      toast.error(err.message || "No se pudo eliminar la dirección.");
     }
   };
 

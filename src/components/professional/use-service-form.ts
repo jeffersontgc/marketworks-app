@@ -1,8 +1,8 @@
 import React from "react";
-import { Alert } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery, useMutation } from "@apollo/client";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import {
   SERVICE_PRICE_TYPES,
   NEGOTIABLE_PRICE,
@@ -48,6 +48,7 @@ interface Service {
 export const useServiceForm = () => {
   const router = useRouter();
   const { user } = useAuth();
+  const toast = useToast();
   const { uuid } = useLocalSearchParams<{ uuid?: string }>();
   const isEdit = !!uuid;
 
@@ -140,18 +141,18 @@ export const useServiceForm = () => {
 
   const handleSubmit = async () => {
     if (!title.trim() || !description.trim()) {
-      Alert.alert("Faltan datos", "Complete el título y la descripción.");
+      toast.warning("Complete el título y la descripción.");
       return;
     }
     const priceValue = needsPrice ? parseFloat(basePrice) : null;
     if (needsPrice && (!basePrice || Number.isNaN(priceValue))) {
-      Alert.alert("Precio inválido", "Ingrese un precio base válido.");
+      toast.warning("Ingrese un precio base válido.");
       return;
     }
     const invalidDay = schedules.find((d) => d.enabled && d.startTime >= d.endTime);
     if (invalidDay) {
       const label = WEEK_DAYS.find((w) => w.value === invalidDay.dayOfWeek)?.label;
-      Alert.alert("Horario inválido", `En ${label}, la hora de fin debe ser mayor.`);
+      toast.warning(`En ${label}, la hora de fin debe ser mayor.`);
       return;
     }
     const schedulePayload = schedules.map((d) => ({
@@ -199,9 +200,10 @@ export const useServiceForm = () => {
           },
         });
       }
+      toast.success(isEdit ? "Servicio actualizado" : "Servicio publicado");
       router.back();
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo guardar el servicio.");
+      toast.error(err.message || "No se pudo guardar el servicio.");
     } finally {
       setSaving(false);
     }

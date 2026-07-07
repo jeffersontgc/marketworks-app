@@ -1,8 +1,8 @@
 import React from "react";
-import { Alert } from "react-native";
 import { useQuery, useMutation } from "@apollo/client";
 import { useAuth } from "@/context/auth";
 import { useProfessional } from "@/context/professional";
+import { useToast } from "@/context/toast";
 import {
   MY_COVERAGES,
   CREATE_COVERAGE,
@@ -23,6 +23,7 @@ export interface Coverage {
 export const useCoverage = () => {
   const { user } = useAuth();
   const { hasActiveSubscription } = useProfessional();
+  const toast = useToast();
   const isPro = hasActiveSubscription;
 
   const initialCenter =
@@ -89,11 +90,11 @@ export const useCoverage = () => {
   const handleSubmit = async () => {
     if (!national) {
       if (!label.trim()) {
-        Alert.alert("Faltan datos", "Ponle un nombre a la zona.");
+        toast.warning("Póngale un nombre a la zona.");
         return;
       }
       if (lat == null || lng == null) {
-        Alert.alert("Faltan datos", "Marca el punto en el mapa.");
+        toast.warning("Marque el punto en el mapa.");
         return;
       }
     }
@@ -119,8 +120,9 @@ export const useCoverage = () => {
       }
       await refetch();
       setOpen(false);
+      toast.success("Cobertura guardada");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo guardar la cobertura.");
+      toast.error(err.message || "No se pudo guardar la cobertura.");
     } finally {
       setSaving(false);
     }
@@ -132,8 +134,9 @@ export const useCoverage = () => {
       await removeCoverage({ variables: { uuid: deleteTarget.uuid } });
       await refetch();
       setDeleteTarget(null);
+      toast.success("Cobertura eliminada");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo eliminar.");
+      toast.error(err.message || "No se pudo eliminar la cobertura.");
     }
   };
 

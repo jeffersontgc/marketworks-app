@@ -41,7 +41,7 @@ const ClientRegisterForm: React.FC = () => {
   };
 
   return (
-    <AuthScreen>
+    <AuthScreen scroll>
       <Text className="text-center font-display text-3xl text-ink">
         Cree su cuenta
       </Text>

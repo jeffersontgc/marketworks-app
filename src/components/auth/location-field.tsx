@@ -1,10 +1,10 @@
 import React from "react";
-import { Alert } from "react-native";
 import * as Location from "expo-location";
 import { MapPin, Navigation, CheckCircle2 } from "lucide-react-native";
 import { View, Text } from "@/tw";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import { useToast } from "@/context/toast";
 import type { LatLng } from "@/graphql/types";
 
 interface Props {
@@ -19,6 +19,7 @@ interface Props {
  * (funciona en Expo Go).
  */
 const LocationField: React.FC<Props> = ({ value, onChange, error }) => {
+  const toast = useToast();
   const [open, setOpen] = React.useState(false);
   const [locating, setLocating] = React.useState(false);
 
@@ -27,10 +28,7 @@ const LocationField: React.FC<Props> = ({ value, onChange, error }) => {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert(
-          "Permiso denegado",
-          "Necesitamos el permiso de ubicación. Actívelo en Ajustes.",
-        );
+        toast.warning("Active el permiso de ubicación en Ajustes.");
         return;
       }
       const pos = await Location.getCurrentPositionAsync({
@@ -42,7 +40,7 @@ const LocationField: React.FC<Props> = ({ value, onChange, error }) => {
       });
       setOpen(false);
     } catch {
-      Alert.alert("Error", "No pudimos obtener su ubicación. Revise los permisos.");
+      toast.error("No pudimos obtener su ubicación. Revise los permisos.");
     } finally {
       setLocating(false);
     }

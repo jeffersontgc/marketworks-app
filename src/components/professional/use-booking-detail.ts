@@ -1,8 +1,8 @@
 import React from "react";
-import { Alert } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { gql, useQuery, useMutation } from "@apollo/client";
 import { BookingStatus } from "@/graphql/enums";
+import { useToast } from "@/context/toast";
 import { BOOKING_TIMELINE_STEPS } from "@/utils/data";
 import {
   PROFESSIONAL_BOOKING_DETAIL,
@@ -20,6 +20,7 @@ const START_BOOKING_PIN = gql`
 /** Lógica del detalle de reserva: query, timeline, cambios de estado y PIN de inicio. */
 export const useBookingDetail = () => {
   const { uuid } = useLocalSearchParams<{ uuid: string }>();
+  const toast = useToast();
 
   const { data, loading, refetch } = useQuery(PROFESSIONAL_BOOKING_DETAIL, {
     variables: { uuid: uuid ?? "" },
@@ -52,15 +53,26 @@ export const useBookingDetail = () => {
         variables: { input: { uuid: booking.uuid, status: next } },
       });
       await refetch();
+      toast.success(
+        next === BookingStatus.Completed
+          ? "Trabajo completado"
+          : next === BookingStatus.OnTheWay
+            ? "En camino al trabajo"
+            : next === BookingStatus.Accepted
+              ? "Reserva aceptada"
+              : next === BookingStatus.Cancelled
+                ? "Reserva cancelada"
+                : "Reserva actualizada",
+      );
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo actualizar.");
+      toast.error(err.message || "No se pudo actualizar la reserva.");
     }
   };
 
   const handleStart = async () => {
     if (!booking) return;
     if (pin.trim().length < 4) {
-      Alert.alert("PIN inválido", "Pídale el PIN al cliente.");
+      toast.warning("Pídale el PIN al cliente.");
       return;
     }
     try {
@@ -68,8 +80,9 @@ export const useBookingDetail = () => {
       setPinOpen(false);
       setPin("");
       await refetch();
+      toast.success("Trabajo iniciado");
     } catch (err: any) {
-      Alert.alert("PIN incorrecto", err.message || "Verifique el PIN con el cliente.");
+      toast.error(err.message || "PIN incorrecto. Verifique el PIN con el cliente.");
     }
   };
 

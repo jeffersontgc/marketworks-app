@@ -1,7 +1,5 @@
 import React from "react";
 import { useRouter } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
-import * as Google from "expo-auth-session/providers/google";
 import { Controller, useForm } from "react-hook-form";
 import { Check } from "lucide-react-native";
 import { View, Text, Link, Pressable } from "@/tw";
@@ -9,15 +7,16 @@ import TextField from "@/components/ui/text-field";
 import Button from "@/components/ui/button";
 import AuthScreen from "@/components/auth/auth-screen";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
+import { useGoogleIdToken, googleAvailable } from "@/lib/google-auth";
 import type { LoginInput } from "@/graphql/types";
-
-WebBrowser.maybeCompleteAuthSession();
 
 const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 
 export default function LoginScreen() {
   const { signIn, signInWithGoogle } = useAuth();
   const router = useRouter();
+  const toast = useToast();
   const [submitting, setSubmitting] = React.useState(false);
   const [googleLoading, setGoogleLoading] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
@@ -27,10 +26,7 @@ export default function LoginScreen() {
     defaultValues: { email: "", password: "" },
   });
 
-  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
-    androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
-    webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  });
+  const [request, response, promptAsync] = useGoogleIdToken();
 
   // Al volver del consentimiento de Google, intercambiamos el idToken por sesión.
   React.useEffect(() => {
@@ -55,6 +51,10 @@ export default function LoginScreen() {
   };
 
   const handleGoogle = () => {
+    if (!googleAvailable) {
+      toast.info("Reconstruya la app (con expo-auth-session) para usar Google.");
+      return;
+    }
     if (!request) return;
     void promptAsync();
   };
@@ -152,9 +152,9 @@ export default function LoginScreen() {
 
         <Pressable
           onPress={handleGoogle}
-          disabled={!request || googleLoading}
+          disabled={googleLoading || (googleAvailable && !request)}
           className={`flex-row items-center justify-center gap-3 rounded-2xl border-2 border-ink/10 bg-white py-3.5 active:bg-cloud ${
-            !request || googleLoading ? "opacity-60" : ""
+            googleLoading || (googleAvailable && !request) ? "opacity-60" : ""
           }`}
         >
           <View className="h-6 w-6 items-center justify-center rounded-full border border-ink/10">

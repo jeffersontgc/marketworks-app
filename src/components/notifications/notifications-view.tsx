@@ -15,6 +15,7 @@ import {
 } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import { NotificationType } from "@/graphql/enums";
 import Combobox from "@/components/ui/combobox";
 import Loader from "@/components/ui/loader";
@@ -86,6 +87,7 @@ interface Props {
 const NotificationsView: React.FC<Props> = ({ basePath }) => {
   const router = useRouter();
   const { user, updateSession } = useAuth();
+  const toast = useToast();
   const [selectedDay, setSelectedDay] = React.useState("ALL");
 
   const { data, loading, refetch } = useQuery(NOTIFICATIONS, {
@@ -151,9 +153,14 @@ const NotificationsView: React.FC<Props> = ({ basePath }) => {
 
   const onMarkAll = async () => {
     if (!user?.uuid) return;
-    await markAll({ variables: { userUuid: user.uuid } }).catch(() => {});
-    updateSession();
-    refetch();
+    try {
+      await markAll({ variables: { userUuid: user.uuid } });
+      updateSession();
+      refetch();
+      toast.success("Notificaciones marcadas como leídas");
+    } catch (err: any) {
+      toast.error(err.message || "No se pudieron marcar las notificaciones.");
+    }
   };
 
   const Header = (

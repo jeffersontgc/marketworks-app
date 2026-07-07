@@ -225,6 +225,31 @@ Props: `verified?` (boolean|null), `size?` (`sm`/`md`).
 
 Toggle sobre `Switch` de RN, coral cuando está activo. Props: `checked`, `onChange(v)`, `label?`, `description?`. Sin `label` devuelve solo el toggle.
 
+### Toasts / notificaciones — `context/toast.tsx` (`useToast()`)
+
+**Única forma de dar feedback de una acción.** NO uses `Alert.alert` para éxito/error/aviso. Toast **arriba centrado**, chico y no invasivo (deja pasar los toques), animado y con auto-cierre (~2.6s). Icono + texto según tipo:
+
+| Método | Icono | Color | Uso |
+| ------ | ----- | ----- | --- |
+| `toast.success(msg)` | `CheckCircle2` | verde `#16a34a` | acción completada (crear/editar/eliminar/enviar) |
+| `toast.error(msg)` | `XCircle` | rojo `#dc2626` | fallo (usar `err.message` o un mensaje por defecto) |
+| `toast.warning(msg)` | `AlertTriangle` | ámbar `#f59e0b` | validación suave (falta un campo, permiso denegado) |
+| `toast.info(msg)` | `Info` | ink | informativo |
+
+```tsx
+import { useToast } from "@/context/toast";
+
+const toast = useToast();
+try {
+  await updateService(...);
+  toast.success("Servicio actualizado");
+} catch (err: any) {
+  toast.error(err.message || "No se pudo actualizar.");
+}
+```
+
+Reglas: mensajes cortos, en **usted**; toda mutation de acción muestra `success` al ok y `error` al fallar. Las **confirmaciones destructivas** siguen siendo `Modal`/confirm (el toast es solo el resultado). Envíos por socket (chat) no toastean para no ser ruidosos.
+
 ---
 
 ## 5. Helpers de marca (equivalencias web → RN)
