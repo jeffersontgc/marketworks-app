@@ -28,10 +28,10 @@ export default function RootLayout() {
     PlusJakartaSans_700Bold,
   });
 
+  // Ocultamos el splash nativo al cargar las fuentes; ya en JS toma el relevo
+  // el `BrandSplash` (mismo fondo + logo + texto) mientras resuelve la sesión.
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
+    if (loaded) SplashScreen.hideAsync().catch(() => {});
   }, [loaded]);
 
   if (!loaded) {
