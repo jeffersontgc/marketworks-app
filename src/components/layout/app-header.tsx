@@ -31,8 +31,11 @@ const IconButton: React.FC<{
   >
     {children}
     {badge && badge > 0 ? (
-      <View className="absolute right-1.5 top-1.5 h-4 min-w-4 items-center justify-center rounded-full bg-coral px-1">
-        <Text className="font-sans-bold text-[10px] text-white">
+      <View className="absolute right-1 top-1 h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-cloud bg-coral px-[3px]">
+        <Text
+          className="font-sans-bold text-[10px] text-white"
+          style={{ lineHeight: 12, includeFontPadding: false, textAlignVertical: "center" }}
+        >
           {badge > 9 ? "9+" : badge}
         </Text>
       </View>

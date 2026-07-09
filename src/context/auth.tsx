@@ -10,6 +10,7 @@ import { useRouter } from "expo-router";
 import { getToken, setToken, clearToken } from "@/lib/auth-token";
 import { setOnUnauthenticated } from "@/lib/apollo";
 import { UserRole } from "@/graphql/enums";
+import { friendlyError } from "@/lib/errors";
 import { LOGIN_WITH_GOOGLE } from "@/utils/querys";
 import type { AuthPayload, LoginInput, RegisterInput, User } from "@/graphql/types";
 
@@ -62,6 +63,7 @@ const ME_QUERY = gql`
       uuid firstname lastname email phone description
       latitude longitude pictureProfile isVerified verificationStatus
       unreadNotifications unreadMessages handlesEmergencies isBilingual languages
+      rating reviewsCount
       role { uuid value name status }
       workType { uuid name }
       city { uuid name }
@@ -143,7 +145,10 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const res = await loginMutation({ variables: { input } });
       return finishAuth(res.data?.login);
     } catch (err: any) {
-      return { error: true, message: err.message || "Error al iniciar sesión" };
+      return {
+        error: true,
+        message: friendlyError(err, "No se pudo iniciar sesión. Intente de nuevo."),
+      };
     }
   };
 
@@ -152,7 +157,10 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const res = await googleMutation({ variables: { idToken } });
       return finishAuth(res.data?.loginWithGoogle);
     } catch (err: any) {
-      return { error: true, message: err.message || "Error al entrar con Google" };
+      return {
+        error: true,
+        message: friendlyError(err, "No se pudo entrar con Google. Intente de nuevo."),
+      };
     }
   };
 
@@ -161,7 +169,10 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const res = await registerClientMutation({ variables: { input } });
       return finishAuth(res.data?.registerClient);
     } catch (err: any) {
-      return { error: true, message: err.message || "Error al registrar" };
+      return {
+        error: true,
+        message: friendlyError(err, "No se pudo crear la cuenta. Intente de nuevo."),
+      };
     }
   };
 
@@ -172,7 +183,10 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const res = await registerProfessionalMutation({ variables: { input } });
       return finishAuth(res.data?.registerProfessional);
     } catch (err: any) {
-      return { error: true, message: err.message || "Error al registrar" };
+      return {
+        error: true,
+        message: friendlyError(err, "No se pudo crear la cuenta. Intente de nuevo."),
+      };
     }
   };
 

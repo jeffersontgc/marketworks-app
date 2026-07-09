@@ -1,129 +1,87 @@
 import React from "react";
-import { FlatList } from "react-native";
+import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Search, SlidersHorizontal, X } from "lucide-react-native";
+import { useRouter } from "expo-router";
+import { Search, SlidersHorizontal } from "lucide-react-native";
 import { View, Text, Pressable, TextInput } from "@/tw";
-import { useExploreFilters } from "@/components/client/explore/use-explore-filters";
-import ProfessionalCard from "@/components/client/explore/professional-card";
-import ExploreFilters from "@/components/client/explore/explore-filters";
-import Modal from "@/components/ui/modal";
-import Button from "@/components/ui/button";
-import Loader from "@/components/ui/loader";
+import CategoryAccess from "@/components/client/explore/category-access";
+import ExploreBanner from "@/components/client/explore/explore-banner";
+import TopRatedPros from "@/components/client/explore/top-rated-pros";
+import PopularServices from "@/components/client/explore/popular-services";
+import NearYou from "@/components/client/explore/near-you";
 import AppHeader from "@/components/layout/app-header";
 
-/** Explorar profesionales (port de `components/client/explore-view.tsx`). */
+/**
+ * Explorar (descubrimiento): buscador, categorías, mejor calificados, servicios
+ * populares y cerca de usted. No filtra aquí: toda acción navega a la página de
+ * búsqueda avanzada (`/client/explore/search`), que mantiene su propia lógica.
+ */
 const ExploreView: React.FC = () => {
-  const f = useExploreFilters();
-  const [filtersOpen, setFiltersOpen] = React.useState(false);
+  const router = useRouter();
+  const [query, setQuery] = React.useState("");
 
-  const ListHeader = (
-    <View className="gap-3 pb-1">
-      <View>
-        <Text className="font-display text-3xl text-ink">Explorar</Text>
-        <Text className="mt-1 font-sans text-base text-ink/70">
-          Filtre por oficio, verificación, experiencia, especialidad y más.
-        </Text>
-      </View>
+  const goSearch = (params?: { q?: string; work?: string }) => {
+    const parts: string[] = [];
+    if (params?.q) parts.push(`q=${encodeURIComponent(params.q)}`);
+    if (params?.work) parts.push(`work=${encodeURIComponent(params.work)}`);
+    const suffix = parts.length ? `?${parts.join("&")}` : "";
+    router.push(`/client/explore/search${suffix}`);
+  };
 
-      {/* Búsqueda + filtros */}
-      <View className="flex-row items-center gap-2">
-        <View className="flex-1 flex-row items-center gap-2 rounded-2xl border border-ink/15 bg-white px-3">
-          <Search color="#1e1b2e66" size={18} />
-          <TextInput
-            value={f.search}
-            onChangeText={f.setSearch}
-            placeholder="Buscar servicio…"
-            placeholderTextColor="#1e1b2e66"
-            className="min-h-[46px] flex-1 font-sans text-base text-ink"
-          />
-        </View>
-        <Pressable
-          onPress={() => setFiltersOpen(true)}
-          className="h-[46px] flex-row items-center gap-1.5 rounded-2xl border border-ink/15 bg-white px-3"
-        >
-          <SlidersHorizontal color="#1e1b2e" size={18} />
-          {f.chips.length > 0 && (
-            <View className="h-5 min-w-5 items-center justify-center rounded-full bg-coral px-1">
-              <Text className="font-sans text-xs font-bold text-white">
-                {f.chips.length}
-              </Text>
-            </View>
-          )}
-        </Pressable>
-      </View>
-
-      {/* Chips aplicados */}
-      {f.chips.length > 0 && (
-        <View className="flex-row flex-wrap gap-2">
-          {f.chips.map((c) => (
-            <Pressable
-              key={c.id}
-              onPress={c.onRemove}
-              className="flex-row items-center gap-1 rounded-full bg-coral/10 px-3 py-1"
-            >
-              <Text className="font-sans text-xs font-medium text-coral">
-                {c.label}
-              </Text>
-              <X color="#ff6a4c" size={12} />
-            </Pressable>
-          ))}
-        </View>
-      )}
-
-      <Text className="font-sans text-sm text-ink/60">
-        {f.loading && f.resultsCount === 0
-          ? "Buscando…"
-          : `${f.total} ${f.total === 1 ? "profesional" : "profesionales"}`}
-      </Text>
-    </View>
-  );
+  const goPro = (uuid: string) => router.push(`/client/professional/${uuid}`);
+  const goService = (uuid: string) => router.push(`/client/explore/${uuid}`);
 
   return (
     <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
       <AppHeader basePath="/client" />
-      {f.loading && f.resultsCount === 0 ? (
-        <View className="flex-1">
-          <View className="p-5">{ListHeader}</View>
-          <Loader label="Cargando profesionales…" className="flex-1" />
+      <ScrollView
+        contentContainerStyle={{ padding: 20, gap: 20 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View>
+          <Text className="font-display text-3xl text-ink">Explorar</Text>
+          <Text className="mt-1 font-sans text-base text-ink/70">
+            ¿Qué necesita hoy? Encuentre al profesional ideal.
+          </Text>
         </View>
-      ) : (
-        <FlatList
-          data={f.professionals}
-          keyExtractor={(p) => p.uuid}
-          renderItem={({ item }) => <ProfessionalCard pro={item} />}
-          ListHeaderComponent={ListHeader}
-          contentContainerStyle={{ padding: 20, gap: 16 }}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={
-            <View className="mt-8 items-center rounded-3xl border border-dashed border-ink/15 bg-white p-10">
-              <Text className="font-sans font-bold text-ink">Sin resultados</Text>
-              <Text className="mt-1 text-center font-sans text-sm text-ink/60">
-                Pruebe con menos filtros o cambie el oficio.
-              </Text>
-              {f.chips.length > 0 && (
-                <Button variant="secondary" className="mt-4" onPress={f.clearAll}>
-                  Limpiar filtros
-                </Button>
-              )}
-            </View>
-          }
-        />
-      )}
 
-      <Modal open={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filtros">
-        <ExploreFilters f={f} />
-        <View className="mt-4 flex-row gap-3">
-          {f.chips.length > 0 && (
-            <Button variant="secondary" className="flex-1" onPress={f.clearAll}>
-              Limpiar
-            </Button>
-          )}
-          <Button className="flex-1" onPress={() => setFiltersOpen(false)}>
-            Ver {f.total} {f.total === 1 ? "resultado" : "resultados"}
-          </Button>
+        {/* Buscador (navega a búsqueda avanzada) + acceso a filtros */}
+        <View className="flex-row items-center gap-2">
+          <View className="flex-1 flex-row items-center gap-2 rounded-2xl border border-ink/15 bg-white px-3">
+            <Search color="#1e1b2e66" size={18} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              onSubmitEditing={() => goSearch({ q: query.trim() || undefined })}
+              returnKeyType="search"
+              placeholder="Buscar servicio…"
+              placeholderTextColor="#1e1b2e66"
+              className="min-h-[46px] flex-1 font-sans text-base text-ink"
+            />
+          </View>
+          <Pressable
+            onPress={() => goSearch()}
+            className="h-[46px] items-center justify-center rounded-2xl border border-ink/15 bg-white px-3"
+          >
+            <SlidersHorizontal color="#1e1b2e" size={18} />
+          </Pressable>
         </View>
-      </Modal>
+
+        <ExploreBanner />
+
+        {/* Categorías (oficios más populares) */}
+        <CategoryAccess onSelect={(work) => goSearch({ work })} />
+
+        {/* Profesionales mejor calificados */}
+        <TopRatedPros onPress={goPro} />
+
+        {/* Servicios más populares */}
+        <PopularServices onPress={goService} />
+
+        {/* Cerca de usted (ciudad del cliente) */}
+        <NearYou onPress={goPro} />
+      </ScrollView>
     </SafeAreaView>
   );
 };

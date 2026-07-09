@@ -19,7 +19,6 @@ export default function LoginScreen() {
   const toast = useToast();
   const [submitting, setSubmitting] = React.useState(false);
   const [googleLoading, setGoogleLoading] = React.useState(false);
-  const [formError, setFormError] = React.useState<string | null>(null);
   const [remember, setRemember] = React.useState(true);
 
   const { control, handleSubmit } = useForm<LoginInput>({
@@ -35,19 +34,17 @@ export default function LoginScreen() {
     if (!idToken) return;
     (async () => {
       setGoogleLoading(true);
-      setFormError(null);
       const res = await signInWithGoogle(idToken);
       setGoogleLoading(false);
-      if (res.error) setFormError(res.message ?? "No se pudo entrar con Google.");
+      if (res.error) toast.error(res.message ?? "No se pudo entrar con Google.");
     })();
-  }, [response, signInWithGoogle]);
+  }, [response, signInWithGoogle, toast]);
 
   const onSubmit = async (data: LoginInput) => {
     setSubmitting(true);
-    setFormError(null);
     const res = await signIn(data);
     setSubmitting(false);
-    if (res.error) setFormError(res.message ?? "No se pudo iniciar sesión.");
+    if (res.error) toast.error(res.message ?? "No se pudo iniciar sesión.");
   };
 
   const handleGoogle = () => {
@@ -130,10 +127,6 @@ export default function LoginScreen() {
             </Text>
           </Pressable>
         </View>
-
-        {formError && (
-          <Text className="font-sans text-sm text-destructive">{formError}</Text>
-        )}
 
         <Button
           fullWidth

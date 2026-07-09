@@ -14,14 +14,22 @@ import {
   Percent,
   Coins,
   Crown,
+  Lightbulb,
+  AlertTriangle,
+  ChevronRight,
+  Calendar,
   type LucideIcon,
 } from "lucide-react-native";
 import { ScrollView, View, Text, Pressable } from "@/tw";
-import { formatCordoba } from "@/utils/utils";
+import { formatCordoba, shortDate, timeLabel } from "@/utils/utils";
 import Button from "@/components/ui/button";
 import Loader from "@/components/ui/loader";
+import CenterModal from "@/components/ui/center-modal";
 import AppHeader from "@/components/layout/app-header";
-import { useAnalytics } from "@/components/analytics/use-analytics";
+import {
+  useAnalytics,
+  type MonthBreakdown,
+} from "@/components/analytics/use-analytics";
 import ChartCard from "./chart-card";
 
 const INK = "#1e1b2e";
@@ -59,7 +67,13 @@ const AnalyticsView: React.FC = () => {
     chatToOffer,
     offerToAccepted,
     trend,
+    fiveStarPct,
+    insights,
+    monthlyBreakdown,
   } = useAnalytics();
+  const [selectedMonth, setSelectedMonth] = React.useState<MonthBreakdown | null>(
+    null,
+  );
 
   const Header = <AppHeader basePath="/professional" />;
 
@@ -127,7 +141,7 @@ const AnalyticsView: React.FC = () => {
 
         {hasActiveSubscription ? (
           <>
-            {/* KPI financiero (Pro) */}
+            {/* KPI financiero (Pro) — lo más importante: dinero */}
             <View className="rounded-3xl bg-ink p-6">
               <View className="h-11 w-11 items-center justify-center rounded-2xl bg-coral">
                 <Wallet color={INK} size={24} />
@@ -139,6 +153,39 @@ const AnalyticsView: React.FC = () => {
                 Ingresos acumulados (NIO)
               </Text>
             </View>
+
+            {/* Desglose por mes (Pro) — detalle de ingresos */}
+            {monthlyBreakdown.length > 0 ? (
+              <ChartCard
+                title="Desglose por mes"
+                subtitle="Toque un mes para ver el detalle"
+              >
+                <View className="gap-2">
+                  {monthlyBreakdown.map((m) => (
+                    <Pressable
+                      key={m.key}
+                      onPress={() => setSelectedMonth(m)}
+                      className="flex-row items-center gap-3 rounded-2xl border border-ink/10 bg-white p-3 active:opacity-80"
+                    >
+                      <View className="h-10 w-10 items-center justify-center rounded-xl bg-mist">
+                        <Calendar color="#ff6a4c" size={18} />
+                      </View>
+                      <View className="flex-1">
+                        <Text className="font-sans-bold text-ink">{m.label}</Text>
+                        <Text className="font-sans text-xs text-ink/55">
+                          {m.count} trabajo{m.count === 1 ? "" : "s"} completado
+                          {m.count === 1 ? "" : "s"}
+                        </Text>
+                      </View>
+                      <Text className="font-display text-lg text-ink">
+                        {formatCordoba(m.total)}
+                      </Text>
+                      <ChevronRight color="#1e1b2e66" size={18} />
+                    </Pressable>
+                  ))}
+                </View>
+              </ChartCard>
+            ) : null}
 
             {/* Conversión de negociación */}
             <ChartCard
@@ -196,8 +243,8 @@ const AnalyticsView: React.FC = () => {
             {/* Tendencia mensual (Pro) */}
             {trend.length > 0 ? (
               <ChartCard
-                title="Tendencia de ingresos"
-                subtitle="Lo que ha ganado mes a mes en los últimos meses"
+                title="Tendencia de ingresos y trabajos"
+                subtitle="Ingresos y trabajos completados mes a mes"
               >
                 <LineChart
                   areaChart
@@ -230,8 +277,61 @@ const AnalyticsView: React.FC = () => {
                   }}
                   noOfSections={4}
                 />
+                <View className="mt-4 flex-row flex-wrap gap-2 border-t border-ink/10 pt-4">
+                  {trend.map((t) => (
+                    <View
+                      key={t.label}
+                      className="rounded-full bg-mist px-3 py-1"
+                    >
+                      <Text className="font-sans text-xs text-ink/70">
+                        {t.label}:{" "}
+                        <Text className="font-sans-bold text-ink">{t.jobs}</Text>{" "}
+                        trab.
+                      </Text>
+                    </View>
+                  ))}
+                </View>
               </ChartCard>
             ) : null}
+
+            {/* Consejos / insights (Pro) */}
+            <View className="rounded-3xl border border-ink/10 bg-white p-5">
+              <View className="flex-row items-center gap-2">
+                <View className="h-9 w-9 items-center justify-center rounded-2xl bg-coral/10">
+                  <Lightbulb color={CORAL} size={18} />
+                </View>
+                <View>
+                  <Text className="font-display text-lg text-ink">
+                    Consejos para crecer
+                  </Text>
+                  <Text className="font-sans text-xs text-ink/55">
+                    Basados en su desempeño reciente
+                  </Text>
+                </View>
+              </View>
+              <View className="mt-4 gap-2.5">
+                {insights.map((it, i) => {
+                  const good = it.tone === "good";
+                  const Icon = good ? CheckCircle2 : AlertTriangle;
+                  return (
+                    <View
+                      key={i}
+                      style={{
+                        backgroundColor: good
+                          ? "rgba(22,163,74,0.08)"
+                          : "rgba(245,158,11,0.10)",
+                      }}
+                      className="flex-row items-start gap-3 rounded-2xl p-3"
+                    >
+                      <Icon color={good ? "#16a34a" : "#f59e0b"} size={18} />
+                      <Text className="flex-1 font-sans text-sm leading-relaxed text-ink/80">
+                        {it.text}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
 
             {/* Trabajos: completados vs cancelados */}
             <ChartCard
@@ -363,7 +463,8 @@ const AnalyticsView: React.FC = () => {
                     <Star color={CORAL} fill={CORAL} size={24} />
                   </View>
                   <Text className="mt-2 font-sans text-sm text-ink/65">
-                    {rep.fiveStarCount} de {rep.totalReviewsCount} son de 5★.
+                    {rep.fiveStarCount} de {rep.totalReviewsCount} son de 5★
+                    {rep.totalReviewsCount > 0 ? ` (${fiveStarPct}%)` : ""}.
                   </Text>
                 </View>
               </View>
@@ -421,6 +522,73 @@ const AnalyticsView: React.FC = () => {
           </View>
         )}
       </ScrollView>
+
+      {/* Detalle del mes */}
+      <CenterModal
+        open={!!selectedMonth}
+        onClose={() => setSelectedMonth(null)}
+        title={selectedMonth?.label ?? ""}
+      >
+        {/* Resumen del mes */}
+        <View className="mb-4 rounded-2xl bg-ink p-4">
+          <Text className="font-sans text-xs uppercase tracking-wide text-white/50">
+            Total ganado
+          </Text>
+          <Text className="mt-1 font-display text-3xl text-coral">
+            {formatCordoba(selectedMonth?.total ?? 0)}
+          </Text>
+          <View className="mt-3 flex-row gap-4 border-t border-white/10 pt-3">
+            <View className="flex-1">
+              <Text className="font-display text-lg text-white">
+                {selectedMonth?.count ?? 0}
+              </Text>
+              <Text className="font-sans text-xs text-white/60">Trabajos</Text>
+            </View>
+            <View className="flex-1">
+              <Text className="font-display text-lg text-white">
+                {formatCordoba(
+                  selectedMonth
+                    ? Math.round(
+                        selectedMonth.total / Math.max(selectedMonth.count, 1),
+                      )
+                    : 0,
+                )}
+              </Text>
+              <Text className="font-sans text-xs text-white/60">
+                Promedio / trabajo
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        <Text className="mb-2 font-sans-bold text-sm text-ink">
+          Trabajos completados
+        </Text>
+        <View className="gap-2">
+          {selectedMonth?.bookings.map((b) => (
+            <View
+              key={b.uuid}
+              className="rounded-2xl border border-ink/10 p-3"
+            >
+              <View className="flex-row items-center justify-between gap-3">
+                <Text
+                  className="flex-1 font-sans-bold text-sm text-ink"
+                  numberOfLines={1}
+                >
+                  {b.service?.title ?? b.title}
+                </Text>
+                <Text className="font-display text-base text-ink">
+                  {b.totalPrice != null ? formatCordoba(b.totalPrice) : "—"}
+                </Text>
+              </View>
+              <Text className="mt-1 font-sans text-xs text-ink/55">
+                {shortDate(b.scheduledAt)} · {timeLabel(b.scheduledAt)} ·{" "}
+                {b.client.firstname} {b.client.lastname}
+              </Text>
+            </View>
+          ))}
+        </View>
+      </CenterModal>
     </SafeAreaView>
   );
 };

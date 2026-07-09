@@ -6,6 +6,7 @@ import TextField from "@/components/ui/text-field";
 import Button from "@/components/ui/button";
 import AuthScreen from "@/components/auth/auth-screen";
 import { useToast } from "@/context/toast";
+import { friendlyError } from "@/lib/errors";
 import { REQUEST_PASSWORD_RESET, RESET_PASSWORD } from "@/utils/querys";
 
 const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
@@ -36,7 +37,7 @@ export default function ForgotPasswordScreen() {
       setStep("code");
       toast.success("Código enviado");
     } catch (e: any) {
-      setError(e.message ?? "No se pudo enviar el código.");
+      setError(friendlyError(e, "No se pudo enviar el código."));
     }
   };
 
@@ -57,7 +58,7 @@ export default function ForgotPasswordScreen() {
       setStep("done");
       toast.success("Contraseña actualizada");
     } catch (e: any) {
-      setError(e.message ?? "No se pudo restablecer la contraseña.");
+      setError(friendlyError(e, "No se pudo restablecer la contraseña."));
     }
   };
 

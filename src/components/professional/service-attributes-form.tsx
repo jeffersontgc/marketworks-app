@@ -7,6 +7,7 @@ import Combobox from "@/components/ui/combobox";
 import TextField from "@/components/ui/text-field";
 import Switch from "@/components/ui/switch";
 import Loader from "@/components/ui/loader";
+import FormSection from "@/components/ui/form-section";
 
 export interface AttrValue {
   optionValues?: string[];
@@ -89,27 +90,25 @@ const ServiceAttributesForm: React.FC<Props> = ({ workUuid, value, onChange }) =
   if (attributes.length === 0) return null;
 
   return (
-    <View className="gap-4">
+    <FormSection icon={Sparkles} title="Detalles de su especialidad">
       {/* Medidor de completitud */}
-      <View className="rounded-2xl border border-ink/10 bg-mist/60 p-4">
-        <View className="flex-row items-center gap-2">
-          <Sparkles color="#ff6a4c" size={16} />
-          <Text className="font-sans text-sm font-bold text-ink">
-            Detalles de su especialidad
+      <View className="gap-2 rounded-2xl bg-mist/60 p-4">
+        <View className="flex-row items-center justify-between">
+          <Text className="font-sans-medium text-sm text-ink">
+            Complete para destacar
           </Text>
-          <Text className="ml-auto font-sans text-sm text-ink/60">{percent}%</Text>
+          <Text className="font-sans-bold text-sm text-coral">{percent}%</Text>
         </View>
-        <View className="mt-2 h-2 w-full overflow-hidden rounded-full bg-ink/10">
+        <View className="h-2 w-full overflow-hidden rounded-full bg-ink/10">
           <View className="h-full rounded-full bg-coral" style={{ width: `${percent}%` }} />
         </View>
-        <Text className="mt-2 font-sans text-xs text-ink/60">
+        <Text className="font-sans text-xs text-ink/55">
           Es opcional, pero entre más detalles, más y mejores clientes lo encuentran.
         </Text>
       </View>
 
       {/* Campos dinámicos */}
-      <View className="gap-4">
-        {visible.map((a) => {
+      {visible.map((a) => {
           const v = value[a.key];
 
           if (a.type === "BOOLEAN") {
@@ -174,8 +173,7 @@ const ServiceAttributesForm: React.FC<Props> = ({ workUuid, value, onChange }) =
             />
           );
         })}
-      </View>
-    </View>
+    </FormSection>
   );
 };
 

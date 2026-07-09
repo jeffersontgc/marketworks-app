@@ -1,8 +1,10 @@
 import React from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery, useMutation } from "@apollo/client";
+import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "@/context/auth";
 import { useToast } from "@/context/toast";
+import { uploadFile } from "@/lib/upload";
 import {
   SERVICE_PRICE_TYPES,
   NEGOTIABLE_PRICE,
@@ -24,6 +26,7 @@ interface Service {
   uuid: string;
   title: string;
   description: string;
+  photo?: string | null;
   priceType: string;
   basePrice?: number | null;
   isActive: boolean;
@@ -80,6 +83,8 @@ export const useServiceForm = () => {
 
   const [title, setTitle] = React.useState("");
   const [description, setDescription] = React.useState("");
+  const [photo, setPhoto] = React.useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = React.useState(false);
   const [priceType, setPriceType] = React.useState(SERVICE_PRICE_TYPES[0].value);
   const [basePrice, setBasePrice] = React.useState("");
   const [isActive, setIsActive] = React.useState(true);
@@ -95,6 +100,7 @@ export const useServiceForm = () => {
     if (!isEdit || !editing || hydrated) return;
     setTitle(editing.title);
     setDescription(editing.description);
+    setPhoto(editing.photo ?? null);
     setPriceType(editing.priceType);
     setBasePrice(editing.basePrice != null ? String(editing.basePrice) : "");
     setIsActive(editing.isActive);
@@ -120,6 +126,37 @@ export const useServiceForm = () => {
     setWorkUuid(uuid2);
     setAttrValues({});
   };
+
+  const pickPhoto = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      toast.warning("Necesitamos acceso a sus fotos.");
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      quality: 0.8,
+      allowsEditing: true,
+      aspect: [16, 9],
+    });
+    if (result.canceled || !result.assets?.[0]) return;
+    const asset = result.assets[0];
+    setUploadingPhoto(true);
+    try {
+      const url = await uploadFile({
+        uri: asset.uri,
+        name: asset.fileName ?? `banner-${Date.now()}.jpg`,
+        type: asset.mimeType ?? "image/jpeg",
+      });
+      setPhoto(url);
+    } catch (err: any) {
+      toast.error(err.message || "No se pudo subir el banner.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const removePhoto = () => setPhoto(null);
 
   const buildAttributesPayload = () =>
     Object.entries(attrValues)
@@ -172,6 +209,7 @@ export const useServiceForm = () => {
               uuid: editing.uuid,
               title: title.trim(),
               description: description.trim(),
+              photo: photo ?? null,
               priceType,
               basePrice: priceValue,
               isActive,
@@ -188,6 +226,7 @@ export const useServiceForm = () => {
             input: {
               title: title.trim(),
               description: description.trim(),
+              photo: photo ?? null,
               priceType,
               basePrice: priceValue,
               currency: "NIO",
@@ -215,6 +254,10 @@ export const useServiceForm = () => {
     setTitle,
     description,
     setDescription,
+    photo,
+    uploadingPhoto,
+    pickPhoto,
+    removePhoto,
     priceType,
     setPriceType,
     basePrice,

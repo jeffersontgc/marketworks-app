@@ -8,6 +8,7 @@ import { BookingStatus } from "@/graphql/enums";
 import {
   PROFESSIONAL_BOOKINGS,
   MY_SERVICES,
+  SERVICE_REVIEWS,
   UPDATE_BOOKING_STATUS,
 } from "@/utils/querys";
 
@@ -22,10 +23,19 @@ export interface DashboardBooking {
   service?: { title: string } | null;
 }
 
+export interface DashboardReview {
+  uuid: string;
+  rating: number;
+  comment?: string | null;
+  replyText?: string | null;
+  createdAt: string;
+  client?: { firstname: string; lastname: string; pictureProfile?: string | null } | null;
+}
+
 /** Lógica del panel del profesional: queries, métricas derivadas y acciones. */
 export const useDashboard = () => {
   const { user } = useAuth();
-  const { hasActiveSubscription } = useProfessional();
+  const { hasActiveSubscription, userDocs } = useProfessional();
   const toast = useToast();
 
   const { data, loading, refetch } = useQuery(PROFESSIONAL_BOOKINGS, {
@@ -36,6 +46,12 @@ export const useDashboard = () => {
   const { data: svcData, refetch: refetchServices } = useQuery(MY_SERVICES, {
     variables: { professionalUuid: user?.uuid ?? "" },
     skip: !user?.uuid,
+    fetchPolicy: "cache-and-network",
+  });
+  // Reseñas (para reputación): solo Pro.
+  const { data: reviewsData } = useQuery(SERVICE_REVIEWS, {
+    variables: { professionalUuid: user?.uuid ?? "", take: 20 },
+    skip: !user?.uuid || !hasActiveSubscription,
     fetchPolicy: "cache-and-network",
   });
   const [updateBooking, { loading: completing }] =
@@ -133,6 +149,27 @@ export const useDashboard = () => {
   );
   const activeServices = services.filter((s) => s.isActive).length;
 
+  // ── Reputación (Pro) ────────────────────────────────────────────────────
+  const reviews: DashboardReview[] = reviewsData?.reviews ?? [];
+  const pendingReplyReviews = reviews.filter((r) => !r.replyText);
+  const recentReviews = reviews.slice(0, 3);
+  const rating = user?.rating ?? 0;
+  const reviewsCount = user?.reviewsCount ?? 0;
+
+  // ── Resumen del mes (Pro) ───────────────────────────────────────────────
+  const decided = bookings.filter((b) => b.status !== BookingStatus.Pending);
+  const cancelledCount = bookings.filter(
+    (b) => b.status === BookingStatus.Cancelled,
+  ).length;
+  const acceptanceRate = decided.length
+    ? Math.round(((decided.length - cancelledCount) / decided.length) * 100)
+    : 0;
+
+  // ── Verificación / perfil (Pro) ─────────────────────────────────────────
+  const isVerified = !!user?.isVerified;
+  const verificationStatus = user?.verificationStatus ?? null;
+  const docsCount = userDocs.length;
+
   const completeJob = async (uuid: string) => {
     try {
       await updateBooking({
@@ -142,6 +179,30 @@ export const useDashboard = () => {
       toast.success("Trabajo completado");
     } catch (err: any) {
       toast.error(err.message || "No se pudo completar el trabajo.");
+    }
+  };
+
+  const acceptBooking = async (uuid: string) => {
+    try {
+      await updateBooking({
+        variables: { input: { uuid, status: BookingStatus.Accepted } },
+      });
+      await refetch();
+      toast.success("Reserva aceptada");
+    } catch (err: any) {
+      toast.error(err.message || "No se pudo aceptar la reserva.");
+    }
+  };
+
+  const rejectBooking = async (uuid: string) => {
+    try {
+      await updateBooking({
+        variables: { input: { uuid, status: BookingStatus.Cancelled } },
+      });
+      await refetch();
+      toast.success("Reserva rechazada");
+    } catch (err: any) {
+      toast.error(err.message || "No se pudo rechazar la reserva.");
     }
   };
 
@@ -162,6 +223,19 @@ export const useDashboard = () => {
     activeServices,
     completing,
     completeJob,
+    acceptBooking,
+    rejectBooking,
+    // Reputación (Pro)
+    recentReviews,
+    pendingReplyReviews,
+    rating,
+    reviewsCount,
+    // Resumen del mes (Pro)
+    acceptanceRate,
+    // Verificación (Pro)
+    isVerified,
+    verificationStatus,
+    docsCount,
     refreshing,
     onRefresh,
   };

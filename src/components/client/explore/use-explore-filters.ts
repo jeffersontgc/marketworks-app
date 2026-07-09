@@ -8,6 +8,7 @@ import {
   MUNICIPALITIES,
 } from "@/utils/querys";
 import useDebounce from "@/hook/useDebounce";
+import { groupByProfessional } from "./group";
 import type {
   FilterChip,
   ProGroup,
@@ -16,14 +17,20 @@ import type {
   WorkAttr,
 } from "./types";
 
+interface InitialFilters {
+  search?: string;
+  workUuid?: string;
+}
+
 /**
- * Concentra TODA la lógica de "Explorar profesionales":
+ * Concentra TODA la lógica de la página de "Búsqueda avanzada":
  * estado de filtros, catálogos, debounce, consulta, agrupado por profesional
  * y los chips de filtros aplicados. Las vistas sólo consumen este hook.
+ * Acepta valores iniciales (p. ej. desde los params de navegación).
  */
-export const useExploreFilters = () => {
-  const [search, setSearch] = React.useState("");
-  const [workUuid, setWorkUuid] = React.useState("");
+export const useExploreFilters = (initial?: InitialFilters) => {
+  const [search, setSearch] = React.useState(initial?.search ?? "");
+  const [workUuid, setWorkUuid] = React.useState(initial?.workUuid ?? "");
 
   // Filtros del oficio (atributos)
   const [facets, setFacets] = React.useState<Record<string, string[]>>({});
@@ -157,35 +164,10 @@ export const useExploreFilters = () => {
   const results: ServiceResult[] = data?.services?.data ?? [];
 
   // Agrupa los servicios por PROFESIONAL → una card por persona.
-  const professionals: ProGroup[] = React.useMemo(() => {
-    const map = new Map<string, ProGroup>();
-    for (const s of results) {
-      const p = s.professional;
-      let g = map.get(p.uuid);
-      if (!g) {
-        g = {
-          uuid: p.uuid,
-          firstname: p.firstname,
-          lastname: p.lastname,
-          pictureProfile: p.pictureProfile ?? null,
-          isVerified: !!p.isVerified,
-          rating: p.rating ?? null,
-          reviewsCount: p.reviewsCount ?? null,
-          cityName: p.city?.name ?? null,
-          profession: p.workType?.name ?? null,
-          servicesCount: 0,
-          minPrice: null,
-        };
-        map.set(p.uuid, g);
-      }
-      g.servicesCount += 1;
-      if (s.basePrice != null) {
-        g.minPrice =
-          g.minPrice == null ? s.basePrice : Math.min(g.minPrice, s.basePrice);
-      }
-    }
-    return Array.from(map.values());
-  }, [results]);
+  const professionals: ProGroup[] = React.useMemo(
+    () => groupByProfessional(results),
+    [results],
+  );
 
   // ── Mutadores de alto nivel ────────────────────────────────────────────────
   const toggleFacet = (key: string, value: string) =>

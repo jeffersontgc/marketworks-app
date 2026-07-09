@@ -382,7 +382,9 @@ const ClientDashboard: React.FC = () => {
                 className="flex-1"
                 onPress={() => router.push(`/client/bookings/${hero.uuid}`)}
               >
-                Ver detalle
+                <Text className="font-sans text-base font-bold text-white">
+                  Ver detalle
+                </Text>
                 <ArrowRight color="#ffffff" size={16} />
               </Button>
               {hero.conversation?.uuid ? (
@@ -417,7 +419,9 @@ const ClientDashboard: React.FC = () => {
               className="mt-4 self-start"
               onPress={() => router.push("/client/explore")}
             >
-              Explorar servicios
+              <Text className="font-sans text-base font-bold text-white">
+                Explorar servicios
+              </Text>
             </Button>
           </View>
         )}

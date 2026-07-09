@@ -53,6 +53,7 @@ export const MY_SERVICES = gql`
         uuid
         title
         description
+        photo
         priceType
         basePrice
         currency
@@ -173,6 +174,7 @@ export const EXPLORE_SERVICES = gql`
         uuid
         title
         description
+        photo
         priceType
         basePrice
         currency
@@ -189,6 +191,7 @@ export const EXPLORE_SERVICES = gql`
             name
           }
           workType {
+            uuid
             name
           }
         }
@@ -196,6 +199,68 @@ export const EXPLORE_SERVICES = gql`
           uuid
           name
         }
+      }
+    }
+  }
+`;
+
+/** Profesionales mejor calificados (rating + reseñas). Carrusel de confianza. */
+export const TOP_RATED_PROFESSIONALS = gql`
+  query TopRatedProfessionals($limit: Int) {
+    topRatedProfessionals(limit: $limit) {
+      uuid
+      firstname
+      lastname
+      pictureProfile
+      isVerified
+      rating
+      reviewsCount
+      city {
+        name
+      }
+      workType {
+        name
+      }
+    }
+  }
+`;
+
+/** Oficios más populares (más profesionales). Para las categorías de explorar. */
+export const POPULAR_WORKS = gql`
+  query PopularWorks($limit: Int) {
+    popularWorks(limit: $limit) {
+      uuid
+      name
+      iconUrl
+    }
+  }
+`;
+
+/** Servicios más populares (más reservas). Para la sección "Populares" de explorar. */
+export const POPULAR_SERVICES = gql`
+  query PopularServices($limit: Int) {
+    popularServices(limit: $limit) {
+      uuid
+      title
+      photo
+      professional {
+        uuid
+        firstname
+        lastname
+        pictureProfile
+        isVerified
+        rating
+        reviewsCount
+        city {
+          name
+        }
+        workType {
+          name
+        }
+      }
+      work {
+        uuid
+        name
       }
     }
   }
@@ -260,6 +325,7 @@ export const SERVICE_DETAIL = gql`
       uuid
       title
       description
+      photo
       priceType
       basePrice
       currency

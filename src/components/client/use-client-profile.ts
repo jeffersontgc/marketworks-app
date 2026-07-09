@@ -1,14 +1,19 @@
 import React from "react";
 import * as Location from "expo-location";
+import * as ImagePicker from "expo-image-picker";
 import { useQuery, useMutation } from "@apollo/client";
 import { useAuth } from "@/context/auth";
 import { useToast } from "@/context/toast";
+import { uploadFile } from "@/lib/upload";
+import { getInitials } from "@/utils/utils";
 import {
   UPDATE_MY_PROFILE,
   MY_ADDRESSES,
   CREATE_ADDRESS,
   UPDATE_ADDRESS,
   REMOVE_ADDRESS,
+  CITIES,
+  MUNICIPALITIES,
 } from "@/utils/querys";
 import type { LatLng } from "@/graphql/types";
 
@@ -33,6 +38,10 @@ export const useClientProfile = () => {
   const [firstname, setFirstname] = React.useState("");
   const [lastname, setLastname] = React.useState("");
   const [phone, setPhone] = React.useState("");
+  const [cityUuid, setCityUuid] = React.useState("");
+  const [municipalityUuid, setMunicipalityUuid] = React.useState("");
+  const [photoUrl, setPhotoUrl] = React.useState("");
+  const [uploadingPhoto, setUploadingPhoto] = React.useState(false);
   const [savingInfo, setSavingInfo] = React.useState(false);
 
   React.useEffect(() => {
@@ -40,7 +49,58 @@ export const useClientProfile = () => {
     setFirstname(user.firstname ?? "");
     setLastname(user.lastname ?? "");
     setPhone(user.phone ?? "");
+    setCityUuid(user.city?.uuid ?? "");
+    setMunicipalityUuid(user.municipality?.uuid ?? "");
+    setPhotoUrl(user.pictureProfile ?? "");
   }, [user]);
+
+  const handlePhoto = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      toast.warning("Necesitamos acceso a sus fotos.");
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      quality: 0.8,
+      allowsEditing: true,
+      aspect: [1, 1],
+    });
+    if (result.canceled || !result.assets?.[0]) return;
+    const asset = result.assets[0];
+    setUploadingPhoto(true);
+    try {
+      const url = await uploadFile({
+        uri: asset.uri,
+        name: asset.fileName ?? `photo-${Date.now()}.jpg`,
+        type: asset.mimeType ?? "image/jpeg",
+      });
+      setPhotoUrl(url);
+    } catch (err: any) {
+      toast.error(err.message || "No se pudo subir la foto.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  // Catálogos de departamento/municipio (municipio depende de la ciudad).
+  const { data: citiesData } = useQuery(CITIES, { fetchPolicy: "cache-first" });
+  const cityOptions = (citiesData?.cities ?? []).map(
+    (c: { uuid: string; name: string }) => ({ value: c.uuid, label: c.name }),
+  );
+  const { data: muniData } = useQuery(MUNICIPALITIES, {
+    variables: { cityUuid },
+    skip: !cityUuid,
+    fetchPolicy: "cache-first",
+  });
+  const muniOptions = (muniData?.municipalities ?? []).map(
+    (m: { uuid: string; name: string }) => ({ value: m.uuid, label: m.name }),
+  );
+
+  const onCityChange = (uuid: string) => {
+    setCityUuid(uuid);
+    setMunicipalityUuid(""); // el municipio depende de la ciudad
+  };
 
   const [updateProfile] = useMutation(UPDATE_MY_PROFILE);
 
@@ -57,6 +117,9 @@ export const useClientProfile = () => {
             firstname: firstname.trim(),
             lastname: lastname.trim(),
             phone: phone.trim() || null,
+            cityUuid: cityUuid || null,
+            municipalityUuid: municipalityUuid || null,
+            profilePhoto: photoUrl || null,
           },
         },
       });
@@ -206,6 +269,16 @@ export const useClientProfile = () => {
     setLastname,
     phone,
     setPhone,
+    cityUuid,
+    onCityChange,
+    municipalityUuid,
+    setMunicipalityUuid,
+    cityOptions,
+    muniOptions,
+    photoUrl,
+    uploadingPhoto,
+    handlePhoto,
+    initials: getInitials(user?.firstname, user?.lastname),
     savingInfo,
     saveInfo,
     addresses,

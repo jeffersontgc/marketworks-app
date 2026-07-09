@@ -1,12 +1,40 @@
 import { useQuery } from "@apollo/client";
 import { useAuth } from "@/context/auth";
 import { useProfessional } from "@/context/professional";
-import { BASIC_ANALYTICS, PRO_ANALYTICS } from "@/utils/querys";
+import { BookingStatus } from "@/graphql/enums";
+import {
+  BASIC_ANALYTICS,
+  PRO_ANALYTICS,
+  PROFESSIONAL_BOOKINGS,
+} from "@/utils/querys";
 import { MONTHS_SHORT } from "@/utils/data";
 
 export interface TrendPoint {
   label: string;
   value: number;
+  jobs: number;
+}
+
+export interface Insight {
+  tone: "warn" | "good";
+  text: string;
+}
+
+export interface BreakdownBooking {
+  uuid: string;
+  title: string;
+  scheduledAt: string;
+  totalPrice?: number | null;
+  client: { firstname: string; lastname: string };
+  service?: { title: string } | null;
+}
+
+export interface MonthBreakdown {
+  key: string;
+  label: string;
+  total: number;
+  count: number;
+  bookings: BreakdownBooking[];
 }
 
 /** Lógica de estadísticas del profesional: queries básicas/Pro y métricas derivadas. */
@@ -22,6 +50,13 @@ export const useAnalytics = () => {
 
   const { data: proData } = useQuery(PRO_ANALYTICS, {
     variables: { uuid: user?.uuid ?? "" },
+    skip: !user?.uuid || !hasActiveSubscription,
+    fetchPolicy: "cache-and-network",
+  });
+
+  // Reservas del profesional para el desglose mensual (Pro).
+  const { data: bookingsData } = useQuery(PROFESSIONAL_BOOKINGS, {
+    variables: { professionalUuid: user?.uuid ?? "" },
     skip: !user?.uuid || !hasActiveSubscription,
     fetchPolicy: "cache-and-network",
   });
@@ -81,8 +116,78 @@ export const useAnalytics = () => {
     }) => ({
       label: `${MONTHS_SHORT[(m.month - 1) % 12]} ${String(m.year).slice(2)}`,
       value: m.earnedNio,
+      jobs: m.jobsCompletedCount,
     }),
   );
+
+  // Desglose por mes: reservas completadas agrupadas (más reciente primero).
+  const completedBookings: BreakdownBooking[] = (
+    bookingsData?.bookings?.data ?? []
+  ).filter((b: { status: BookingStatus }) => b.status === BookingStatus.Completed);
+  const breakdownMap = new Map<string, MonthBreakdown>();
+  completedBookings.forEach((b) => {
+    const d = new Date(b.scheduledAt);
+    const key = `${d.getFullYear()}-${String(d.getMonth()).padStart(2, "0")}`;
+    const raw = d.toLocaleDateString("es-NI", { month: "long", year: "numeric" });
+    const label = raw.charAt(0).toUpperCase() + raw.slice(1);
+    const entry =
+      breakdownMap.get(key) ??
+      ({ key, label, total: 0, count: 0, bookings: [] } as MonthBreakdown);
+    entry.total += b.totalPrice ?? 0;
+    entry.count += 1;
+    entry.bookings.push(b);
+    breakdownMap.set(key, entry);
+  });
+  const monthlyBreakdown = [...breakdownMap.values()].sort((a, b) =>
+    b.key.localeCompare(a.key),
+  );
+
+  // Calidad de reseñas.
+  const fiveStarPct =
+    rep.totalReviewsCount > 0
+      ? Math.round((rep.fiveStarCount / rep.totalReviewsCount) * 100)
+      : 0;
+  const mostProfitableService: string | null =
+    rep.mostProfitableServiceName ?? null;
+
+  // Insights accionables (trato de usted).
+  const insights: Insight[] = [];
+  if (conv.chatsOpenedCount > 0 && chatToOffer < 50) {
+    insights.push({
+      tone: "warn",
+      text: `Solo el ${chatToOffer}% de sus chats reciben una oferta. Responda rápido y proponga un precio para cerrar más.`,
+    });
+  }
+  if (conv.offersSentCount > 0 && offerToAccepted < 50) {
+    insights.push({
+      tone: "warn",
+      text: `Solo el ${offerToAccepted}% de sus ofertas se aceptan. Revise sus precios frente a la competencia.`,
+    });
+  }
+  if (totalJobs > 0 && completionRate < 80) {
+    insights.push({
+      tone: "warn",
+      text: `Su tasa de finalización es ${completionRate}%. Complete los trabajos que acepta para mejorar su reputación.`,
+    });
+  }
+  if (rep.totalReviewsCount > 0 && rep.avgRating < 4.5) {
+    insights.push({
+      tone: "warn",
+      text: `Su calificación es ${rep.avgRating.toFixed(1)}★. Cuide la experiencia y la puntualidad para subirla.`,
+    });
+  }
+  if (rep.totalReviewsCount >= 5 && rep.avgRating >= 4.7) {
+    insights.push({
+      tone: "good",
+      text: `¡Excelente reputación! ${rep.avgRating.toFixed(1)}★ en ${rep.totalReviewsCount} reseñas.`,
+    });
+  }
+  if (insights.length === 0) {
+    insights.push({
+      tone: "good",
+      text: "Va bien. Siga atendiendo a tiempo y cuidando sus reseñas.",
+    });
+  }
 
   return {
     user,
@@ -98,5 +203,9 @@ export const useAnalytics = () => {
     chatToOffer,
     offerToAccepted,
     trend,
+    fiveStarPct,
+    mostProfitableService,
+    insights,
+    monthlyBreakdown,
   };
 };

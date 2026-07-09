@@ -9,6 +9,7 @@ export interface Service {
   uuid: string;
   title: string;
   description: string;
+  photo?: string | null;
   priceType: string;
   basePrice?: number | null;
   currency: string;

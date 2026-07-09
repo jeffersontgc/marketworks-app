@@ -19,6 +19,7 @@ export interface ServiceResult {
   uuid: string;
   title: string;
   description: string;
+  photo?: string | null;
   priceType: string;
   basePrice?: number | null;
   currency: string;
@@ -32,7 +33,7 @@ export interface ServiceResult {
     rating?: number | null;
     reviewsCount?: number | null;
     city?: { name: string } | null;
-    workType?: { name: string } | null;
+    workType?: { uuid: string; name: string } | null;
   };
   work?: { uuid: string; name: string } | null;
 }
@@ -50,6 +51,25 @@ export interface ProGroup {
   profession: string | null;
   servicesCount: number;
   minPrice: number | null;
+}
+
+/** Servicio popular (más reservas) para la sección "Populares". */
+export interface PopularService {
+  uuid: string;
+  title: string;
+  photo?: string | null;
+  professional: {
+    uuid: string;
+    firstname: string;
+    lastname: string;
+    pictureProfile?: string | null;
+    isVerified?: boolean | null;
+    rating?: number | null;
+    reviewsCount?: number | null;
+    city?: { name: string } | null;
+    workType?: { uuid: string; name: string } | null;
+  };
+  work?: { uuid: string; name: string } | null;
 }
 
 export interface FilterChip {

@@ -11,6 +11,7 @@ import Switch from "@/components/ui/switch";
 import Modal from "@/components/ui/modal";
 import Loader from "@/components/ui/loader";
 import AppHeader from "@/components/layout/app-header";
+import ServicePhoto from "@/components/ui/service-photo";
 import { useServices } from "@/components/professional/use-services";
 
 /** Gestor de servicios (port de `components/professional/services-manager.tsx`). */
@@ -78,6 +79,14 @@ const ServicesManager: React.FC = () => {
               item.isActive ? "bg-white" : "bg-mist"
             }`}
           >
+            {item.photo ? (
+              <ServicePhoto
+                uri={item.photo}
+                height={120}
+                className="mb-4 rounded-2xl"
+              />
+            ) : null}
+
             <View className="flex-row items-start justify-between gap-3">
               <View className="flex-1 flex-row items-start gap-3">
                 <View className="h-11 w-11 items-center justify-center rounded-2xl bg-ink">

@@ -11,10 +11,6 @@ const initials = (f: string, l: string) =>
 
 const ProfessionalCard: React.FC<{ pro: ProGroup }> = ({ pro }) => {
   const router = useRouter();
-  const price =
-    pro.minPrice != null
-      ? `C$${Math.round(pro.minPrice).toLocaleString("es-NI")}`
-      : "A convenir";
 
   return (
     <Pressable
@@ -81,11 +77,7 @@ const ProfessionalCard: React.FC<{ pro: ProGroup }> = ({ pro }) => {
         </View>
       </View>
 
-      <View className="mt-5 flex-row items-center justify-between border-t border-ink/10 pt-4">
-        <View>
-          <Text className="font-sans text-xs text-ink/45">Desde</Text>
-          <Text className="font-display text-2xl text-ink">{price}</Text>
-        </View>
+      <View className="mt-5 flex-row items-center justify-end border-t border-ink/10 pt-4">
         <View className="flex-row items-center gap-1.5 rounded-full bg-ink px-5 py-3">
           <Text className="font-sans text-sm font-bold text-white">Ver perfil</Text>
           <ArrowRight color="#ffffff" size={16} />

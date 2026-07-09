@@ -32,6 +32,7 @@ import Loader from "@/components/ui/loader";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Combobox from "@/components/ui/combobox";
+import ServicePhoto from "@/components/ui/service-photo";
 import { useServiceDetail } from "@/components/client/use-service-detail";
 
 const StatBadge: React.FC<{ icon: LucideIcon; children: React.ReactNode }> = ({
@@ -129,6 +130,13 @@ const ServiceDetailView: React.FC = () => {
           <ArrowLeft color="#1e1b2e" size={18} />
           <Text className="font-sans text-sm font-bold text-ink">Volver a explorar</Text>
         </Pressable>
+
+        {/* Banner del servicio */}
+        <ServicePhoto
+          uri={service.photo}
+          height={170}
+          className="rounded-3xl border border-ink/10"
+        />
 
         {/* Encabezado profesional */}
         <View className="rounded-3xl border border-ink/10 bg-white p-6">

@@ -27,6 +27,12 @@
     "plugins": [
       "expo-router",
       [
+        "expo-dev-client",
+        {
+          "launchMode": "launcher"
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#1e1b2e",

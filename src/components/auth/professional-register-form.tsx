@@ -8,6 +8,7 @@ import AuthScreen from "@/components/auth/auth-screen";
 import Combobox from "@/components/ui/combobox";
 import Switch from "@/components/ui/switch";
 import LocationField from "@/components/auth/location-field";
+import RegionFields from "@/components/auth/region-fields";
 import VerificationPremiumCard from "@/components/professional/verification-premium-card";
 import { useAuth } from "@/context/auth";
 import { WORKS } from "@/utils/querys";
@@ -30,6 +31,12 @@ const ProfessionalRegisterForm: React.FC = () => {
   const [formError, setFormError] = React.useState<string | null>(null);
   const [location, setLocation] = React.useState<LatLng | null>(null);
   const [locationError, setLocationError] = React.useState(false);
+  const [cityUuid, setCityUuid] = React.useState("");
+  const [municipalityUuid, setMunicipalityUuid] = React.useState("");
+  const [regionError, setRegionError] = React.useState<{
+    city?: string;
+    municipality?: string;
+  }>({});
   const [workTypeUuid, setWorkTypeUuid] = React.useState("");
   const [languages, setLanguages] = React.useState<string[]>([]);
   const [isBilingual, setIsBilingual] = React.useState(false);
@@ -45,15 +52,21 @@ const ProfessionalRegisterForm: React.FC = () => {
   });
 
   const onSubmit = async (data: FormValues) => {
-    if (!location) {
-      setLocationError(true);
-      return;
-    }
+    const region = {
+      city: cityUuid ? undefined : "Seleccione su departamento",
+      municipality: municipalityUuid ? undefined : "Seleccione su municipio",
+    };
+    setRegionError(region);
+    if (!location) setLocationError(true);
+    if (!location || region.city || region.municipality) return;
+
     setSubmitting(true);
     setFormError(null);
     const res = await signUpProfessional({
       ...data,
       location,
+      cityUuid,
+      municipalityUuid,
       workTypeUuid: workTypeUuid || null,
       languages,
       isBilingual,
@@ -185,6 +198,22 @@ const ProfessionalRegisterForm: React.FC = () => {
               onChange={setHandlesEmergencies}
             />
           </View>
+
+          <RegionFields
+            cityUuid={cityUuid}
+            municipalityUuid={municipalityUuid}
+            onCityChange={(v) => {
+              setCityUuid(v);
+              setMunicipalityUuid(""); // el municipio depende de la ciudad
+              setRegionError((e) => ({ ...e, city: undefined }));
+            }}
+            onMunicipalityChange={(v) => {
+              setMunicipalityUuid(v);
+              setRegionError((e) => ({ ...e, municipality: undefined }));
+            }}
+            cityError={regionError.city}
+            municipalityError={regionError.municipality}
+          />
 
           <LocationField
             value={location}
