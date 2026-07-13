@@ -8,7 +8,11 @@ import Button from "@/components/ui/button";
 import AuthScreen from "@/components/auth/auth-screen";
 import { useAuth } from "@/context/auth";
 import { useToast } from "@/context/toast";
-import { useGoogleIdToken, googleAvailable } from "@/lib/google-auth";
+import {
+  useGoogleIdToken,
+  googleAvailable,
+  googleUnavailableMessage,
+} from "@/lib/google-auth";
 import type { LoginInput } from "@/graphql/types";
 
 const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
@@ -49,7 +53,7 @@ export default function LoginScreen() {
 
   const handleGoogle = () => {
     if (!googleAvailable) {
-      toast.info("Reconstruya la app (con expo-auth-session) para usar Google.");
+      toast.info(googleUnavailableMessage);
       return;
     }
     if (!request) return;
