@@ -149,6 +149,7 @@ export const EXPLORE_SERVICES = gql`
     $maxPrice: Float
     $onlyActive: Boolean
     $take: Int!
+    $page: Int
   ) {
     services(
       search: $search
@@ -168,8 +169,12 @@ export const EXPLORE_SERVICES = gql`
       maxPrice: $maxPrice
       onlyActive: $onlyActive
       take: $take
+      page: $page
     ) {
       total
+      currentPage
+      nextPage
+      lastPage
       data {
         uuid
         title

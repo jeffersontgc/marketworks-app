@@ -40,8 +40,8 @@ const ProMiniCard: React.FC<Props> = ({ pro, onPress }) => (
     </View>
 
     <View className="flex-1">
-      <View className="flex-row items-center gap-1.5">
-        <Text className="flex-1 font-sans-bold text-sm text-ink" numberOfLines={1}>
+      <View className="flex-row items-center gap-1">
+        <Text className="shrink font-sans-bold text-sm text-ink" numberOfLines={1}>
           {pro.firstname} {pro.lastname}
         </Text>
         <Check verified={pro.isVerified} size="sm" />

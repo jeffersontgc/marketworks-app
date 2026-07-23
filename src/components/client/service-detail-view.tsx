@@ -32,7 +32,6 @@ import Loader from "@/components/ui/loader";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Combobox from "@/components/ui/combobox";
-import ServicePhoto from "@/components/ui/service-photo";
 import { useServiceDetail } from "@/components/client/use-service-detail";
 
 const StatBadge: React.FC<{ icon: LucideIcon; children: React.ReactNode }> = ({
@@ -131,13 +130,6 @@ const ServiceDetailView: React.FC = () => {
           <Text className="font-sans text-sm font-bold text-ink">Volver a explorar</Text>
         </Pressable>
 
-        {/* Banner del servicio */}
-        <ServicePhoto
-          uri={service.photo}
-          height={170}
-          className="rounded-3xl border border-ink/10"
-        />
-
         {/* Encabezado profesional */}
         <View className="rounded-3xl border border-ink/10 bg-white p-6">
           <View className="flex-row items-center gap-4">
@@ -175,10 +167,6 @@ const ServiceDetailView: React.FC = () => {
                   </View>
                 ) : null}
               </View>
-            </View>
-            <View>
-              <Text className="font-sans text-xs text-ink/45">Desde</Text>
-              <Text className="font-display text-xl text-ink">{formatPrice(service)}</Text>
             </View>
           </View>
 
@@ -392,9 +380,13 @@ const ServiceDetailView: React.FC = () => {
         )}
       </ScrollView>
 
-      {/* CTA fijo */}
-      <View className="absolute bottom-0 left-0 right-0 border-t border-ink/10 bg-white px-5 pb-6 pt-3">
-        <Button fullWidth onPress={openContact}>
+      {/* CTA fijo: precio + contactar */}
+      <View className="absolute bottom-0 left-0 right-0 flex-row items-center justify-between gap-4 border-t border-ink/10 bg-white px-5 pb-6 pt-3">
+        <View>
+          <Text className="font-sans text-xs text-ink/45">Desde</Text>
+          <Text className="font-display text-xl text-ink">{formatPrice(service)}</Text>
+        </View>
+        <Button onPress={openContact}>
           <MessageSquare color="#ffffff" size={18} />
           <Text className="font-sans text-base font-bold text-white">Contactar</Text>
         </Button>

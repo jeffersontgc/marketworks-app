@@ -1,6 +1,7 @@
 import React from "react";
 import { FlatList, Keyboard, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { gql, useQuery, useMutation, useApolloClient } from "@apollo/client";
 import { io, type Socket } from "socket.io-client";
@@ -246,6 +247,7 @@ const ChatThread: React.FC = () => {
   if (loading && messages.length === 0) {
     return (
       <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
+        <StatusBar style="dark" />
         <Loader label="Cargando chat…" className="flex-1" />
       </SafeAreaView>
     );
@@ -253,6 +255,7 @@ const ChatThread: React.FC = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top", "bottom"]}>
+      <StatusBar style="dark" />
       <View className="flex-row items-center gap-2 border-b border-ink/10 bg-white px-3 py-2">
         <Pressable
           onPress={() => router.back()}
@@ -269,10 +272,12 @@ const ChatThread: React.FC = () => {
             </Text>
           )}
         </View>
-        <Text className="flex-1 font-sans font-bold text-ink" numberOfLines={1}>
-          {other?.firstname} {other?.lastname}
-        </Text>
-        <Check2 verified={!!other?.isVerified} size="sm" />
+        <View className="flex-1 flex-row items-center gap-1">
+          <Text className="shrink font-sans font-bold text-ink" numberOfLines={1}>
+            {other?.firstname} {other?.lastname}
+          </Text>
+          <Check2 verified={!!other?.isVerified} size="sm" />
+        </View>
       </View>
 
       <View className="flex-1" style={{ paddingBottom: kbHeight }}>

@@ -123,6 +123,13 @@ const SearchView: React.FC<Props> = ({ initialSearch, initialWorkUuid }) => {
           contentContainerStyle={{ padding: 20, gap: 16 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          onEndReached={f.loadMore}
+          onEndReachedThreshold={0.4}
+          ListFooterComponent={
+            f.loadingMore ? (
+              <Loader inline size="sm" label="" className="py-4" />
+            ) : null
+          }
           ListEmptyComponent={
             <View className="mt-8 items-center rounded-3xl border border-dashed border-ink/15 bg-white p-10">
               <Text className="font-sans font-bold text-ink">Sin resultados</Text>
@@ -148,7 +155,9 @@ const SearchView: React.FC<Props> = ({ initialSearch, initialWorkUuid }) => {
             </Button>
           )}
           <Button className="flex-1" onPress={() => setFiltersOpen(false)}>
-            Ver {f.total} {f.total === 1 ? "resultado" : "resultados"}
+            <Text className="font-sans text-base font-bold text-white">
+              Ver {f.total} {f.total === 1 ? "resultado" : "resultados"}
+            </Text>
           </Button>
         </View>
       </Modal>

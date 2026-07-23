@@ -1,6 +1,6 @@
 import { Redirect, Tabs, useSegments } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { House, Search, CalendarCheck } from "lucide-react-native";
+import { House, Compass, CalendarCheck } from "lucide-react-native";
 import { useAuth } from "@/context/auth";
 import ClientProvider from "@/context/client";
 import { UserRole } from "@/graphql/enums";
@@ -55,7 +55,7 @@ export default function ClientLayout() {
           options={{
             title: "Explorar",
             tabBarIcon: ({ color, size }) => (
-              <Search color={color} size={size} />
+              <Compass color={color} size={size} />
             ),
           }}
         />

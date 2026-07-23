@@ -40,8 +40,8 @@ const PopularServiceCard: React.FC<Props> = ({ service, onPress }) => {
           {service.title}
         </Text>
 
-        <View className="mt-1 flex-row items-center gap-1.5">
-          <Text className="flex-1 font-sans text-sm text-ink/60" numberOfLines={1}>
+        <View className="mt-1 flex-row items-center gap-1">
+          <Text className="shrink font-sans text-sm text-ink/60" numberOfLines={1}>
             {pro.firstname} {pro.lastname}
           </Text>
           <Check verified={pro.isVerified} size="sm" />
