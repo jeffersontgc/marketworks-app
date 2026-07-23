@@ -65,7 +65,7 @@ Los contextos guardan **identidad y estado de UI transversal**; **nunca** data d
 | `global.tsx` | `useGlobal()` | raíz (dentro de `AuthProvider`) | UI transversal a ambos roles: `unreadNotifications`, `unreadMessages`, `refreshSession()` |
 | `toast.tsx` | `useToast()` | raíz (dentro de `GlobalProvider`) | Notificaciones estandarizadas: `success`, `error`, `warning`, `info` (ver [`standar_ui.md`](./standar_ui.md)) |
 | `professional.tsx` | `useProfessional()` | `app/professional/_layout.tsx` | Transversal del profesional: `hasActiveSubscription`, `userDocs`, `refetchDocs` |
-| `client.tsx` | `useClient()` | `app/client/_layout.tsx` | Transversal del cliente: `location` (ubicación de búsqueda, sembrada del perfil), `setLocation` |
+| `client.tsx` | `useClient()` | `app/client/_layout.tsx` | Transversal del cliente: `location` (lat/long sembrada del perfil), `setLocation`. **Nota:** el descubrimiento por ubicación ("Cerca de usted") filtra por **ciudad** del cliente (`user.city`), no por este `location` GPS. |
 
 Ver el detalle de cada API en [`auth.md`](./auth.md).
 
@@ -77,7 +77,7 @@ src/
 ├── components/          ← por módulo (ui, layout, auth, client, professional, profile, dashboard, analytics, messages, notifications)
 ├── context/             ← auth.tsx, global.tsx (raíz) · professional.tsx, client.tsx (por rol)
 ├── hook/                ← useDebounce.ts
-├── lib/                 ← apollo.ts, auth-token.ts (SecureStore), config.ts, upload.ts
+├── lib/                 ← apollo.ts, auth-token.ts (SecureStore), config.ts, upload.ts, errors.ts (friendlyError), google-auth.ts
 ├── tw/                  ← wrappers CSS (index.tsx, image.tsx, animated.tsx)
 ├── utils/               ← querys.ts (GraphQL), data.ts (catálogos), utils.ts (helpers)
 ├── graphql/             ← enums.ts + types.ts (espejo del backend; codegen diferido)

@@ -25,6 +25,16 @@ Reglas funcionales que el código y la UI deben respetar. Son **idénticas a la 
 - El mapa (`react-native-maps`) aparece en el detalle del **profesional** (`components/professional/booking-detail.tsx`) y en la gestión de cobertura (`components/profile/coverage-map.tsx`). **Requiere dev build / APK** (no corre en Expo Go).
 - La **captura de ubicación GPS** (registro y perfil) sí usa `expo-location` y funciona en Expo Go.
 
+## Ciudad / municipio del usuario
+
+- **Departamento (ciudad) + municipio son obligatorios al registrarse** (cliente y profesional), junto con la ubicación GPS. Quedan guardados en el usuario (`user.city` / `user.municipality`).
+- El **cliente** puede editar su ciudad, municipio y foto en "Mi perfil" (`client-profile-info.tsx`); el **profesional** en su perfil (`info-form.tsx`).
+- **"Cerca de usted"** (Explorar home) filtra por la **ciudad** del cliente (`user.city.uuid`), no por distancia GPS.
+
+## Foto de servicio
+
+- Un servicio tiene un banner **opcional** (`photo`, subido con `expo-image-picker` + `uploadFile`). Cuando falta, la UI muestra un **placeholder** con la marca "MarketWorks" (`components/ui/service-photo.tsx`), nunca un espacio vacío.
+
 ## Reportar
 
 - **Reportar** al profesional está disponible desde el detalle de reserva (mutación `CREATE_USER_REPORT`; motivos en `REPORT_REASONS` de `utils/data.ts`: estafa, no se presentó, mal comportamiento, trabajo deficiente, otro).

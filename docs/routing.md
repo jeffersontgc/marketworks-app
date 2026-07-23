@@ -31,10 +31,10 @@ Guard + navegación en `app/client/_layout.tsx`: `loading` → `Loader`; sin `us
 | Tab / Ruta | Archivo | Visible en tab bar |
 | ---------- | ------- | ------------------ |
 | `dashboard` (Inicio) | `client/dashboard.tsx` | ✅ |
-| `explore` (Explorar) | `client/explore/index.tsx` · `[uuid].tsx` (detalle servicio) + `_layout.tsx` (Stack) | ✅ |
+| `explore` (Explorar) | `client/explore/index.tsx` (descubrimiento) · `search.tsx` (búsqueda avanzada + filtros) · `[uuid].tsx` (detalle servicio) + `_layout.tsx` (Stack) | ✅ |
 | `bookings` (Reservas) | `client/bookings/index.tsx` · `[uuid].tsx` (detalle, sin mapa) + `_layout.tsx` | ✅ |
 | `messages` (Mensajes) | `client/messages/index.tsx` · `[uuid].tsx` (chat) + `_layout.tsx` | ❌ `href: null` (desde header; barra oculta en el hilo de chat) |
-| `profile` (Perfil) | `client/profile.tsx` | ❌ `href: null` (desde header) |
+| `profile` (Perfil) | `client/profile/index.tsx` (menú) · `info.tsx` (editar datos: nombre, teléfono, **departamento, municipio, foto**) · `addresses.tsx` (direcciones) + `_layout.tsx` | ❌ `href: null` (desde header) |
 | `notifications` | `client/notifications.tsx` | ❌ `href: null` (desde header) |
 | `professional/[uuid]` | `client/professional/[uuid].tsx` (perfil público del profesional) + `_layout.tsx` | ❌ `href: null` |
 
@@ -49,7 +49,7 @@ Guard en `app/professional/_layout.tsx`: `loading` → `Loader`; sin `user` → 
 | `bookings` (Reservas) | `professional/bookings/index.tsx` · `[uuid].tsx` (con mapa) + `_layout.tsx` | ✅ |
 | `analytics` (Análisis) | `professional/analytics.tsx` | ✅ |
 | `messages` (Mensajes) | `professional/messages/index.tsx` · `[uuid].tsx` (chat) + `_layout.tsx` | ❌ `href: null` (desde header; barra oculta en el hilo de chat) |
-| `profile` (Perfil) | `professional/profile/index.tsx` · `coverage.tsx` (mapa) · `documents.tsx` · `verification.tsx` + `_layout.tsx` | ❌ `href: null` (desde header) |
+| `profile` (Perfil) | `professional/profile/index.tsx` · `info.tsx` (editar perfil) · `coverage.tsx` (mapa) · `documents.tsx` · `verification.tsx` + `_layout.tsx` | ❌ `href: null` (desde header) |
 | `notifications` | `professional/notifications.tsx` | ❌ `href: null` (desde header) |
 | `subscription` | `professional/subscription/index.tsx` · `success.tsx` · `cancel.tsx` + `_layout.tsx` | ❌ `href: null` |
 

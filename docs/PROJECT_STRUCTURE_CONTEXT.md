@@ -12,7 +12,7 @@ Expo SDK ~56 + Expo Router · React 19.2 / RN 0.85 · NativeWind v5 (CSS-first) 
 
 ## Cifras clave
 
-- **8** componentes UI base (`components/ui/`): Button, TextField, Combobox, Modal, Loader, StatusBadge, Check, Switch.
+- **11** componentes UI base (`components/ui/`): Button, TextField, Combobox, Modal, Loader, StatusBadge, Check, Switch, ServicePhoto, CenterModal, FormSection.
 - **2** grupos de rol con Tabs (`client/`, `professional/`) + `(auth)`.
 - **~40** operaciones GraphQL en `utils/querys.ts` (+ inline en `context/auth.tsx`, `context/professional.tsx` y `chat-thread.tsx`).
 - **2** fuentes: Sora ExtraBold (display) + Plus Jakarta Sans (body).
@@ -30,8 +30,9 @@ src/
 │   │   ├── welcome.tsx · login.tsx · forgot-password.tsx
 │   │   └── register/ index.tsx · client.tsx · professional.tsx
 │   ├── client/                       ← Tabs (rol CLIENT), guard en _layout.tsx
-│   │   ├── dashboard.tsx · profile.tsx · notifications.tsx
-│   │   ├── explore/ index.tsx · [uuid].tsx · _layout.tsx
+│   │   ├── dashboard.tsx · notifications.tsx
+│   │   ├── explore/ index.tsx (descubrimiento) · search.tsx (búsqueda) · [uuid].tsx · _layout.tsx
+│   │   ├── profile/ index.tsx (menú) · info.tsx · addresses.tsx · _layout.tsx
 │   │   ├── bookings/ index.tsx · [uuid].tsx · _layout.tsx
 │   │   ├── messages/ index.tsx · [uuid].tsx · _layout.tsx
 │   │   └── professional/ [uuid].tsx · _layout.tsx   (perfil público, oculto del tab)
@@ -40,16 +41,16 @@ src/
 │       ├── services/ index.tsx · form.tsx · _layout.tsx
 │       ├── bookings/ index.tsx · [uuid].tsx · _layout.tsx
 │       ├── messages/ index.tsx · [uuid].tsx · _layout.tsx
-│       ├── profile/ index.tsx · coverage.tsx · documents.tsx · verification.tsx · _layout.tsx
+│       ├── profile/ index.tsx · info.tsx · coverage.tsx · documents.tsx · verification.tsx · _layout.tsx
 │       └── subscription/ index.tsx · success.tsx · cancel.tsx · _layout.tsx
 │
 ├── components/
 │   ├── ui/            ← Button, TextField, Combobox, Modal, Loader, StatusBadge, Check, Switch
 │   ├── layout/        ← app-header (header compartido de ambos roles: marca + mensajes/notificaciones + avatar)
-│   ├── auth/          ← auth-screen (shell), auth-brand, client-register-form, professional-register-form, location-field (GPS)
-│   ├── client/        ← client-dashboard + explore/ (use-explore-filters, explore-filters, professional-card, types)
+│   ├── auth/          ← auth-screen (shell), auth-brand, client/professional-register-form, location-field (GPS), region-fields (depto+municipio)
+│   ├── client/        ← client-dashboard, explore-view (descubrimiento), search-view (búsqueda), service-detail-view, professional-profile-view, bookings-manager, client-profile-menu/info, client-addresses + use-*.ts + explore/ (secciones + filtros)
 │   ├── professional/  ← services/bookings managers + service-form, service-attributes-form, schedule-editor, subscription-manager, verification-premium-card + use-*.ts
-│   ├── profile/       ← info-form, coverage-manager, coverage-map (maps), documents-manager, verification-manager, profile-* + use-*.ts
+│   ├── profile/       ← info-form, profile-menu, section-header, circuit-pattern, coverage-manager, coverage-map (maps), documents-manager, verification-manager, profile-* + use-*.ts
 │   ├── dashboard/     ← dashboard-view + use-dashboard
 │   ├── analytics/     ← analytics-view (gifted-charts) + use-analytics
 │   ├── messages/      ← chat-thread (socket.io), conversations-list
@@ -58,7 +59,7 @@ src/
 ├── tw/               ← wrappers CSS: index.tsx (View/Text/Pressable/ScrollView/TextInput/Link/…), image.tsx, animated.tsx
 ├── context/          ← auth.tsx + global.tsx + toast.tsx (raíz) · professional.tsx + client.tsx (montados por rol)
 ├── hook/             ← useDebounce.ts
-├── lib/              ← apollo.ts, auth-token.ts (SecureStore), config.ts, upload.ts
+├── lib/              ← apollo.ts, auth-token.ts (SecureStore), config.ts, upload.ts, errors.ts (friendlyError), google-auth.ts
 ├── utils/            ← querys.ts (GraphQL), data.ts (catálogos), utils.ts (helpers)
 ├── graphql/          ← enums.ts + types.ts (espejo del backend; codegen diferido)
 └── global.css        ← tokens @theme + fuentes

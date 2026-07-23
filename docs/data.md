@@ -27,7 +27,8 @@ export const GRAPHQL_URL = process.env.EXPO_PUBLIC_GRAPHQL_URL ?? `${API_URL}/gr
 Documentos exportados en `UPPER_SNAKE_CASE`, agrupados por módulo con comentarios de sección. Son **los mismos documentos que la web** (reuso máximo):
 
 - `// ─── Catálogos ───`: `WORKS`, `WORK_ATTRIBUTES`, `CITIES`, `MUNICIPALITIES`.
-- `// ─── Servicios ───`: `MY_SERVICES`, `SERVICE_REVIEWS`, `EXPLORE_SERVICES`, `PROFESSIONAL_PROFILE`, `PROFESSIONAL_SERVICES`, `SERVICE_DETAIL`, `CONTACT_PROFESSIONAL`, `MY_COVERAGES_FOR_SERVICE`, `CREATE_SERVICE`, `UPDATE_SERVICE`, `REMOVE_SERVICE`.
+- `// ─── Servicios ───`: `MY_SERVICES`, `SERVICE_REVIEWS`, `EXPLORE_SERVICES`, `PROFESSIONAL_PROFILE`, `PROFESSIONAL_SERVICES`, `SERVICE_DETAIL`, `CONTACT_PROFESSIONAL`, `MY_COVERAGES_FOR_SERVICE`, `CREATE_SERVICE`, `UPDATE_SERVICE`, `REMOVE_SERVICE`. Los servicios incluyen el campo opcional **`photo`** (banner; si falta, la UI muestra un placeholder — ver `ui/service-photo.tsx`).
+- `// ─── Descubrimiento (Explorar home) ───`: `POPULAR_SERVICES` (servicios con más reservas), `TOP_RATED_PROFESSIONALS` (profesionales por rating + reseñas), `POPULAR_WORKS` (oficios con más profesionales). Alimentan las secciones de la home de Explorar; ver [`components.md`](./components.md).
 - `// ─── Perfil y direcciones del cliente ───`: `UPDATE_MY_PROFILE`, `MY_ADDRESSES`, `CREATE_ADDRESS`, `UPDATE_ADDRESS`, `REMOVE_ADDRESS`.
 - `// ─── Reservas ───`: `RECENT_NOTIFICATIONS`, `PROFESSIONAL_BOOKINGS`, `PROFESSIONAL_BOOKING_DETAIL`, `CLIENT_BOOKINGS`, `CLIENT_BOOKING_DETAIL`, `UPDATE_BOOKING_STATUS`, `CREATE_REVIEW`, `CREATE_USER_REPORT`.
 - `// ─── Estadísticas ───`: `BASIC_ANALYTICS`, `PRO_ANALYTICS`.

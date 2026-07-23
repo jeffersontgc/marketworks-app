@@ -16,6 +16,9 @@ Sistema de diseño. **Reutilizarlos siempre; no crear equivalentes ad-hoc.** Mis
 | `StatusBadge` | `status-badge.tsx` | `status` (`BookingStatus`), `size?` (sm/md), `className?`. Exporta `STATUS_LABEL(status)`. |
 | `Check`       | `check.tsx`        | `verified?` (boolean\|null; `null` si falsy), `size?` (sm/md). Círculo coral + check. |
 | `Switch`      | `switch.tsx`       | `checked`, `onChange(v)`, `label?`, `description?`. `Switch` RN, coral activo. |
+| `ServicePhoto`| `service-photo.tsx`| `uri?`, `height?`, `fill?`, `className?`. Banner de servicio; si no hay `uri` muestra placeholder gris con la marca "MarketWorks". `fill` ocupa todo el contenedor padre. |
+| `CenterModal` | `center-modal.tsx` | `open`, `onClose`, `children`. Modal centrado con backdrop oscuro y scroll interno (para contenido que no debe mover la página). |
+| `FormSection` | `form-section.tsx` | `icon` (Lucide), `title`, `children`. Tarjeta de sección con chip de ícono coral (agrupa campos de formularios). |
 
 > No existe `Scroller` (era OverlayScrollbars en la web); en RN se usa `ScrollView`/`FlatList` directo.
 
@@ -31,13 +34,21 @@ No son componentes de UI de negocio, pero **todo `className` pasa por acá**: `V
 
 - `auth-screen.tsx` (`AuthScreen`) — **shell** de las pantallas de auth: header oscuro decorativo con la marca + tarjeta blanca redondeada (`rounded-t-[2.5rem]`) con el contenido. Login y los 3 flujos de registro lo usan → look idéntico. `StatusBar style="light"`. Prop: `children`.
 - `auth-brand.tsx` (`AuthBrand`) — marca (mark `Sparkles` + wordmark). Props: `tone` (`light`/`dark`), `layout` (`row`/`stack`), `size` (`md`/`lg`).
-- `client-register-form.tsx`, `professional-register-form.tsx` — formularios con react-hook-form (`Controller`) + `TextField`/`Combobox`; el profesional captura oficio, idiomas, emergencias, etc. Ambos usan `AuthScreen`.
+- `client-register-form.tsx`, `professional-register-form.tsx` — formularios con react-hook-form (`Controller`) + `TextField`/`Combobox`; el profesional captura oficio, idiomas, emergencias, etc. Ambos exigen **departamento + municipio + ubicación** (obligatorios). Usan `AuthScreen`.
 - `location-field.tsx` — captura de **ubicación GPS** con `expo-location` (modal de consentimiento + `getCurrentPositionAsync`). Devuelve `LatLng`. Funciona en Expo Go.
+- `region-fields.tsx` (`RegionFields`) — dos `Combobox` **Departamento + Municipio** (municipio depende de la ciudad; usa `CITIES`/`MUNICIPALITIES`). Reusado por ambos forms de registro.
 
 ## Cliente — `components/client/`
 
-- `client-dashboard.tsx` — panel del cliente (renderizado por `app/client/dashboard.tsx`). Monta `AppHeader basePath="/client"` y una sección horizontal **"Reservas de hoy"** (scroll horizontal + "Ver todas").
-- `explore/` (módulo con descomposición): `use-explore-filters.ts` (lógica + queries + debounce), `explore-filters.tsx` (panel), `professional-card.tsx` (card, para `FlatList`), `types.ts` (interfaces).
+- `client-dashboard.tsx` + `use-client-dashboard.ts` — panel del cliente (`app/client/dashboard.tsx`). `AppHeader basePath="/client"` + sección horizontal **"Reservas de hoy"** ("Ver todas").
+- **Explorar (2 vistas separadas):**
+  - `explore-view.tsx` — **descubrimiento** (`explore/index.tsx`). Sin estado de filtros: buscador, banner y secciones que navegan a la búsqueda. Monta `ExploreBanner`, `CategoryAccess`, `TopRatedPros`, `PopularServices`, `NearYou`.
+  - `search-view.tsx` — **búsqueda avanzada** (`explore/search.tsx`). Recibe params `q`/`work`, usa `useExploreFilters`, muestra filtros + chips + lista de resultados (`ProfessionalCard`).
+- `service-detail-view.tsx` + `use-service-detail.ts` — detalle de un servicio (banner `ServicePhoto`, tabs info/reseñas, contratar).
+- `professional-profile-view.tsx` + `use-professional-profile.ts` — perfil público del profesional.
+- `bookings-manager.tsx` + `use-client-bookings.ts`, `booking-detail.tsx` + `use-client-booking-detail.ts` — reservas del cliente (detalle sin mapa).
+- **Perfil:** `client-profile-menu.tsx` (menú: Mi perfil / Mis direcciones / Cerrar sesión), `client-profile-info.tsx` (edita nombre, teléfono, **departamento, municipio, foto**), `client-addresses.tsx` (CRUD de direcciones con GPS) — todos sobre `use-client-profile.ts`.
+- `explore/` (submódulo): `use-explore-filters.ts` (lógica + filtros + debounce), `explore-filters.tsx` (panel), `professional-card.tsx` (card de resultado), `types.ts`, `group.ts` (`groupByProfessional`), `category-chips.tsx`. **Secciones de descubrimiento:** `category-access.tsx` (oficios populares → `POPULAR_WORKS`), `top-rated-pros.tsx` (`TOP_RATED_PROFESSIONALS`), `popular-services.tsx` + `popular-service-card.tsx` (`POPULAR_SERVICES`), `near-you.tsx` (por `user.city`), `pro-mini-card.tsx` (card compacta reusada por mejor-calificados/cerca), `explore-banner.tsx`.
 
 ## Profesional — `components/professional/`
 
@@ -45,11 +56,12 @@ No son componentes de UI de negocio, pero **todo `className` pasa por acá**: `V
 - `bookings-manager.tsx` + `use-bookings.ts`, `booking-detail.tsx` + `use-booking-detail.ts` (con mapa).
 - `schedule-editor.tsx` (horarios con `TIME_OPTIONS`), `subscription-manager.tsx` + `use-subscription.ts` (Stripe vía `expo-web-browser`), `verification-premium-card.tsx`.
 
-## Perfil — `components/profile/`
+## Perfil — `components/profile/` (profesional)
 
-- `info-form.tsx` + `use-info-form.ts` (edita datos; foto con `expo-image-picker`, ubicación con `expo-location`), `account-summary.tsx`, `profile-header.tsx`.
+- `info-form.tsx` + `use-info-form.ts` (edita datos del profesional; foto con `expo-image-picker`, ubicación con `expo-location`, oficio/ciudad/municipio con `Combobox`), `profile-info.tsx`.
+- `profile-menu.tsx` (menú de cuenta: header oscuro + avatar + lista de opciones), `section-header.tsx` (encabezado de subpantalla), `circuit-pattern.tsx` (patrón SVG decorativo del header con `react-native-svg`).
 - `coverage-manager.tsx` + `use-coverage.ts`, `coverage-map.tsx` (**`react-native-maps`**, requiere dev build), `profile-coverage.tsx`.
-- `documents-manager.tsx` (`expo-document-picker` + `uploadFile`), `profile-documents.tsx`, `verification-manager.tsx`, `profile-verification.tsx`, `profile-info.tsx`.
+- `documents-manager.tsx` (`expo-document-picker` + `uploadFile`), `profile-documents.tsx`, `verification-manager.tsx`, `profile-verification.tsx`.
 
 ## Otros módulos
 

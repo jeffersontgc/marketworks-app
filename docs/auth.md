@@ -68,9 +68,16 @@ const { location, setLocation } = useClient();
 
 `app/(auth)/forgot-password.tsx` hace el reset en **2 pasos**: (1) correo → mutación `REQUEST_PASSWORD_RESET` (`requestPasswordReset(email)`); (2) código de 6 dígitos + nueva contraseña → mutación `RESET_PASSWORD` (`resetPassword(email, code, newPassword)`). Ambas en `utils/querys.ts`. Se accede desde el enlace "¿Olvidó su contraseña?" del login.
 
-### Registro con ubicación GPS
+### Registro: ubicación GPS + región (obligatorios)
 
-`RegisterInput` (`src/graphql/types.ts`) incluye `location?: LatLng` (lat/long capturadas por **`components/auth/location-field.tsx`** con `expo-location`, no ciudad/municipio tentativos). Campos: `firstname`, `lastname`, `email`, `password`, `phone?`, `location?`, `workTypeUuid?`, `languages?`, `isBilingual?`, `handlesEmergencies?`, `cityUuid?`, `municipalityUuid?`.
+Al registrarse (cliente y profesional) son **obligatorios**: **departamento (ciudad) + municipio + ubicación GPS**. Los forms validan los tres antes de enviar (`client-register-form.tsx`, `professional-register-form.tsx`).
+
+- **Ubicación**: lat/long capturadas por **`components/auth/location-field.tsx`** (`expo-location`).
+- **Departamento + municipio**: **`components/auth/region-fields.tsx`** — dos `Combobox` (municipio depende de la ciudad; usa `CITIES`/`MUNICIPALITIES`).
+
+En el backend, `registerClient`/`registerProfessional` reenvían estos datos a `updateMyProfile`, que setea `cityId`/`municipalityId` y `latitude`/`longitude` del usuario (así el cliente queda con ciudad → habilita "Cerca de usted" en Explorar).
+
+`RegisterInput` (`src/graphql/types.ts`) — campos: `firstname`, `lastname`, `email`, `password`, `phone?`, `location`, `cityUuid`, `municipalityUuid` (obligatorios en el form), `workTypeUuid?`, `languages?`, `isBilingual?`, `handlesEmergencies?`.
 
 ## Operaciones GraphQL (inline en `context/auth.tsx`)
 

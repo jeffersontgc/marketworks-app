@@ -225,6 +225,18 @@ Props: `verified?` (boolean|null), `size?` (`sm`/`md`).
 
 Toggle sobre `Switch` de RN, coral cuando está activo. Props: `checked`, `onChange(v)`, `label?`, `description?`. Sin `label` devuelve solo el toggle.
 
+### `ServicePhoto` — `ui/service-photo.tsx`
+
+Banner de un servicio. Props: `uri?`, `height?`, `fill?`, `className?`. Si no hay `uri`, muestra un **placeholder** gris con la marca "MarketWorks" (nunca un hueco vacío). `fill` lo hace ocupar todo el contenedor padre (para cards de fondo).
+
+### `CenterModal` — `ui/center-modal.tsx`
+
+Modal **centrado** con backdrop oscuro y scroll interno, para contenido que no debe mover la página (ej. desgloses en Análisis). Props: `open`, `onClose`, `children`.
+
+### `FormSection` — `ui/form-section.tsx`
+
+Tarjeta de sección para agrupar campos de formularios largos: chip de ícono coral + título. Props: `icon` (Lucide), `title`, `children`.
+
 ### Toasts / notificaciones — `context/toast.tsx` (`useToast()`)
 
 **Única forma de dar feedback de una acción.** NO uses `Alert.alert` para éxito/error/aviso. Toast **arriba centrado**, chico y no invasivo (deja pasar los toques), animado y con auto-cierre (~2.6s). Icono + texto según tipo:
@@ -360,7 +372,7 @@ En la web hay clases `.card-pop`/`.mark-lime` en `globals.css`. En RN **no** se 
 - [ ] `SafeAreaView` (de `react-native-safe-area-context`) envuelve la pantalla; `edges` correcto bajo Tabs.
 - [ ] `KeyboardAwareScrollView` en pantallas con inputs.
 - [ ] Usa tokens (`ink`/`coral`/`cloud`), sin hex en `className`.
-- [ ] Reutiliza `Button`, `TextField`, `Combobox`, `Modal`, `Loader`, `StatusBadge`, `Check`, `Switch` antes de crear markup nuevo.
+- [ ] Reutiliza `Button`, `TextField`, `Combobox`, `Modal`, `Loader`, `StatusBadge`, `Check`, `Switch`, `ServicePhoto`, `CenterModal`, `FormSection` antes de crear markup nuevo.
 - [ ] Colecciones con `FlatList` (`keyExtractor` estable, item memoizado); nunca `.map` para listas largas.
 - [ ] Íconos de `lucide-react-native` con `color`/`size` por prop (no `className`).
 - [ ] Botones de mutación con `loading` + `loadingText`; carga con `<Loader />` (nunca `ActivityIndicator` ad-hoc).
