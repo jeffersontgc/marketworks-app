@@ -25,7 +25,12 @@ interface Props {
 }
 
 /** Tarjeta destacada: servicio en progreso o próxima reserva del cliente. */
-const HeroCard: React.FC<Props> = ({ hero, inProgress, onDetail, onOpenChat }) => (
+const HeroCard: React.FC<Props> = ({
+  hero,
+  inProgress,
+  onDetail,
+  onOpenChat,
+}) => (
   <View
     className={`overflow-hidden rounded-3xl border p-6 ${
       inProgress ? "border-coral/40 bg-coral/5" : "border-ink/10 bg-white"

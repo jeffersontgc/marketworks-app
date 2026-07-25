@@ -96,7 +96,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [logoutMutation] = useMutation(LOGOUT_MUTATION);
   const [googleMutation] = useMutation(LOGIN_WITH_GOOGLE);
 
-  const { data, refetch } = useQuery(ME_QUERY, {
+  const { data, error, refetch } = useQuery(ME_QUERY, {
     skip: !hasToken,
     fetchPolicy: "network-only",
   });
@@ -106,7 +106,9 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     getToken().then((t) => setHasToken(!!t));
   }, []);
 
-  // Resultado de ME (o ausencia de token) → resuelve loading.
+  // Estado derivado de ME (o ausencia de token) → resuelve loading.
+  // En error (red o sesión inválida) resolvemos igual para no colgar el splash;
+  // el errorLink maneja el redirect en UNAUTHENTICATED.
   useEffect(() => {
     if (hasToken === false) {
       setUser(null);
@@ -114,8 +116,10 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } else if (data?.me) {
       setUser(data.me as User);
       setLoading(false);
+    } else if (error) {
+      setLoading(false);
     }
-  }, [hasToken, data]);
+  }, [hasToken, data, error]);
 
   // Sesión expirada (UNAUTHENTICATED desde el errorLink).
   useEffect(() => {

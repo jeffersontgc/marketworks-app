@@ -1,8 +1,13 @@
 # Modelo de negocio — MarketWorks
 
 Fuente de verdad de **qué es gratis y qué es Pro**, para producto, marketing y la
-landing. Los valores de la tabla deben mantenerse sincronizados con
-`src/utils/data.ts` (`PLAN_COMPARISON`, `PRO_HIGHLIGHTS`).
+landing.
+
+> ⚠️ **IMPORTANTE (leer antes de usar en la landing).** Este documento distingue
+> lo que **YA está implementado y enforced en el código** de lo que es
+> **intención de negocio pendiente de construir**. **La landing solo debe
+> prometer lo marcado como ✅ Live.** Prometer lo ⏳ Pendiente = publicidad falsa
+> (el usuario no lo recibe). Estado verificado contra el código (auditoría).
 
 ## 1. Resumen
 
@@ -11,13 +16,13 @@ conecta **clientes** con **profesionales verificados** (oficios).
 
 - **Clientes**: uso **100% gratuito** (buscar, contactar, reservar, chatear,
   calificar). Nunca pagan por usar la app.
-- **Profesionales**: modelo **freemium**. Plan **Básico (gratis)** con límites, y
-  plan **Pro (suscripción)** que quita límites y agrega herramientas de negocio.
-- **Comisión por trabajo: 0%** en ambos planes. MarketWorks **no cobra comisión**
-  por trabajo cerrado; el ingreso del negocio proviene de la **suscripción Pro**.
+- **Profesionales**: modelo **freemium**. Plan **Básico (gratis)** y plan
+  **Pro (suscripción)** que agrega herramientas de negocio.
+- **Comisión por trabajo: 0%** en ambos planes. El ingreso del negocio proviene
+  de la **suscripción Pro**, no de comisiones.
 
-> Diferenciador clave: **sin comisiones**. El profesional se queda con el 100% de
-> lo que cobra; solo paga (si quiere) una mensualidad fija por las herramientas Pro.
+> Diferenciador clave real: **sin comisiones**. El profesional se queda con el
+> 100% de lo que cobra.
 
 ## 2. Precio
 
@@ -26,91 +31,112 @@ conecta **clientes** con **profesionales verificados** (oficios).
 | Básico | **Gratis** | — |
 | Pro | **C$499 / mes** | Suscripción vía Stripe · cancela cuando quiera |
 
-Gancho de marketing: *"Menos de C$17 al día. Se paga solo con un trabajo extra al mes."*
+Gancho: *"Menos de C$17 al día. Se paga solo con un trabajo extra al mes."*
 
-## 3. Comparación Free vs Pro (profesional)
+> ⚠️ El "C$499" hoy es **solo texto** en la app (`subscription-manager.tsx`). El
+> monto real lo define el `priceId` de Stripe (`EXPO_PUBLIC_STRIPE_PRICE_ID`).
+> **Sincronizar**: el precio del `priceId` de Stripe debe ser exactamente C$499,
+> o cambiar el texto. No están atados en código.
 
-| Funcionalidad | Básico (Gratis) | Pro (C$499/mes) |
-| ------------- | --------------- | --------------- |
-| Trabajos al mes | **3** | **Ilimitados** |
-| Posicionamiento en búsquedas | Normal | **Destacado (aparece primero)** |
-| Comisión por trabajo | 0% | 0% |
-| Perfil verificado | ✅ | ✅ |
-| Publicar servicios | ✅ | ✅ |
-| Chat, reservas y PIN de inicio | ✅ | ✅ |
-| Estadísticas del negocio (analytics) | ❌ | ✅ |
-| Dashboard con herramientas de gestión | Básico | **Completo** |
-| Soporte | Estándar | **Prioritario** |
+## 3. Comparación Free vs Pro — con estado real
 
-## 4. Qué es Pro-only vs Free (detalle de producto)
+Leyenda: ✅ **Live** (implementado y enforced) · ⏳ **Pendiente** (prometido, aún
+NO en código) · ⚠️ **Parcial** (solo bloqueo visual en la app, sin enforcement en
+backend).
 
-**Disponible para todos (Básico y Pro):**
-- Registro, perfil y **verificación** (documentos → sello de verificado).
-- Publicar y editar servicios; activar/desactivar disponibilidad.
-- Recibir solicitudes, chatear, aceptar/rechazar y completar reservas (PIN).
-- Recibir reseñas y calificaciones.
-- **0% de comisión**.
+| Funcionalidad | Básico | Pro | Estado |
+| ------------- | ------ | --- | ------ |
+| Comisión por trabajo | 0% | 0% | ✅ Live |
+| Perfil verificado (sello) | ✅ | ✅ | ✅ Live |
+| **Solicitar verificación** | ❌ | ✅ | ✅ Live (requiere Pro) |
+| Publicar servicios / chat / reservas / PIN | ✅ | ✅ | ✅ Live |
+| **Zonas de cobertura** | 1 zona, sin nacional | Ilimitadas + nacional | ✅ Live (enforced en backend) |
+| Dashboard de gestión | Reducido | Completo | ✅ Live (solo UI) |
+| Estadísticas / Analytics | ❌ | ✅ | ⚠️ Parcial (bloqueo solo en la app) |
+| Trabajos (volumen) | Ilimitados | Ilimitados | ✅ Sin tope (decidido: no limitar volumen) |
+| **Posicionamiento destacado** | Normal | Aparece primero | ✅ Live (Pro rankea primero en búsqueda) |
+| Soporte | Estándar | Prioritario | ⏳ No verificable en código |
 
-**Exclusivo Pro:**
-- **Trabajos ilimitados** al mes (Básico tope de 3).
-- **Posicionamiento destacado** en las búsquedas de su zona.
-- **Estadísticas / Analytics** (módulo completo, ordenado por importancia):
-  - **Ingresos acumulados** (NIO y USD).
-  - **Desglose por mes**: total, promedio por trabajo y **detalle por reserva**
-    (servicio, fecha/hora, cliente, monto) en un modal.
-  - **Consejos accionables** (insights) según su desempeño.
-  - **Conversión de negociación** (chats → contratación).
-  - **KPIs derivados**: ingreso por trabajo, tasa de finalización, ofertas aceptadas.
-  - **Tendencia** de ingresos y trabajos mes a mes.
-  - **Trabajos** completados vs cancelados.
-  - **Embudo de negociación** (chats → ofertas → aceptadas).
-  - **Reputación**: calificación, reseñas y **% de 5★**.
-  - **Servicio más rentable** (servicio estrella).
-- **Dashboard completo** (el Básico ve una versión reducida):
-  - Trabajos de hoy (tira horizontal)
-  - Solicitudes por aceptar con acción rápida
-  - Resumen del mes (por cobrar, cobrado, aceptación %)
-  - Reputación (calificación + reseñas)
-  - Agenda de próximos trabajos
-- **Soporte prioritario**.
+## 4. Detalle por estado
 
-> Nota de implementación: el gate real está en `hasActiveSubscription`
-> (contexto `professional`), y el límite de 3 trabajos/mes se valida en el
-> backend.
+### ✅ Live — se puede prometer en la landing
 
-## 5. Ángulos de marketing (para la landing)
+- **0% de comisión** (ambos planes).
+- **Verificación solo con Pro**: solicitar verificación de cuenta requiere plan
+  Pro activo (`verification-manager.tsx`). El sello se muestra a quien esté
+  verificado.
+- **Cobertura ampliada (Pro)** — *el único diferenciador con enforcement real en
+  el servidor*: Básico solo puede definir **1 zona** y **no** cobertura nacional;
+  Pro define zonas ilimitadas y nacional (`users.service.ts`, `ForbiddenException`).
+- **Dashboard completo (Pro)** vs reducido (Free): Pro ve trabajos de hoy,
+  ingresos del mes, reputación y agenda; Free ve KPIs básicos + tarjeta de upsell
+  (`dashboard-view.tsx`). Es diferenciación de UI (mismos datos de servidor).
+- **Posicionamiento destacado (Pro)**: en la búsqueda de profesionales, los Pro
+  (suscripción activa) **aparecen primero** dentro del mismo criterio de filtros;
+  empate → más reciente. Enforced en backend (`services.findAll`, ranking por
+  suscripción activa + `createdAt`).
 
-Propuestas de valor Pro, ordenadas por fuerza de conversión:
+> **Decisión de producto:** NO se limita el volumen de trabajos del plan gratis
+> (se descartó el tope de 10). Razón: en un marketplace 2-lados early-stage,
+> topar/quitar oferta productiva starva la liquidez y castiga la conducta que
+> más queremos (completar trabajos). Se monetiza por **valor** (visibilidad,
+> cobertura, analytics, verificación, soporte), no por muro de volumen.
 
-1. **Sin límites** — "Acepte todos los clientes que quiera. Sin tope de 3 al mes."
-2. **Aparezca primero** — "Posicionamiento destacado: más clientes lo ven a usted antes que a la competencia."
-3. **Conozca su negocio** — "Vea sus ingresos mes a mes, cuánto gana por trabajo, su reputación y consejos para crecer con datos."
-4. **Quédese con todo** — "0% de comisión. Cobra el 100% de cada trabajo."
-5. **Confianza** — "Perfil verificado: los clientes contratan a quien inspira seguridad."
+### ⚠️ Parcial — necesita trabajo antes de promocionar fuerte
 
-Objeciones y respuestas:
-- *"¿Vale la pena C$499?"* → se paga con **un solo trabajo extra** al mes.
-- *"¿Me cobran por trabajo?"* → **No**, 0% de comisión siempre.
-- *"¿Me amarra?"* → **Cancele cuando quiera**, pago seguro con Stripe.
+- **Analytics / Estadísticas**: bloqueado **solo en la app** (`use-analytics.ts`
+  hace `skip` y muestra upsell). El **backend NO valida suscripción**
+  (`analytics.resolver.ts` solo pide autenticación) → un Free podría leer sus
+  analytics por API directa. **Pendiente**: gatear los resolvers de analytics por
+  suscripción en el backend para que sea un beneficio Pro real y seguro.
 
-## 6. Mensajería sugerida para la landing
+### ⏳ Pendiente — NO usar en la landing hasta implementar
 
-Estructura recomendada de la sección Pro vs Free en la landing (web):
+*(Ninguno crítico. Ver ⚠️ Parcial: falta cerrar el gate de analytics en el
+backend.)*
 
-- **Hero**: "Consiga más clientes y haga crecer su negocio" + CTA "Empiece gratis".
-- **Cómo funciona** (3 pasos): publique su servicio → reciba solicitudes → cobre sin comisión.
-- **Tabla comparativa** Básico vs Pro (usar la sección 3 tal cual).
-- **Beneficios Pro** (cards): usar `PRO_HIGHLIGHTS` (trabajos ilimitados, aparece primero, estadísticas…).
-- **Precio**: C$499/mes con el gancho de "C$17 al día".
-- **CTA final**: "Empiece gratis, mejore a Pro cuando quiera".
+## 5. Recomendación (acción)
 
-Para el **cliente**, la landing debe enfatizar: **gratis**, **profesionales verificados**, **cerca de usted**, **negocie por chat**, **sin sorpresas**.
+1. **Cerrar antes de lanzar**:
+   - Gate de analytics por suscripción en el **backend** (hoy solo se bloquea en
+     la app; ver ⚠️ Parcial).
+   - *(Ya implementado ✅: boost de Pro en búsqueda "aparece primero".)*
+2. **Quitarlos del mensaje** hasta implementarlos, y vender lo que SÍ existe:
+   **0% comisión**, **verificación**, **cobertura ampliada**, **dashboard Pro**.
 
-## 7. Mantenimiento
+> Mantener `PLAN_COMPARISON` y `PRO_HIGHLIGHTS` (`src/utils/data.ts`) alineados con
+> esta tabla: hoy también prometen "3 al mes" y "aparece primero" (no
+> implementados) en la pantalla de suscripción de la app.
+
+## 6. Ángulos de marketing para la landing
+
+Ordenados; **marcados por lo que hoy es cierto**:
+
+1. **Quédese con todo** — "0% de comisión. Cobra el 100% de cada trabajo." ✅
+2. **Genere confianza** — "Perfil verificado: los clientes contratan a quien
+   inspira seguridad." ✅
+3. **Cubra toda su zona** — "Con Pro, cobertura ilimitada y nacional; llegue a
+   más clientes." ✅
+4. **Conozca su negocio** — "Estadísticas de ingresos, conversión y reputación."
+   ⚠️ (cerrar el gate en backend antes de destacarlo)
+5. **Aparezca primero** — "Posicionamiento destacado: los clientes lo ven a usted
+   antes que a la competencia." ✅
+
+Objeciones:
+- *"¿Me cobran por trabajo?"* → **No**, 0% de comisión siempre. ✅
+- *"¿Me amarra?"* → **Cancele cuando quiera**, pago con Stripe. ✅
+
+## 7. Cliente (landing lado cliente)
+
+Enfatizar: **gratis**, **profesionales verificados**, **cerca de usted** (por
+ciudad), **negocie por chat**, **sin sorpresas**. Todo esto ✅ Live.
+
+## 8. Mantenimiento
 
 Si cambian precios o features, actualizar **en conjunto**:
-- Este documento.
+- Este documento (incluida la columna **Estado**).
 - `src/utils/data.ts` → `PLAN_COMPARISON` y `PRO_HIGHLIGHTS`.
-- Pantalla de suscripción (`components/professional/subscription-manager.tsx`).
-- Analytics (`components/analytics/analytics-view.tsx` + `use-analytics.ts`) y el dashboard (`components/dashboard/`), donde vive el gate real por `hasActiveSubscription`.
-- La landing (repo web).
+- `components/professional/subscription-manager.tsx` (precio y highlights).
+- Backend: donde se implemente el enforcement real (cap de trabajos, boost de
+  ranking, gate de analytics, cobertura).
+- La landing (repo web) — **solo lo ✅ Live**.

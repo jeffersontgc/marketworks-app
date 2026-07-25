@@ -11,6 +11,7 @@ import LocationField from "@/components/auth/location-field";
 import RegionFields from "@/components/auth/region-fields";
 import VerificationPremiumCard from "@/components/professional/verification-premium-card";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import { WORKS } from "@/utils/querys";
 import { LANGUAGES } from "@/utils/data";
 import type { LatLng } from "@/graphql/types";
@@ -27,8 +28,8 @@ interface FormValues {
 
 const ProfessionalRegisterForm: React.FC = () => {
   const { signUpProfessional } = useAuth();
+  const toast = useToast();
   const [submitting, setSubmitting] = React.useState(false);
-  const [formError, setFormError] = React.useState<string | null>(null);
   const [location, setLocation] = React.useState<LatLng | null>(null);
   const [locationError, setLocationError] = React.useState(false);
   const [cityUuid, setCityUuid] = React.useState("");
@@ -61,7 +62,6 @@ const ProfessionalRegisterForm: React.FC = () => {
     if (!location || region.city || region.municipality) return;
 
     setSubmitting(true);
-    setFormError(null);
     const res = await signUpProfessional({
       ...data,
       location,
@@ -73,7 +73,7 @@ const ProfessionalRegisterForm: React.FC = () => {
       handlesEmergencies,
     });
     setSubmitting(false);
-    if (res.error) setFormError(res.message ?? "No pudimos crear su cuenta.");
+    if (res.error) toast.error(res.message ?? "No pudimos crear su cuenta.");
   };
 
   return (
@@ -225,10 +225,6 @@ const ProfessionalRegisterForm: React.FC = () => {
           />
 
           <VerificationPremiumCard />
-
-          {formError ? (
-            <Text className="font-sans text-sm text-destructive">{formError}</Text>
-          ) : null}
 
           <Button
             fullWidth

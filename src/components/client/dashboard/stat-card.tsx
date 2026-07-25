@@ -23,7 +23,9 @@ const StatCard: React.FC<Props> = ({ icon: Icon, label, value, dark }) => (
     >
       <Icon color={dark ? "#ffffff" : "#1e1b2e"} size={18} />
     </View>
-    <Text className={`mt-3 font-display text-2xl ${dark ? "text-white" : "text-ink"}`}>
+    <Text
+      className={`mt-3 font-display text-2xl ${dark ? "text-white" : "text-ink"}`}
+    >
       {value}
     </Text>
     <Text className={`mt-1 text-xs ${dark ? "text-white/60" : "text-ink/55"}`}>

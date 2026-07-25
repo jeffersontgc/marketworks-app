@@ -1,4 +1,5 @@
 import { Redirect, Tabs, useSegments } from "expo-router";
+import { Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { House, Compass, CalendarCheck } from "lucide-react-native";
 import { useAuth } from "@/context/auth";
@@ -39,6 +40,10 @@ export default function ClientLayout() {
           tabBarActiveTintColor: CORAL,
           tabBarInactiveTintColor: INACTIVE,
           tabBarLabelStyle: { fontSize: 11 },
+          // Quita el ripple/sombra de Android al tocar una tab.
+          tabBarButton: (props) => (
+            <Pressable {...(props as any)} android_ripple={null} />
+          ),
         }}
       >
         <Tabs.Screen

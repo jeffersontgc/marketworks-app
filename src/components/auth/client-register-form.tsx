@@ -7,6 +7,7 @@ import AuthScreen from "@/components/auth/auth-screen";
 import LocationField from "@/components/auth/location-field";
 import RegionFields from "@/components/auth/region-fields";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import type { LatLng } from "@/graphql/types";
 
 const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
@@ -20,8 +21,8 @@ interface FormValues {
 
 const ClientRegisterForm: React.FC = () => {
   const { signUpClient } = useAuth();
+  const toast = useToast();
   const [submitting, setSubmitting] = React.useState(false);
-  const [formError, setFormError] = React.useState<string | null>(null);
   const [location, setLocation] = React.useState<LatLng | null>(null);
   const [locationError, setLocationError] = React.useState(false);
   const [cityUuid, setCityUuid] = React.useState("");
@@ -45,7 +46,6 @@ const ClientRegisterForm: React.FC = () => {
     if (!location || region.city || region.municipality) return;
 
     setSubmitting(true);
-    setFormError(null);
     const res = await signUpClient({
       ...data,
       location,
@@ -53,7 +53,7 @@ const ClientRegisterForm: React.FC = () => {
       municipalityUuid,
     });
     setSubmitting(false);
-    if (res.error) setFormError(res.message ?? "No pudimos crear su cuenta.");
+    if (res.error) toast.error(res.message ?? "No pudimos crear su cuenta.");
   };
 
   return (
@@ -162,10 +162,6 @@ const ClientRegisterForm: React.FC = () => {
             setLocationError(false);
           }}
         />
-
-        {formError ? (
-          <Text className="font-sans text-sm text-destructive">{formError}</Text>
-        ) : null}
 
         <Button
           fullWidth

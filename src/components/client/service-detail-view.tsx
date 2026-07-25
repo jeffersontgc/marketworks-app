@@ -386,6 +386,7 @@ const ServiceDetailView: React.FC = () => {
           <Text className="font-sans text-xs text-ink/45">Desde</Text>
           <Text className="font-display text-xl text-ink">{formatPrice(service)}</Text>
         </View>
+
         <Button onPress={openContact}>
           <MessageSquare color="#ffffff" size={18} />
           <Text className="font-sans text-base font-bold text-white">Contactar</Text>

@@ -255,8 +255,8 @@ export const PROFILE_TABS: {
 export const PRO_HIGHLIGHTS: { icon: LucideIcon; title: string; desc: string }[] = [
   {
     icon: InfinityIcon,
-    title: "Trabajos ilimitados",
-    desc: "Acepte todos los clientes que quiera, sin el tope de 3 al mes.",
+    title: "Cobertura ilimitada",
+    desc: "Defina todas las zonas que quiera, incluida cobertura nacional.",
   },
   {
     icon: Sparkles,
@@ -278,7 +278,7 @@ export const PRO_HIGHLIGHTS: { icon: LucideIcon; title: string; desc: string }[]
 export type PlanCellValue = string | boolean;
 
 export const PLAN_COMPARISON: { feature: string; free: PlanCellValue; pro: PlanCellValue }[] = [
-  { feature: "Trabajos al mes", free: "3", pro: "Ilimitados" },
+  { feature: "Zonas de cobertura", free: "1 zona", pro: "Ilimitadas + nacional" },
   { feature: "Posicionamiento en búsquedas", free: "Normal", pro: "Destacado" },
   { feature: "Estadísticas de su negocio", free: false, pro: true },
   { feature: "Soporte", free: "Estándar", pro: "Prioritario" },

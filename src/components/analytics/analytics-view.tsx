@@ -135,7 +135,7 @@ const AnalyticsView: React.FC = () => {
           <Kpi
             icon={TrendingUp}
             label="Trabajos este mes"
-            value={`${fin.monthlyCompletedJobsCount} / 3`}
+            value={String(fin.monthlyCompletedJobsCount)}
           />
         </View>
 
