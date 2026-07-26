@@ -17,6 +17,7 @@ import { Image } from "@/tw/image";
 import { formatPrice, formatCordoba, getInitials } from "@/utils/utils";
 import Check from "@/components/ui/check";
 import Loader from "@/components/ui/loader";
+import { useRegisterView } from "@/hook/useRegisterView";
 import {
   useProfessionalProfile,
   type ProfileServiceItem,
@@ -37,6 +38,9 @@ const ProfessionalProfileView: React.FC = () => {
   const router = useRouter();
   const { loading, pro, services, svcLoading, location, languages } =
     useProfessionalProfile();
+
+  // Métrica: registra la vista del perfil (una vez, silenciosa).
+  useRegisterView({ type: "PROFILE", professionalUuid: pro?.uuid });
 
   if (loading && !pro) {
     return (

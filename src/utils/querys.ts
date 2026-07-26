@@ -906,6 +906,55 @@ export const BASIC_ANALYTICS = gql`
   }
 `;
 
+/** Registra una vista de perfil o de servicio (métrica; llamada silenciosa). */
+export const REGISTER_VIEW = gql`
+  mutation RegisterView($input: RegisterViewInput!) {
+    registerView(input: $input) {
+      status
+    }
+  }
+`;
+
+/** Conteos de vistas del profesional (perfil + por servicio). Todos los planes. */
+export const PROFESSIONAL_VIEW_SUMMARY = gql`
+  query ProfessionalViewSummary($professionalUuid: String!) {
+    professionalViewSummary(professionalUuid: $professionalUuid) {
+      profileViewsCount
+      profileViewersCount
+      serviceViews {
+        serviceUuid
+        title
+        viewsCount
+        viewersCount
+      }
+    }
+  }
+`;
+
+/** Listado paginado de "quién vio" (perfil o servicio). Detalle Pro. */
+export const VIEWERS = gql`
+  query Viewers($professionalUuid: String, $serviceUuid: String, $page: Int, $take: Int) {
+    viewers(
+      professionalUuid: $professionalUuid
+      serviceUuid: $serviceUuid
+      page: $page
+      take: $take
+    ) {
+      data {
+        uuid
+        viewerFirstname
+        viewerLastname
+        viewerPictureProfile
+        viewerCityName
+        viewCount
+        updatedAt
+      }
+      total
+      nextPage
+    }
+  }
+`;
+
 /** Métricas exclusivas del plan Pro (el backend las bloquea para Free). */
 export const PRO_ANALYTICS = gql`
   query MyProAnalytics($uuid: String!) {

@@ -7,6 +7,8 @@ import {
   BASIC_ANALYTICS,
   PRO_ANALYTICS,
   PROFESSIONAL_BOOKINGS,
+  PROFESSIONAL_VIEW_SUMMARY,
+  VIEWERS,
 } from "@/utils/querys";
 import { MONTHS_SHORT } from "@/utils/data";
 
@@ -58,6 +60,29 @@ export interface AdvancedStats {
   serviceBreakdown: ServicePerformance[];
 }
 
+export interface ServiceViewCount {
+  serviceUuid: string;
+  title: string;
+  viewsCount: number;
+  viewersCount: number;
+}
+
+export interface ViewSummary {
+  profileViewsCount: number;
+  profileViewersCount: number;
+  serviceViews: ServiceViewCount[];
+}
+
+export interface ViewerRow {
+  uuid: string;
+  viewerFirstname: string;
+  viewerLastname: string;
+  viewerPictureProfile?: string | null;
+  viewerCityName?: string | null;
+  viewCount: number;
+  updatedAt: string;
+}
+
 /** Lógica de estadísticas del profesional: queries básicas/Pro y métricas derivadas. */
 export const useAnalytics = () => {
   const { user, loading: authLoading } = useAuth();
@@ -85,6 +110,22 @@ export const useAnalytics = () => {
     },
   );
 
+  // Conteos de vistas (todos los planes).
+  const { data: viewData, refetch: refetchViews } = useQuery(
+    PROFESSIONAL_VIEW_SUMMARY,
+    {
+      variables: { professionalUuid: user?.uuid ?? "" },
+      skip: !user?.uuid,
+      fetchPolicy: "cache-and-network",
+    },
+  );
+  // "Quién vio el perfil" (detalle Pro): solo se pide con suscripción activa.
+  const { data: viewersData, refetch: refetchViewers } = useQuery(VIEWERS, {
+    variables: { professionalUuid: user?.uuid ?? "", page: 1, take: 10 },
+    skip: !user?.uuid || !hasActiveSubscription,
+    fetchPolicy: "cache-and-network",
+  });
+
   const [refreshing, setRefreshing] = React.useState(false);
   const onRefresh = React.useCallback(async () => {
     if (!user?.uuid) return;
@@ -92,9 +133,11 @@ export const useAnalytics = () => {
     try {
       await Promise.all([
         refetchBasic(),
+        refetchViews(),
         // Las queries Pro pueden estar "skipped" (Free): refetch se ignora solo.
         hasActiveSubscription ? refetchPro() : null,
         hasActiveSubscription ? refetchBookings() : null,
+        hasActiveSubscription ? refetchViewers() : null,
       ]);
     } finally {
       setRefreshing(false);
@@ -105,6 +148,8 @@ export const useAnalytics = () => {
     refetchBasic,
     refetchPro,
     refetchBookings,
+    refetchViews,
+    refetchViewers,
   ]);
 
   const fin = data?.professionalFinancials?.[0] ?? {
@@ -123,6 +168,13 @@ export const useAnalytics = () => {
     chatToBookingRate: 0,
     lastNegotiationAt: null,
   };
+  const viewSummary: ViewSummary = viewData?.professionalViewSummary ?? {
+    profileViewsCount: 0,
+    profileViewersCount: 0,
+    serviceViews: [] as ServiceViewCount[],
+  };
+  const profileViewers: ViewerRow[] = viewersData?.viewers?.data ?? [];
+
   const adv: AdvancedStats = proData?.professionalAdvancedStats ?? {
     ratingDistribution: [1, 2, 3, 4, 5].map((stars) => ({ stars, count: 0 })),
     totalClientsCount: 0,
@@ -271,6 +323,9 @@ export const useAnalytics = () => {
     serviceBreakdown: adv.serviceBreakdown,
     lastWorkCompletedAt: fin.lastWorkCompletedAt ?? null,
     lastNegotiationAt: conv.lastNegotiationAt ?? null,
+    // Vistas (perfil/servicios)
+    viewSummary,
+    profileViewers,
     refreshing,
     onRefresh,
   };

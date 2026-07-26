@@ -19,10 +19,12 @@ import {
   ChevronRight,
   Calendar,
   Repeat,
+  Eye,
   type LucideIcon,
 } from "lucide-react-native";
 import { ScrollView, View, Text, Pressable } from "@/tw";
-import { formatCordoba, shortDate, timeLabel } from "@/utils/utils";
+import { Image } from "@/tw/image";
+import { formatCordoba, shortDate, timeLabel, getInitials } from "@/utils/utils";
 import Button from "@/components/ui/button";
 import Loader from "@/components/ui/loader";
 import CenterModal from "@/components/ui/center-modal";
@@ -78,6 +80,8 @@ const AnalyticsView: React.FC = () => {
     serviceBreakdown,
     lastWorkCompletedAt,
     lastNegotiationAt,
+    viewSummary,
+    profileViewers,
     refreshing,
     onRefresh,
   } = useAnalytics();
@@ -159,6 +163,129 @@ const AnalyticsView: React.FC = () => {
             value={String(fin.monthlyCompletedJobsCount)}
           />
         </View>
+
+        {/* Vistas — conteos para todos; "quién te vio" es Pro */}
+        <ChartCard
+          title="Vistas de tu perfil y servicios"
+          subtitle="Cuánta gente está viendo tu trabajo"
+        >
+          <View className="rounded-2xl bg-mist p-4">
+            <View className="flex-row items-center gap-2">
+              <Eye color={CORAL} size={20} />
+              <Text className="font-display text-3xl text-ink">
+                {viewSummary.profileViewsCount}
+              </Text>
+            </View>
+            <Text className="mt-1 font-sans text-sm text-ink/60">
+              Vistas de perfil · {viewSummary.profileViewersCount}{" "}
+              {viewSummary.profileViewersCount === 1 ? "persona" : "personas"}
+            </Text>
+          </View>
+
+          {viewSummary.serviceViews.length > 0 ? (
+            <View className="mt-4 gap-2">
+              <Text className="font-sans-bold text-sm text-ink">
+                Vistas por servicio
+              </Text>
+              {viewSummary.serviceViews.map((s) => (
+                <View
+                  key={s.serviceUuid}
+                  className="flex-row items-center justify-between gap-2 border-b border-ink/5 pb-2"
+                >
+                  <Text
+                    className="flex-1 font-sans text-sm text-ink/75"
+                    numberOfLines={1}
+                  >
+                    {s.title}
+                  </Text>
+                  <View className="flex-row items-center gap-1">
+                    <Eye color="#1e1b2e66" size={14} />
+                    <Text className="font-sans-bold text-sm text-ink">
+                      {s.viewsCount}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          {/* Quién te vio */}
+          <View className="mt-5 border-t border-ink/10 pt-4">
+            <View className="flex-row items-center justify-between gap-2">
+              <Text className="font-sans-bold text-sm text-ink">Quién te vio</Text>
+              {hasActiveSubscription && profileViewers.length > 0 ? (
+                <Pressable
+                  onPress={() => router.push("/professional/viewers")}
+                  className="active:opacity-70"
+                >
+                  <Text className="font-sans-bold text-sm text-coral">
+                    Ver todos
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+            {hasActiveSubscription ? (
+              profileViewers.length > 0 ? (
+                <View className="mt-3 gap-3">
+                  {profileViewers.slice(0, 5).map((v) => (
+                    <View key={v.uuid} className="flex-row items-center gap-3">
+                      <View className="h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-ink">
+                        {v.viewerPictureProfile ? (
+                          <Image
+                            source={v.viewerPictureProfile}
+                            style={{ width: 40, height: 40 }}
+                          />
+                        ) : (
+                          <Text className="font-display text-xs text-white">
+                            {getInitials(v.viewerFirstname, v.viewerLastname)}
+                          </Text>
+                        )}
+                      </View>
+                      <View className="flex-1">
+                        <Text
+                          className="font-sans-medium text-sm text-ink"
+                          numberOfLines={1}
+                        >
+                          {v.viewerFirstname} {v.viewerLastname}
+                        </Text>
+                        <Text className="font-sans text-xs text-ink/50">
+                          {v.viewerCityName ? `${v.viewerCityName} · ` : ""}
+                          {shortDate(v.updatedAt)}
+                        </Text>
+                      </View>
+                      {v.viewCount > 1 ? (
+                        <View className="rounded-full bg-mist px-2 py-0.5">
+                          <Text className="font-sans text-[11px] text-ink/60">
+                            {v.viewCount}×
+                          </Text>
+                        </View>
+                      ) : null}
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <Text className="mt-2 font-sans text-sm text-ink/55">
+                  Todavía nadie ha visto tu perfil. Comparte lo que ofreces para
+                  atraer clientes.
+                </Text>
+              )
+            ) : (
+              <View className="mt-3 flex-row items-center gap-3 rounded-2xl bg-ink p-4">
+                <View className="h-10 w-10 items-center justify-center rounded-2xl bg-coral">
+                  <Lock color={INK} size={20} />
+                </View>
+                <View className="flex-1">
+                  <Text className="font-sans-bold text-sm text-white">
+                    Hazte Pro para ver quién te vio
+                  </Text>
+                  <Text className="mt-0.5 font-sans text-xs text-white/65">
+                    Nombre, foto y ciudad de cada cliente que visitó tu perfil.
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
+        </ChartCard>
 
         {hasActiveSubscription ? (
           <>

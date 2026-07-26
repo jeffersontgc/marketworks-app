@@ -7,7 +7,6 @@ import {
   ChevronRight,
   User as UserIcon,
   MapPin,
-  LogOut,
   type LucideIcon,
 } from "lucide-react-native";
 import { ScrollView, View, Text, Pressable } from "@/tw";
@@ -22,13 +21,51 @@ interface MenuItem {
   onPress: () => void;
 }
 
+/** Fila de menú dentro de un grupo (con divisor salvo la última). */
+const Row: React.FC<{ item: MenuItem; last: boolean }> = ({ item, last }) => {
+  const Icon = item.icon;
+  return (
+    <Pressable
+      onPress={item.onPress}
+      className={`flex-row items-center gap-3 px-4 py-3.5 active:bg-mist ${
+        last ? "" : "border-b border-ink/5"
+      }`}
+    >
+      <View className="h-10 w-10 items-center justify-center rounded-full bg-coral/15">
+        <Icon color="#ff6a4c" size={20} />
+      </View>
+      <Text className="flex-1 font-sans-medium text-base text-ink">
+        {item.label}
+      </Text>
+      <ChevronRight color="#1e1b2e59" size={20} />
+    </Pressable>
+  );
+};
+
+/** Sección con título y una tarjeta agrupada de filas. */
+const Section: React.FC<{ title: string; items: MenuItem[] }> = ({
+  title,
+  items,
+}) => (
+  <View className="mb-6">
+    <Text className="mb-2 ml-1 font-sans-bold text-xs uppercase tracking-wide text-ink/45">
+      {title}
+    </Text>
+    <View className="overflow-hidden rounded-3xl bg-white">
+      {items.map((it, i) => (
+        <Row key={it.label} item={it} last={i === items.length - 1} />
+      ))}
+    </View>
+  </View>
+);
+
 /** Perfil del cliente: header con avatar + menú "Resumen de la cuenta". */
 const ClientProfileMenu: React.FC = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
 
-  const items: MenuItem[] = [
+  const accountItems: MenuItem[] = [
     {
       icon: UserIcon,
       label: "Mi perfil",
@@ -89,45 +126,8 @@ const ClientProfileMenu: React.FC = () => {
         </View>
 
         {/* Panel del menú */}
-        <View className="-mt-9 flex-1 rounded-t-[2.5rem] bg-cloud px-5 pt-6">
-          <Text className="mb-3 font-sans-bold text-sm uppercase tracking-wide text-ink/45">
-            Resumen de la cuenta
-          </Text>
-          <View className="gap-2">
-            {items.map((it) => {
-              const Icon = it.icon;
-              return (
-                <Pressable
-                  key={it.label}
-                  onPress={it.onPress}
-                  className="flex-row items-center gap-3 rounded-2xl bg-white p-4 active:opacity-80"
-                >
-                  <View className="h-10 w-10 items-center justify-center rounded-full bg-coral/15">
-                    <Icon color="#ff6a4c" size={20} />
-                  </View>
-                  <Text className="flex-1 font-sans-medium text-base text-ink">
-                    {it.label}
-                  </Text>
-                  <ChevronRight color="#1e1b2e66" size={20} />
-                </Pressable>
-              );
-            })}
-
-            <Pressable
-              onPress={signOut}
-              className="mt-2 flex-row items-center gap-3 rounded-2xl bg-white p-4 active:opacity-80"
-            >
-              <View
-                className="h-10 w-10 items-center justify-center rounded-full"
-                style={{ backgroundColor: "rgba(220,38,38,0.10)" }}
-              >
-                <LogOut color="#dc2626" size={20} />
-              </View>
-              <Text className="flex-1 font-sans-medium text-base text-destructive">
-                Cerrar sesión
-              </Text>
-            </Pressable>
-          </View>
+        <View className="-mt-9 flex-1 rounded-t-[2.5rem] bg-cloud px-5 pt-7">
+          <Section title="Cuenta" items={accountItems} />
         </View>
       </ScrollView>
     </View>

@@ -44,6 +44,7 @@ import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Combobox from "@/components/ui/combobox";
 import { useServiceDetail } from "@/components/client/use-service-detail";
+import { useRegisterView } from "@/hook/useRegisterView";
 
 const StatBadge: React.FC<{ icon: LucideIcon; children: React.ReactNode }> = ({
   icon: Icon,
@@ -113,6 +114,9 @@ const ServiceDetailView: React.FC = () => {
     openContact,
     handleContact,
   } = useServiceDetail();
+
+  // Métrica: registra la vista del servicio (una vez, silenciosa).
+  useRegisterView({ type: "SERVICE", serviceUuid: service?.uuid });
 
   if (loading && !service) {
     return (
