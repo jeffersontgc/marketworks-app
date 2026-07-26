@@ -36,7 +36,7 @@ const NearYou: React.FC<Props> = ({ onPress }) => {
       reviewsCount: g.reviewsCount,
       cityName: g.cityName,
       profession: g.profession,
-      hasPromo: g.hasPromo,
+      // Sin chip de promo en "Cerca de usted": el foco es la cercanía.
     }));
   }, [data]);
 

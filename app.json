@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "com.marketworks.app",
+      "googleServicesFile": "./google-services.json",
       "softwareKeyboardLayoutMode": "pan",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",

@@ -11,13 +11,16 @@ import {
   ShieldCheck,
   Crown,
   Eye,
+  Users,
   type LucideIcon,
 } from "lucide-react-native";
+import { useQuery } from "@apollo/client";
 import { ScrollView, View, Text, Pressable } from "@/tw";
 import { Image } from "@/tw/image";
 import { useAuth } from "@/context/auth";
 import { useProfessional } from "@/context/professional";
 import { getInitials } from "@/utils/utils";
+import { MY_FOLLOWERS_COUNT } from "@/utils/querys";
 import Check from "@/components/ui/check";
 import CircuitPattern from "@/components/profile/circuit-pattern";
 
@@ -72,6 +75,14 @@ const ProfileMenu: React.FC = () => {
   const { user } = useAuth();
   const { hasActiveSubscription } = useProfessional();
 
+  // Contador de seguidores (disponible en todos los planes).
+  const { data: followersData } = useQuery(MY_FOLLOWERS_COUNT, {
+    variables: { uuid: user?.uuid ?? "" },
+    skip: !user?.uuid,
+    fetchPolicy: "cache-and-network",
+  });
+  const followersCount: number = followersData?.user?.followersCount ?? 0;
+
   const accountItems: MenuItem[] = [
     {
       icon: UserIcon,
@@ -96,13 +107,18 @@ const ProfileMenu: React.FC = () => {
       label: "Verificación",
       onPress: () => router.push("/professional/profile/verification"),
     },
-    // Visitas: solo para plan Pro.
+    // Visitas y Seguidores: solo para plan Pro.
     ...(hasActiveSubscription
       ? [
           {
             icon: Eye,
             label: "Visitas",
             onPress: () => router.push("/professional/viewers"),
+          },
+          {
+            icon: Users,
+            label: "Seguidores",
+            onPress: () => router.push("/professional/followers"),
           },
         ]
       : []),
@@ -165,6 +181,14 @@ const ProfileMenu: React.FC = () => {
                 }`}
               >
                 {hasActiveSubscription ? "Plan Pro" : "Plan Free"}
+              </Text>
+            </View>
+            {/* Contador de seguidores (todos los planes) */}
+            <View className="mt-2 flex-row items-center gap-1">
+              <Users color="#ffffff99" size={13} />
+              <Text className="font-sans text-sm text-white/60">
+                {followersCount}{" "}
+                {followersCount === 1 ? "seguidor" : "seguidores"}
               </Text>
             </View>
           </View>

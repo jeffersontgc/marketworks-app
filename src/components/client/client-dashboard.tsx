@@ -12,7 +12,10 @@ import {
   Bell,
   MessageSquare,
 } from "lucide-react-native";
+import { useMutation } from "@apollo/client";
 import { ScrollView, View, Text, Pressable } from "@/tw";
+import { useToast } from "@/context/toast";
+import { SEND_TEST_PUSH } from "@/utils/querys";
 import { NOTIFICATION_ICONS, NOTIFICATION_FALLBACK_ICON } from "@/utils/data";
 import { formatCordoba, relativeTime, clientNotifHref } from "@/utils/utils";
 import Button from "@/components/ui/button";
@@ -46,6 +49,31 @@ const ClientDashboard: React.FC = () => {
     unreadMessages,
     unreadNotifications,
   } = useClientDashboard();
+  const toast = useToast();
+  const [sendTestPush] = useMutation(SEND_TEST_PUSH);
+
+  /**
+   * Dispara una push REAL desde el backend (Expo Push API) al propio
+   * dispositivo — idéntica a la de una promo, incluida la imagen. Requiere el
+   * build con expo-notifications y el token push registrado.
+   */
+  const sendTestNotification = async () => {
+    try {
+      const { data } = await sendTestPush({
+        variables: { userUuid: user?.uuid ?? "" },
+      });
+      const res = data?.sendTestPush;
+      if (res?.status === "ok") {
+        toast.success("Push enviada. Llega en unos segundos a la bandeja.");
+      } else {
+        toast.warning(
+          res?.message ?? "No hay token push registrado en este dispositivo.",
+        );
+      }
+    } catch {
+      toast.error("No se pudo enviar la notificación de prueba.");
+    }
+  };
 
   if (loading && bookings.length === 0) {
     return (
@@ -360,6 +388,14 @@ const ClientDashboard: React.FC = () => {
             />
           </View>
         </View>
+
+        {/* Prueba de notificación (temporal, para QA visual del push) */}
+        <Button variant="secondary" fullWidth onPress={sendTestNotification}>
+          <Bell color="#1e1b2e" size={18} />
+          <Text className="font-sans text-base font-bold text-ink">
+            Probar notificación
+          </Text>
+        </Button>
       </ScrollView>
     </SafeAreaView>
   );

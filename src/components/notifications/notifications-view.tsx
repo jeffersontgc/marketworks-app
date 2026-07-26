@@ -11,6 +11,8 @@ import {
   Sparkles,
   CalendarCheck,
   CheckCheck,
+  UserPlus,
+  Tag,
   type LucideIcon,
 } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
@@ -65,6 +67,8 @@ const ICON: Record<NotificationType, LucideIcon> = {
   [NotificationType.Review]: Star,
   [NotificationType.ServiceNew]: Sparkles,
   [NotificationType.Booking]: CalendarCheck,
+  [NotificationType.Follow]: UserPlus,
+  [NotificationType.Promo]: Tag,
 };
 
 const dayKey = (iso: string) => new Date(iso).toISOString().slice(0, 10);
@@ -108,6 +112,13 @@ const NotificationsView: React.FC<Props> = ({ basePath }) => {
         return `${basePath}/bookings/${n.redirectUuid}`;
       case NotificationType.Message:
         return `${basePath}/messages/${n.redirectUuid}`;
+      // Promo / servicio nuevo de un profesional seguido → detalle del servicio
+      // (solo tiene sentido en la vista del cliente).
+      case NotificationType.Promo:
+      case NotificationType.ServiceNew:
+        return basePath.startsWith("/client")
+          ? `${basePath}/explore/${n.redirectUuid}`
+          : null;
       default:
         return null;
     }

@@ -7,6 +7,7 @@ import {
   ChevronRight,
   User as UserIcon,
   MapPin,
+  Users,
   type LucideIcon,
 } from "lucide-react-native";
 import { ScrollView, View, Text, Pressable } from "@/tw";
@@ -75,6 +76,11 @@ const ClientProfileMenu: React.FC = () => {
       icon: MapPin,
       label: "Mis direcciones",
       onPress: () => router.push("/client/profile/addresses"),
+    },
+    {
+      icon: Users,
+      label: "Siguiendo",
+      onPress: () => router.push("/client/profile/following"),
     },
   ];
 

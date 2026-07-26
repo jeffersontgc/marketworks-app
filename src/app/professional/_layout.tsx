@@ -6,6 +6,7 @@ import { useAuth } from "@/context/auth";
 import ProfessionalProvider from "@/context/professional";
 import { UserRole } from "@/graphql/enums";
 import Loader from "@/components/ui/loader";
+import { usePushToken } from "@/hook/usePushToken";
 
 const CORAL = "#ff6a4c";
 const INACTIVE = "#1e1b2e66";
@@ -13,6 +14,8 @@ const INACTIVE = "#1e1b2e66";
 /** Guard + navegación principal (Tabs) del profesional. */
 export default function ProfessionalLayout() {
   const { user, loading } = useAuth();
+  // Registra el token de push del dispositivo (best effort).
+  usePushToken();
   const segments = useSegments();
   // ¿Estamos dentro del hilo de chat (messages/[uuid])? Ocultamos la tab bar
   // para que no tape el input de escritura.
@@ -93,6 +96,7 @@ export default function ProfessionalLayout() {
         />
         <Tabs.Screen name="profile" options={{ href: null }} />
         <Tabs.Screen name="viewers" options={{ href: null }} />
+        <Tabs.Screen name="followers" options={{ href: null }} />
         <Tabs.Screen name="notifications" options={{ href: null }} />
         <Tabs.Screen name="subscription" options={{ href: null }} />
       </Tabs>
