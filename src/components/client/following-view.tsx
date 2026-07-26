@@ -1,7 +1,7 @@
 import React from "react";
 import { FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { useQuery, useMutation, NetworkStatus } from "@apollo/client";
 import { ArrowLeft, UserCheck, Users } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
@@ -48,6 +48,16 @@ const FollowingView: React.FC = () => {
   const [unfollow] = useMutation(UNFOLLOW_PROFESSIONAL);
   // Quitados optimistamente al dejar de seguir (sin esperar refetch).
   const [removed, setRemoved] = React.useState<Set<string>>(new Set());
+
+  // Al volver a la pantalla, recarga la lista (pudo seguir a alguien nuevo
+  // desde explore) y limpia los quitados optimistas (el refetch ya los excluye).
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!user?.uuid) return;
+      setRemoved(new Set());
+      refetch();
+    }, [user?.uuid, refetch]),
+  );
   // Confirmación antes de dejar de seguir.
   const [unfollowTarget, setUnfollowTarget] = React.useState<FollowingRow | null>(
     null,
