@@ -8,6 +8,7 @@ import {
   User as UserIcon,
   MapPin,
   Users,
+  Bell,
   type LucideIcon,
 } from "lucide-react-native";
 import { ScrollView, View, Text, Pressable } from "@/tw";
@@ -81,6 +82,11 @@ const ClientProfileMenu: React.FC = () => {
       icon: Users,
       label: "Siguiendo",
       onPress: () => router.push("/client/profile/following"),
+    },
+    {
+      icon: Bell,
+      label: "Notificaciones",
+      onPress: () => router.push("/client/profile/notification-settings"),
     },
   ];
 

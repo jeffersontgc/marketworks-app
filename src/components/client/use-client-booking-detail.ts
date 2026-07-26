@@ -48,7 +48,12 @@ export const useClientBookingDetail = () => {
     try {
       await updateBooking({
         variables: {
-          input: { uuid: booking.uuid, status: BookingStatus.Cancelled },
+          input: {
+            uuid: booking.uuid,
+            status: BookingStatus.Cancelled,
+            // Quién cancela: así el backend notifica a la contraparte correcta.
+            actorUuid: user?.uuid,
+          },
         },
       });
       await refetch();

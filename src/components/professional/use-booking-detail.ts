@@ -2,6 +2,7 @@ import React from "react";
 import { useLocalSearchParams } from "expo-router";
 import { gql, useQuery, useMutation } from "@apollo/client";
 import { BookingStatus } from "@/graphql/enums";
+import { useAuth } from "@/context/auth";
 import { useToast } from "@/context/toast";
 import { BOOKING_TIMELINE_STEPS } from "@/utils/data";
 import {
@@ -20,6 +21,7 @@ const START_BOOKING_PIN = gql`
 /** Lógica del detalle de reserva: query, timeline, cambios de estado y PIN de inicio. */
 export const useBookingDetail = () => {
   const { uuid } = useLocalSearchParams<{ uuid: string }>();
+  const { user } = useAuth();
   const toast = useToast();
 
   const { data, loading, refetch } = useQuery(PROFESSIONAL_BOOKING_DETAIL, {
@@ -50,7 +52,7 @@ export const useBookingDetail = () => {
     if (!booking) return;
     try {
       await updateBooking({
-        variables: { input: { uuid: booking.uuid, status: next } },
+        variables: { input: { uuid: booking.uuid, status: next, actorUuid: user?.uuid } },
       });
       await refetch();
       toast.success(

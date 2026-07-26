@@ -21,6 +21,7 @@ export enum NotificationType {
   Booking = "BOOKING",
   Follow = "FOLLOW",
   Promo = "PROMO",
+  System = "SYSTEM",
 }
 
 export enum UserRole {

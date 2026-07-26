@@ -69,6 +69,7 @@ const ICON: Record<NotificationType, LucideIcon> = {
   [NotificationType.Booking]: CalendarCheck,
   [NotificationType.Follow]: UserPlus,
   [NotificationType.Promo]: Tag,
+  [NotificationType.System]: Bell,
 };
 
 const dayKey = (iso: string) => new Date(iso).toISOString().slice(0, 10);
@@ -112,6 +113,9 @@ const NotificationsView: React.FC<Props> = ({ basePath }) => {
         return `${basePath}/bookings/${n.redirectUuid}`;
       case NotificationType.Message:
         return `${basePath}/messages/${n.redirectUuid}`;
+      // Reseña nueva → el profesional la ve en el detalle de esa reserva.
+      case NotificationType.Review:
+        return `${basePath}/bookings/${n.redirectUuid}`;
       // Promo / servicio nuevo de un profesional seguido → detalle del servicio
       // (solo tiene sentido en la vista del cliente).
       case NotificationType.Promo:

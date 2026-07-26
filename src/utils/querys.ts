@@ -990,6 +990,29 @@ export const SEND_TEST_PUSH = gql`
   }
 `;
 
+/** Preferencias de notificación del usuario autenticado (crea defaults si faltan). */
+export const MY_NOTIFICATION_SETTINGS = gql`
+  query MyNotificationSettings {
+    myNotificationSettings {
+      uuid
+      allowMessages
+      allowReviews
+      allowServices
+      allowPromos
+      allowFollows
+    }
+  }
+`;
+
+/** Actualización parcial de las preferencias de notificación. */
+export const UPDATE_NOTIFICATION_SETTINGS = gql`
+  mutation UpdateMyNotificationSettings($input: UpdateNotificationSettingsInput!) {
+    updateMyNotificationSettings(input: $input) {
+      status
+    }
+  }
+`;
+
 /** Registra el token de Expo Push del usuario autenticado. */
 export const REGISTER_PUSH_TOKEN = gql`
   mutation RegisterPushToken($token: String!) {

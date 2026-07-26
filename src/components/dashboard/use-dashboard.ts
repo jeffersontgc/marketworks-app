@@ -204,7 +204,7 @@ export const useDashboard = () => {
   const completeJob = async (uuid: string) => {
     try {
       await updateBooking({
-        variables: { input: { uuid, status: BookingStatus.Completed } },
+        variables: { input: { uuid, status: BookingStatus.Completed, actorUuid: user?.uuid } },
       });
       await refetch();
       toast.success("Trabajo completado");
@@ -216,7 +216,7 @@ export const useDashboard = () => {
   const acceptBooking = async (uuid: string) => {
     try {
       await updateBooking({
-        variables: { input: { uuid, status: BookingStatus.Accepted } },
+        variables: { input: { uuid, status: BookingStatus.Accepted, actorUuid: user?.uuid } },
       });
       await refetch();
       toast.success("Reserva aceptada");
@@ -228,7 +228,7 @@ export const useDashboard = () => {
   const rejectBooking = async (uuid: string) => {
     try {
       await updateBooking({
-        variables: { input: { uuid, status: BookingStatus.Cancelled } },
+        variables: { input: { uuid, status: BookingStatus.Cancelled, actorUuid: user?.uuid } },
       });
       await refetch();
       toast.success("Reserva rechazada");

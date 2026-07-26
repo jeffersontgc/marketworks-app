@@ -12,6 +12,7 @@ import {
   Crown,
   Eye,
   Users,
+  Bell,
   type LucideIcon,
 } from "lucide-react-native";
 import { useQuery } from "@apollo/client";
@@ -88,6 +89,11 @@ const ProfileMenu: React.FC = () => {
       icon: UserIcon,
       label: "Mi perfil",
       onPress: () => router.push("/professional/profile/info"),
+    },
+    {
+      icon: Bell,
+      label: "Notificaciones",
+      onPress: () => router.push("/professional/profile/notification-settings"),
     },
   ];
 
