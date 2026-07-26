@@ -102,24 +102,46 @@ const ServicesManager: React.FC = () => {
           />
         }
         ListEmptyComponent={
-          <View className="mt-6 items-center rounded-3xl border border-dashed border-ink/15 bg-white p-10">
-            <View className="h-14 w-14 items-center justify-center rounded-2xl bg-mist">
-              <Briefcase color="#1e1b2e66" size={28} />
+          search ? (
+            // Búsqueda activa sin coincidencias.
+            <View className="mt-6 items-center rounded-3xl border border-dashed border-ink/15 bg-white p-10">
+              <View className="h-14 w-14 items-center justify-center rounded-2xl bg-mist">
+                <Search color="#1e1b2e66" size={28} />
+              </View>
+              <Text className="mt-4 font-sans font-bold text-ink">
+                Sin resultados para «{search}»
+              </Text>
+              <Text className="mt-1 text-center font-sans text-sm text-ink/60">
+                Revise la ortografía o pruebe con otra palabra.
+              </Text>
+              <Button
+                variant="secondary"
+                className="mt-5"
+                onPress={() => setSearchInput("")}
+              >
+                Limpiar búsqueda
+              </Button>
             </View>
-            <Text className="mt-4 font-sans font-bold text-ink">
-              Aún no tiene servicios
-            </Text>
-            <Text className="mt-1 text-center font-sans text-sm text-ink/60">
-              Publique su primer servicio con su precio para empezar a recibir
-              clientes.
-            </Text>
-            <Button
-              className="mt-5"
-              onPress={() => router.push("/professional/services/form")}
-            >
-              Publicar servicio
-            </Button>
-          </View>
+          ) : (
+            <View className="mt-6 items-center rounded-3xl border border-dashed border-ink/15 bg-white p-10">
+              <View className="h-14 w-14 items-center justify-center rounded-2xl bg-mist">
+                <Briefcase color="#1e1b2e66" size={28} />
+              </View>
+              <Text className="mt-4 font-sans font-bold text-ink">
+                Aún no tiene servicios
+              </Text>
+              <Text className="mt-1 text-center font-sans text-sm text-ink/60">
+                Publique su primer servicio con su precio para empezar a recibir
+                clientes.
+              </Text>
+              <Button
+                className="mt-5"
+                onPress={() => router.push("/professional/services/form")}
+              >
+                Publicar servicio
+              </Button>
+            </View>
+          )
         }
         renderItem={({ item }) => {
           const discount =

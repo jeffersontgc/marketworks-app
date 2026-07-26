@@ -188,9 +188,16 @@ const AnalyticsView: React.FC = () => {
                 Vistas por servicio
               </Text>
               {viewSummary.serviceViews.map((s) => (
-                <View
+                // Pro: la fila abre "quién vio" ese servicio; Free solo ve conteos.
+                <Pressable
                   key={s.serviceUuid}
-                  className="flex-row items-center justify-between gap-2 border-b border-ink/5 pb-2"
+                  disabled={!hasActiveSubscription}
+                  onPress={() =>
+                    router.push(
+                      `/professional/viewers?serviceUuid=${s.serviceUuid}&title=${encodeURIComponent(s.title)}`,
+                    )
+                  }
+                  className="flex-row items-center justify-between gap-2 border-b border-ink/5 pb-2 active:opacity-70"
                 >
                   <Text
                     className="flex-1 font-sans text-sm text-ink/75"
@@ -203,8 +210,11 @@ const AnalyticsView: React.FC = () => {
                     <Text className="font-sans-bold text-sm text-ink">
                       {s.viewsCount}
                     </Text>
+                    {hasActiveSubscription ? (
+                      <ChevronRight color="#1e1b2e4d" size={16} />
+                    ) : null}
                   </View>
-                </View>
+                </Pressable>
               ))}
             </View>
           ) : null}
