@@ -209,13 +209,13 @@ const DashboardView: React.FC = () => {
     todayBookings,
     pendingEarnings,
     earnedThisMonth,
-    completedThisMonth,
+    completedThisMonthCount,
     activeServices,
     completing,
     acceptBooking,
     rejectBooking,
     recentReviews,
-    pendingReplyReviews,
+    pendingReplyCount,
     rating,
     reviewsCount,
     acceptanceRate,
@@ -398,7 +398,7 @@ const DashboardView: React.FC = () => {
               </View>
               <View className="flex-1">
                 <Text className="font-display text-xl text-white">
-                  {completedThisMonth.length}
+                  {completedThisMonthCount}
                 </Text>
                 <Text className="font-sans text-sm text-white/60">Trabajos del mes</Text>
               </View>
@@ -443,10 +443,10 @@ const DashboardView: React.FC = () => {
                 <Star color="#ff6a4c" size={16} fill="#ff6a4c" />
                 <Text className="font-display text-lg text-ink">Reputación</Text>
               </View>
-              {pendingReplyReviews.length > 0 ? (
+              {pendingReplyCount > 0 ? (
                 <View className="rounded-full bg-coral/15 px-2.5 py-1">
                   <Text className="font-sans-bold text-xs text-coral">
-                    {pendingReplyReviews.length} sin responder
+                    {pendingReplyCount} sin responder
                   </Text>
                 </View>
               ) : null}

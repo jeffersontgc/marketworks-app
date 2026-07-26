@@ -10,6 +10,7 @@ import {
   Clock,
   ToggleRight,
   ImagePlus,
+  Tag,
 } from "lucide-react-native";
 import { View, Text, Pressable, TextInput } from "@/tw";
 import { SERVICE_PRICE_TYPES } from "@/utils/data";
@@ -21,6 +22,7 @@ import FormSection from "@/components/ui/form-section";
 import ServicePhoto from "@/components/ui/service-photo";
 import ScheduleEditor from "@/components/professional/schedule-editor";
 import ServiceAttributesForm from "@/components/professional/service-attributes-form";
+import DateTimeField from "@/components/professional/datetime-field";
 import { useServiceForm } from "@/components/professional/use-service-form";
 
 /** Formulario para publicar/editar un servicio (pantalla completa en móvil). */
@@ -40,6 +42,14 @@ const ServiceForm: React.FC = () => {
     setPriceType,
     basePrice,
     setBasePrice,
+    promoEnabled,
+    setPromoEnabled,
+    promoPrice,
+    setPromoPrice,
+    promoStart,
+    setPromoStart,
+    promoEnd,
+    setPromoEnd,
     isActive,
     setIsActive,
     schedules,
@@ -102,9 +112,10 @@ const ServiceForm: React.FC = () => {
             <Pressable
               onPress={pickPhoto}
               disabled={uploadingPhoto}
-              className="overflow-hidden rounded-2xl border-2 border-ink/10 active:opacity-90"
+              className="w-full overflow-hidden rounded-2xl border-2 border-ink/10 active:opacity-90"
+              style={{ aspectRatio: 16 / 9 }}
             >
-              <ServicePhoto uri={photo} height={150} />
+              <ServicePhoto uri={photo} fill />
               <View className="absolute inset-x-0 bottom-0 flex-row items-center justify-center gap-2 bg-black/45 py-2.5">
                 {uploadingPhoto ? (
                   <ActivityIndicator color="#ffffff" size="small" />
@@ -185,6 +196,49 @@ const ServiceForm: React.FC = () => {
               onChangeText={setBasePrice}
             />
           ) : null}
+        </FormSection>
+
+        {/* Promoción */}
+        <FormSection icon={Tag} title="Promoción">
+          {needsPrice ? (
+            <>
+              <Switch
+                label="Habilitar promoción"
+                description="Precio con descuento por tiempo limitado."
+                checked={promoEnabled}
+                onChange={setPromoEnabled}
+              />
+              {promoEnabled ? (
+                <>
+                  <TextField
+                    label="Precio promocional (C$)"
+                    keyboardType="numeric"
+                    placeholder="0"
+                    helper="Debe ser menor al precio base."
+                    value={promoPrice}
+                    onChangeText={setPromoPrice}
+                  />
+                  <DateTimeField
+                    label="Inicio de la promoción"
+                    value={promoStart}
+                    onChange={setPromoStart}
+                    minimumDate={new Date()}
+                  />
+                  <DateTimeField
+                    label="Fin de la promoción"
+                    value={promoEnd}
+                    onChange={setPromoEnd}
+                    minimumDate={promoStart ?? new Date()}
+                  />
+                </>
+              ) : null}
+            </>
+          ) : (
+            <Text className="font-sans text-xs text-ink/55">
+              Defina un precio base (no "A convenir") para poder crear una
+              promoción.
+            </Text>
+          )}
         </FormSection>
 
         {/* Cobertura y horario */}

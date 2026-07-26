@@ -19,10 +19,12 @@ export const groupByProfessional = (results: ServiceResult[]): ProGroup[] => {
         profession: p.workType?.name ?? null,
         servicesCount: 0,
         minPrice: null,
+        hasPromo: false,
       };
       map.set(p.uuid, g);
     }
     g.servicesCount += 1;
+    if (s.promoActive) g.hasPromo = true;
     if (s.basePrice != null) {
       g.minPrice =
         g.minPrice == null ? s.basePrice : Math.min(g.minPrice, s.basePrice);

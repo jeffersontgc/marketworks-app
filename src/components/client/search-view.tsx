@@ -11,6 +11,7 @@ import CategoryChips from "@/components/client/explore/category-chips";
 import Modal from "@/components/ui/modal";
 import Button from "@/components/ui/button";
 import Loader from "@/components/ui/loader";
+import ListFooter from "@/components/ui/list-footer";
 
 interface Props {
   initialSearch?: string;
@@ -126,9 +127,10 @@ const SearchView: React.FC<Props> = ({ initialSearch, initialWorkUuid }) => {
           onEndReached={f.loadMore}
           onEndReachedThreshold={0.4}
           ListFooterComponent={
-            f.loadingMore ? (
-              <Loader inline size="sm" label="" className="py-4" />
-            ) : null
+            <ListFooter
+              loadingMore={f.loadingMore}
+              end={!f.loadingMore && !f.hasMore && f.professionals.length > 0}
+            />
           }
           ListEmptyComponent={
             <View className="mt-8 items-center rounded-3xl border border-dashed border-ink/15 bg-white p-10">

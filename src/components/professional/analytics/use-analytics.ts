@@ -1,3 +1,4 @@
+import React from "react";
 import { useQuery } from "@apollo/client";
 import { useAuth } from "@/context/auth";
 import { useProfessional } from "@/context/professional";
@@ -37,29 +38,74 @@ export interface MonthBreakdown {
   bookings: BreakdownBooking[];
 }
 
+export interface RatingBucket {
+  stars: number;
+  count: number;
+}
+
+export interface ServicePerformance {
+  serviceUuid?: string | null;
+  title: string;
+  bookingsCount: number;
+  revenueNio: number;
+}
+
+export interface AdvancedStats {
+  ratingDistribution: RatingBucket[];
+  totalClientsCount: number;
+  repeatClientsCount: number;
+  repeatClientRate: number;
+  serviceBreakdown: ServicePerformance[];
+}
+
 /** Lógica de estadísticas del profesional: queries básicas/Pro y métricas derivadas. */
 export const useAnalytics = () => {
   const { user, loading: authLoading } = useAuth();
   const { hasActiveSubscription } = useProfessional();
 
-  const { data } = useQuery(BASIC_ANALYTICS, {
+  const { data, refetch: refetchBasic } = useQuery(BASIC_ANALYTICS, {
     variables: { uuid: user?.uuid ?? "" },
     skip: !user?.uuid,
     fetchPolicy: "cache-and-network",
   });
 
-  const { data: proData } = useQuery(PRO_ANALYTICS, {
+  const { data: proData, refetch: refetchPro } = useQuery(PRO_ANALYTICS, {
     variables: { uuid: user?.uuid ?? "" },
     skip: !user?.uuid || !hasActiveSubscription,
     fetchPolicy: "cache-and-network",
   });
 
   // Reservas del profesional para el desglose mensual (Pro).
-  const { data: bookingsData } = useQuery(PROFESSIONAL_BOOKINGS, {
-    variables: { professionalUuid: user?.uuid ?? "" },
-    skip: !user?.uuid || !hasActiveSubscription,
-    fetchPolicy: "cache-and-network",
-  });
+  const { data: bookingsData, refetch: refetchBookings } = useQuery(
+    PROFESSIONAL_BOOKINGS,
+    {
+      variables: { professionalUuid: user?.uuid ?? "" },
+      skip: !user?.uuid || !hasActiveSubscription,
+      fetchPolicy: "cache-and-network",
+    },
+  );
+
+  const [refreshing, setRefreshing] = React.useState(false);
+  const onRefresh = React.useCallback(async () => {
+    if (!user?.uuid) return;
+    setRefreshing(true);
+    try {
+      await Promise.all([
+        refetchBasic(),
+        // Las queries Pro pueden estar "skipped" (Free): refetch se ignora solo.
+        hasActiveSubscription ? refetchPro() : null,
+        hasActiveSubscription ? refetchBookings() : null,
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [
+    user?.uuid,
+    hasActiveSubscription,
+    refetchBasic,
+    refetchPro,
+    refetchBookings,
+  ]);
 
   const fin = data?.professionalFinancials?.[0] ?? {
     totalEarnedNio: 0,
@@ -67,6 +113,7 @@ export const useAnalytics = () => {
     monthlyCompletedJobsCount: 0,
     jobsCompletedCount: 0,
     jobsCancelledCount: 0,
+    lastWorkCompletedAt: null,
   };
   const conv = proData?.professionalConversions?.[0] ?? {
     chatsOpenedCount: 0,
@@ -74,6 +121,14 @@ export const useAnalytics = () => {
     offersAcceptedCount: 0,
     offersRejectedCount: 0,
     chatToBookingRate: 0,
+    lastNegotiationAt: null,
+  };
+  const adv: AdvancedStats = proData?.professionalAdvancedStats ?? {
+    ratingDistribution: [1, 2, 3, 4, 5].map((stars) => ({ stars, count: 0 })),
+    totalClientsCount: 0,
+    repeatClientsCount: 0,
+    repeatClientRate: 0,
+    serviceBreakdown: [] as ServicePerformance[],
   };
   const rep = data?.professionalReputation?.[0] ?? {
     avgRating: 0,
@@ -207,5 +262,16 @@ export const useAnalytics = () => {
     mostProfitableService,
     insights,
     monthlyBreakdown,
+    // Nuevas métricas
+    adv,
+    ratingDistribution: adv.ratingDistribution,
+    repeatClientRate: adv.repeatClientRate,
+    repeatClientsCount: adv.repeatClientsCount,
+    totalClientsCount: adv.totalClientsCount,
+    serviceBreakdown: adv.serviceBreakdown,
+    lastWorkCompletedAt: fin.lastWorkCompletedAt ?? null,
+    lastNegotiationAt: conv.lastNegotiationAt ?? null,
+    refreshing,
+    onRefresh,
   };
 };

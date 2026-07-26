@@ -2,6 +2,7 @@ import React from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery, useMutation } from "@apollo/client";
 import * as ImagePicker from "expo-image-picker";
+import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import { useAuth } from "@/context/auth";
 import { useToast } from "@/context/toast";
 import { uploadFile } from "@/lib/upload";
@@ -15,7 +16,7 @@ import {
 import { buildScheduleFromService } from "@/utils/utils";
 import {
   WORKS,
-  MY_SERVICES,
+  SERVICE_FOR_EDIT,
   MY_COVERAGES_FOR_SERVICE,
   CREATE_SERVICE,
   UPDATE_SERVICE,
@@ -29,6 +30,10 @@ interface Service {
   photo?: string | null;
   priceType: string;
   basePrice?: number | null;
+  promoEnabled?: boolean | null;
+  promoPrice?: number | null;
+  promoStartAt?: string | null;
+  promoEndAt?: string | null;
   isActive: boolean;
   schedules?: {
     dayOfWeek: string;
@@ -55,14 +60,12 @@ export const useServiceForm = () => {
   const { uuid } = useLocalSearchParams<{ uuid?: string }>();
   const isEdit = !!uuid;
 
-  const { data: svcData } = useQuery(MY_SERVICES, {
-    variables: { professionalUuid: user?.uuid ?? "" },
-    skip: !user?.uuid,
+  const { data: svcData } = useQuery(SERVICE_FOR_EDIT, {
+    variables: { uuid: uuid ?? "" },
+    skip: !uuid,
     fetchPolicy: "cache-and-network",
   });
-  const editing: Service | undefined = (svcData?.services?.data ?? []).find(
-    (s: Service) => s.uuid === uuid,
-  );
+  const editing: Service | undefined = svcData?.service ?? undefined;
 
   const { data: worksData } = useQuery(WORKS, { fetchPolicy: "cache-first" });
   const workOptions = (worksData?.works?.data ?? []).map(
@@ -87,6 +90,10 @@ export const useServiceForm = () => {
   const [uploadingPhoto, setUploadingPhoto] = React.useState(false);
   const [priceType, setPriceType] = React.useState(SERVICE_PRICE_TYPES[0].value);
   const [basePrice, setBasePrice] = React.useState("");
+  const [promoEnabled, setPromoEnabled] = React.useState(false);
+  const [promoPrice, setPromoPrice] = React.useState("");
+  const [promoStart, setPromoStart] = React.useState<Date | null>(null);
+  const [promoEnd, setPromoEnd] = React.useState<Date | null>(null);
   const [isActive, setIsActive] = React.useState(true);
   const [schedules, setSchedules] = React.useState<DaySchedule[]>(DEFAULT_SCHEDULE);
   const [coverageUuids, setCoverageUuids] = React.useState<string[]>([]);
@@ -103,6 +110,10 @@ export const useServiceForm = () => {
     setPhoto(editing.photo ?? null);
     setPriceType(editing.priceType);
     setBasePrice(editing.basePrice != null ? String(editing.basePrice) : "");
+    setPromoEnabled(!!editing.promoEnabled);
+    setPromoPrice(editing.promoPrice != null ? String(editing.promoPrice) : "");
+    setPromoStart(editing.promoStartAt ? new Date(editing.promoStartAt) : null);
+    setPromoEnd(editing.promoEndAt ? new Date(editing.promoEndAt) : null);
     setIsActive(editing.isActive);
     setSchedules(buildScheduleFromService(editing.schedules));
     setCoverageUuids((editing.coverages ?? []).map((c) => c.uuid));
@@ -143,10 +154,17 @@ export const useServiceForm = () => {
     const asset = result.assets[0];
     setUploadingPhoto(true);
     try {
+      // Estándar: 16:9 (ya recortado por el picker) → 1280px de ancho, JPG q80.
+      // Garantiza dimensiones/peso uniformes y que se vea bien en todas las vistas.
+      const out = await manipulateAsync(
+        asset.uri,
+        [{ resize: { width: 1280 } }],
+        { compress: 0.8, format: SaveFormat.JPEG },
+      );
       const url = await uploadFile({
-        uri: asset.uri,
-        name: asset.fileName ?? `banner-${Date.now()}.jpg`,
-        type: asset.mimeType ?? "image/jpeg",
+        uri: out.uri,
+        name: `banner-${Date.now()}.jpg`,
+        type: "image/jpeg",
       });
       setPhoto(url);
     } catch (err: any) {
@@ -192,6 +210,37 @@ export const useServiceForm = () => {
       toast.warning(`En ${label}, la hora de fin debe ser mayor.`);
       return;
     }
+    // Promoción: validación (precio < base, fin > inicio, campos requeridos).
+    const promoValue = parseFloat(promoPrice);
+    if (promoEnabled) {
+      if (!needsPrice || priceValue == null) {
+        toast.warning("La promoción necesita un servicio con precio base.");
+        return;
+      }
+      if (!promoPrice || Number.isNaN(promoValue) || promoValue <= 0) {
+        toast.warning("Ingrese un precio promocional válido.");
+        return;
+      }
+      if (promoValue >= priceValue) {
+        toast.warning("El precio promocional debe ser menor al original.");
+        return;
+      }
+      if (!promoStart || !promoEnd) {
+        toast.warning("Indique inicio y fin de la promoción.");
+        return;
+      }
+      if (promoEnd.getTime() <= promoStart.getTime()) {
+        toast.warning("El fin de la promoción debe ser posterior al inicio.");
+        return;
+      }
+    }
+    const promoPayload = {
+      promoEnabled,
+      promoPrice: promoEnabled ? promoValue : null,
+      promoStartAt: promoEnabled && promoStart ? promoStart.toISOString() : null,
+      promoEndAt: promoEnabled && promoEnd ? promoEnd.toISOString() : null,
+    };
+
     const schedulePayload = schedules.map((d) => ({
       dayOfWeek: d.dayOfWeek,
       enabled: d.enabled,
@@ -212,6 +261,7 @@ export const useServiceForm = () => {
               photo: photo ?? null,
               priceType,
               basePrice: priceValue,
+              ...promoPayload,
               isActive,
               schedules: schedulePayload,
               coverageUuids,
@@ -229,6 +279,7 @@ export const useServiceForm = () => {
               photo: photo ?? null,
               priceType,
               basePrice: priceValue,
+              ...promoPayload,
               currency: "NIO",
               professionalUuid: user?.uuid,
               schedules: schedulePayload,
@@ -262,6 +313,14 @@ export const useServiceForm = () => {
     setPriceType,
     basePrice,
     setBasePrice,
+    promoEnabled,
+    setPromoEnabled,
+    promoPrice,
+    setPromoPrice,
+    promoStart,
+    setPromoStart,
+    promoEnd,
+    setPromoEnd,
     isActive,
     setIsActive,
     schedules,

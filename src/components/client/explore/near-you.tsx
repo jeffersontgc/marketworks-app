@@ -36,6 +36,7 @@ const NearYou: React.FC<Props> = ({ onPress }) => {
       reviewsCount: g.reviewsCount,
       cityName: g.cityName,
       profession: g.profession,
+      hasPromo: g.hasPromo,
     }));
   }, [data]);
 

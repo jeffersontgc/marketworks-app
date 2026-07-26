@@ -1,7 +1,7 @@
 import { Redirect, Tabs, useSegments } from "expo-router";
 import { Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { House, Compass, CalendarCheck } from "lucide-react-native";
+import { House, Compass, CalendarCheck, Tag } from "lucide-react-native";
 import { useAuth } from "@/context/auth";
 import ClientProvider from "@/context/client";
 import { UserRole } from "@/graphql/enums";
@@ -62,6 +62,13 @@ export default function ClientLayout() {
             tabBarIcon: ({ color, size }) => (
               <Compass color={color} size={size} />
             ),
+          }}
+        />
+        <Tabs.Screen
+          name="promotions"
+          options={{
+            title: "Promos",
+            tabBarIcon: ({ color, size }) => <Tag color={color} size={size} />,
           }}
         />
         <Tabs.Screen

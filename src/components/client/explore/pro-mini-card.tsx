@@ -1,5 +1,5 @@
 import React from "react";
-import { Star, MapPin } from "lucide-react-native";
+import { Star, MapPin, Tag } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
 import { Image } from "@/tw/image";
 import { getInitials } from "@/utils/utils";
@@ -15,6 +15,7 @@ export interface MiniPro {
   reviewsCount?: number | null;
   cityName?: string | null;
   profession?: string | null;
+  hasPromo?: boolean | null;
 }
 
 interface Props {
@@ -74,6 +75,13 @@ const ProMiniCard: React.FC<Props> = ({ pro, onPress }) => (
           </View>
         ) : null}
       </View>
+
+      {pro.hasPromo ? (
+        <View className="mt-1.5 flex-row items-center gap-1 self-start rounded-full bg-coral px-2 py-0.5">
+          <Tag color="#ffffff" size={10} />
+          <Text className="font-sans-bold text-[10px] text-white">En promo</Text>
+        </View>
+      ) : null}
     </View>
   </Pressable>
 );

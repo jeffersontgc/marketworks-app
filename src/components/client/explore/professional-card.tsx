@@ -1,6 +1,6 @@
 import React from "react";
 import { useRouter } from "expo-router";
-import { Star, MapPin, Briefcase, ArrowRight } from "lucide-react-native";
+import { Star, MapPin, Briefcase, ArrowRight, Tag } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
 import { Image } from "@/tw/image";
 import Check from "@/components/ui/check";
@@ -69,7 +69,7 @@ const ProfessionalCard: React.FC<{ pro: ProGroup }> = ({ pro }) => {
         </View>
       </View>
 
-      <View className="mt-4 flex-row">
+      <View className="mt-4 flex-row flex-wrap items-center gap-2">
         <View className="flex-row items-center gap-1.5 rounded-full bg-mist px-3.5 py-2">
           <Briefcase color="#1e1b2e73" size={14} />
           <Text className="font-sans text-xs font-medium text-ink/70">
@@ -78,6 +78,12 @@ const ProfessionalCard: React.FC<{ pro: ProGroup }> = ({ pro }) => {
             {pro.servicesCount === 1 ? "" : "s"}
           </Text>
         </View>
+        {pro.hasPromo ? (
+          <View className="flex-row items-center gap-1 rounded-full bg-coral px-3 py-2">
+            <Tag color="#ffffff" size={13} />
+            <Text className="font-sans-bold text-xs text-white">En promo</Text>
+          </View>
+        ) : null}
       </View>
 
       <View className="mt-5 flex-row items-center justify-end border-t border-ink/10 pt-4">

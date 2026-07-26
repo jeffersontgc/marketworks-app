@@ -47,8 +47,21 @@ export const WORK_ATTRIBUTES = gql`
 // ─── Servicios ────────────────────────────────────────────────────────────────
 
 export const MY_SERVICES = gql`
-  query MyServices($professionalUuid: String!) {
-    services(professionalUuid: $professionalUuid, take: 100) {
+  query MyServices(
+    $professionalUuid: String!
+    $page: Int
+    $take: Int
+    $search: String
+  ) {
+    services(
+      professionalUuid: $professionalUuid
+      page: $page
+      take: $take
+      search: $search
+    ) {
+      total
+      currentPage
+      nextPage
       data {
         uuid
         title
@@ -57,6 +70,12 @@ export const MY_SERVICES = gql`
         priceType
         basePrice
         currency
+        promoEnabled
+        promoPrice
+        promoStartAt
+        promoEndAt
+        promoActive
+        effectivePrice
         isActive
         schedules {
           dayOfWeek
@@ -80,6 +99,48 @@ export const MY_SERVICES = gql`
           valueNumber
           valueBool
         }
+      }
+    }
+  }
+`;
+
+/** Un servicio por uuid para hidratar el formulario de edición del profesional. */
+export const SERVICE_FOR_EDIT = gql`
+  query ServiceForEdit($uuid: String!) {
+    service(uuid: $uuid) {
+      uuid
+      title
+      description
+      photo
+      priceType
+      basePrice
+      currency
+      promoEnabled
+      promoPrice
+      promoStartAt
+      promoEndAt
+      isActive
+      schedules {
+        dayOfWeek
+        enabled
+        startTime
+        endTime
+      }
+      coverages {
+        uuid
+        label
+        allCoverage
+      }
+      work {
+        uuid
+        name
+      }
+      attributeValues {
+        attributeKey
+        optionValues
+        valueText
+        valueNumber
+        valueBool
       }
     }
   }
@@ -183,6 +244,7 @@ export const EXPLORE_SERVICES = gql`
         priceType
         basePrice
         currency
+        promoActive
         isActive
         professional {
           uuid
@@ -218,6 +280,7 @@ export const TOP_RATED_PROFESSIONALS = gql`
       lastname
       pictureProfile
       isVerified
+      hasActivePromo
       rating
       reviewsCount
       city {
@@ -248,6 +311,9 @@ export const POPULAR_SERVICES = gql`
       uuid
       title
       photo
+      basePrice
+      promoActive
+      effectivePrice
       professional {
         uuid
         firstname
@@ -266,6 +332,45 @@ export const POPULAR_SERVICES = gql`
       work {
         uuid
         name
+      }
+    }
+  }
+`;
+
+/** Servicios con promoción vigente (Pro primero + mayor descuento). Tab "Promociones". */
+export const PROMO_SERVICES = gql`
+  query PromoServices($page: Int, $take: Int) {
+    promoServices(page: $page, take: $take) {
+      total
+      currentPage
+      nextPage
+      lastPage
+      data {
+        uuid
+        title
+        photo
+        basePrice
+        promoActive
+        effectivePrice
+        professional {
+          uuid
+          firstname
+          lastname
+          pictureProfile
+          isVerified
+          rating
+          reviewsCount
+          city {
+            name
+          }
+          workType {
+            name
+          }
+        }
+        work {
+          uuid
+          name
+        }
       }
     }
   }
@@ -310,6 +415,8 @@ export const PROFESSIONAL_SERVICES = gql`
         priceType
         basePrice
         currency
+        promoActive
+        effectivePrice
         work {
           name
         }
@@ -334,6 +441,12 @@ export const SERVICE_DETAIL = gql`
       priceType
       basePrice
       currency
+      promoEnabled
+      promoPrice
+      promoStartAt
+      promoEndAt
+      promoActive
+      effectivePrice
       professional {
         uuid
         firstname
@@ -505,6 +618,37 @@ export const PROFESSIONAL_BOOKINGS = gql`
   }
 `;
 
+/** Agenda del profesional: próximas reservas activas (filtradas/ordenadas en el backend). */
+export const UPCOMING_BOOKINGS = gql`
+  query UpcomingBookings($professionalUuid: String!, $take: Int) {
+    upcomingBookings(professionalUuid: $professionalUuid, take: $take) {
+      uuid
+      title
+      status
+      scheduledAt
+      address
+      totalPrice
+      service {
+        title
+      }
+      client {
+        firstname
+        lastname
+      }
+    }
+  }
+`;
+
+/** Métricas agregadas del dashboard del profesional (server-side, sobre todo el histórico). */
+export const PROFESSIONAL_DASHBOARD_STATS = gql`
+  query ProfessionalDashboardStats($professionalUuid: String!) {
+    professionalDashboardStats(professionalUuid: $professionalUuid) {
+      acceptanceRate
+      pendingReplyCount
+    }
+  }
+`;
+
 /** Detalle de una reserva para el PROFESIONAL (con dirección + cliente). */
 export const PROFESSIONAL_BOOKING_DETAIL = gql`
   query ProfessionalBookingDetail($uuid: String!) {
@@ -562,6 +706,7 @@ export const CLIENT_BOOKINGS = gql`
         address
         service {
           title
+          photo
         }
         professional {
           uuid
@@ -604,6 +749,7 @@ export const CLIENT_BOOKING_DETAIL = gql`
         description
         priceType
         basePrice
+        photo
       }
       professional {
         uuid
@@ -745,8 +891,11 @@ export const BASIC_ANALYTICS = gql`
       totalEarnedNio
       totalEarnedUsd
       monthlyCompletedJobsCount
+      earnedThisMonthNio
+      pendingEarningsNio
       jobsCompletedCount
       jobsCancelledCount
+      lastWorkCompletedAt
     }
     professionalReputation(professionalUuid: $uuid) {
       avgRating
@@ -766,12 +915,28 @@ export const PRO_ANALYTICS = gql`
       offersAcceptedCount
       offersRejectedCount
       chatToBookingRate
+      lastNegotiationAt
     }
     professionalMonthlyTrend(professionalUuid: $uuid) {
       year
       month
       earnedNio
       jobsCompletedCount
+    }
+    professionalAdvancedStats(professionalUuid: $uuid) {
+      ratingDistribution {
+        stars
+        count
+      }
+      totalClientsCount
+      repeatClientsCount
+      repeatClientRate
+      serviceBreakdown {
+        serviceUuid
+        title
+        bookingsCount
+        revenueNio
+      }
     }
   }
 `;

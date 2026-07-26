@@ -13,6 +13,7 @@ interface RawPro {
   isVerified?: boolean | null;
   rating?: number | null;
   reviewsCount?: number | null;
+  hasActivePromo?: boolean | null;
   city?: { name: string } | null;
   workType?: { name: string } | null;
 }
@@ -38,6 +39,7 @@ const TopRatedPros: React.FC<Props> = ({ onPress }) => {
       reviewsCount: p.reviewsCount,
       cityName: p.city?.name ?? null,
       profession: p.workType?.name ?? null,
+      hasPromo: p.hasActivePromo,
     }),
   );
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { Dimensions } from "react-native";
+import { Dimensions, RefreshControl } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { PieChart, LineChart } from "react-native-gifted-charts";
@@ -18,6 +18,7 @@ import {
   AlertTriangle,
   ChevronRight,
   Calendar,
+  Repeat,
   type LucideIcon,
 } from "lucide-react-native";
 import { ScrollView, View, Text, Pressable } from "@/tw";
@@ -29,7 +30,7 @@ import AppHeader from "@/components/layout/app-header";
 import {
   useAnalytics,
   type MonthBreakdown,
-} from "@/components/analytics/use-analytics";
+} from "@/components/professional/analytics/use-analytics";
 import ChartCard from "./chart-card";
 
 const INK = "#1e1b2e";
@@ -70,6 +71,15 @@ const AnalyticsView: React.FC = () => {
     fiveStarPct,
     insights,
     monthlyBreakdown,
+    ratingDistribution,
+    repeatClientRate,
+    repeatClientsCount,
+    totalClientsCount,
+    serviceBreakdown,
+    lastWorkCompletedAt,
+    lastNegotiationAt,
+    refreshing,
+    onRefresh,
   } = useAnalytics();
   const [selectedMonth, setSelectedMonth] = React.useState<MonthBreakdown | null>(
     null,
@@ -105,7 +115,18 @@ const AnalyticsView: React.FC = () => {
       edges={["top"]}
     >
       {Header}
-      <ScrollView className="flex-1" contentContainerClassName="p-5 gap-4">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="p-5 gap-4"
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#ff6a4c"
+            colors={["#ff6a4c"]}
+          />
+        }
+      >
         <View>
           <Text className="font-display text-3xl text-ink">Estadísticas</Text>
           <Text className="mt-1 font-sans text-base text-ink/70">
@@ -389,11 +410,17 @@ const AnalyticsView: React.FC = () => {
                     value: conv.offersAcceptedCount,
                     color: CORAL,
                   },
+                  {
+                    label: "Ofertas rechazadas",
+                    value: conv.offersRejectedCount,
+                    color: "#dc2626",
+                  },
                 ].map((row) => {
                   const max = Math.max(
                     conv.chatsOpenedCount,
                     conv.offersSentCount,
                     conv.offersAcceptedCount,
+                    conv.offersRejectedCount,
                     1,
                   );
                   const pct = (row.value / max) * 100;
@@ -487,6 +514,141 @@ const AnalyticsView: React.FC = () => {
                   : "Cuando complete más trabajos, aquí verá cuál es su servicio más rentable."}
               </Text>
             </View>
+
+            {/* Distribución de calificaciones (1★–5★) */}
+            <ChartCard
+              title="Distribución de calificaciones"
+              subtitle="Cuántas reseñas tiene por puntaje"
+            >
+              <View className="gap-2.5">
+                {[...ratingDistribution].reverse().map((b) => {
+                  const maxCount = Math.max(
+                    ...ratingDistribution.map((r) => r.count),
+                    1,
+                  );
+                  const pct = (b.count / maxCount) * 100;
+                  return (
+                    <View key={b.stars} className="flex-row items-center gap-3">
+                      <View className="w-10 flex-row items-center gap-0.5">
+                        <Text className="font-sans-bold text-sm text-ink">
+                          {b.stars}
+                        </Text>
+                        <Star color={CORAL} fill={CORAL} size={12} />
+                      </View>
+                      <View className="h-3 flex-1 overflow-hidden rounded-full bg-ink/5">
+                        <View
+                          style={{
+                            width: `${Math.max(pct, b.count > 0 ? 4 : 0)}%`,
+                            backgroundColor: CORAL,
+                          }}
+                          className="h-3 rounded-full"
+                        />
+                      </View>
+                      <Text className="w-8 text-right font-sans-medium text-sm text-ink/70">
+                        {b.count}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </ChartCard>
+
+            {/* Clientes que repiten */}
+            <ChartCard
+              title="Clientes que repiten"
+              subtitle="Clientes que le contrataron más de una vez"
+            >
+              <View className="flex-row items-center gap-6">
+                <View className="h-16 w-16 items-center justify-center rounded-2xl bg-coral/15">
+                  <Repeat color={CORAL} size={28} />
+                </View>
+                <View className="flex-1">
+                  <Text className="font-display text-3xl text-ink">
+                    {repeatClientRate}%
+                  </Text>
+                  <Text className="mt-1 font-sans text-sm text-ink/65">
+                    {repeatClientsCount} de {totalClientsCount} clientes volvieron
+                    a contratarlo.
+                  </Text>
+                </View>
+              </View>
+            </ChartCard>
+
+            {/* Rendimiento por servicio */}
+            <ChartCard
+              title="Rendimiento por servicio"
+              subtitle="Ingresos y trabajos completados por servicio"
+            >
+              {serviceBreakdown.length > 0 ? (
+                <View className="gap-4">
+                  {serviceBreakdown.map((s) => {
+                    const maxRev = Math.max(
+                      ...serviceBreakdown.map((x) => x.revenueNio),
+                      1,
+                    );
+                    const pct = (s.revenueNio / maxRev) * 100;
+                    return (
+                      <View key={s.serviceUuid ?? s.title} className="gap-1.5">
+                        <View className="flex-row items-center justify-between gap-2">
+                          <Text
+                            className="flex-1 font-sans-medium text-sm text-ink"
+                            numberOfLines={1}
+                          >
+                            {s.title}
+                          </Text>
+                          <Text className="font-sans-bold text-sm text-ink">
+                            {formatCordoba(s.revenueNio)}
+                          </Text>
+                        </View>
+                        <View className="h-3 w-full overflow-hidden rounded-full bg-ink/5">
+                          <View
+                            style={{
+                              width: `${Math.max(pct, 3)}%`,
+                              backgroundColor: CORAL,
+                            }}
+                            className="h-3 rounded-full"
+                          />
+                        </View>
+                        <Text className="font-sans text-xs text-ink/50">
+                          {s.bookingsCount}{" "}
+                          {s.bookingsCount === 1 ? "trabajo" : "trabajos"}{" "}
+                          completados
+                        </Text>
+                      </View>
+                    );
+                  })}
+                </View>
+              ) : (
+                <Text className="font-sans text-sm text-ink/55">
+                  Cuando complete trabajos verá aquí qué servicios le rinden más.
+                </Text>
+              )}
+            </ChartCard>
+
+            {/* Actividad reciente */}
+            {lastWorkCompletedAt || lastNegotiationAt ? (
+              <View className="gap-3 rounded-3xl border border-ink/10 bg-white p-5">
+                <Text className="font-sans font-bold text-ink">
+                  Actividad reciente
+                </Text>
+                {lastWorkCompletedAt ? (
+                  <View className="flex-row items-center gap-2">
+                    <CheckCircle2 color={CORAL} size={16} />
+                    <Text className="font-sans text-sm text-ink/70">
+                      Último trabajo completado: {shortDate(lastWorkCompletedAt)}
+                    </Text>
+                  </View>
+                ) : null}
+                {lastNegotiationAt ? (
+                  <View className="flex-row items-center gap-2">
+                    <MessageSquare color={CORAL} size={16} />
+                    <Text className="font-sans text-sm text-ink/70">
+                      Última negociación: {shortDate(lastNegotiationAt)}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
           </>
         ) : (
           /* Upsell para usuarios sin Pro */

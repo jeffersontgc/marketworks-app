@@ -9,6 +9,8 @@ export interface ProfileServiceItem {
   priceType: string;
   basePrice?: number | null;
   currency: string;
+  promoActive?: boolean | null;
+  effectivePrice?: number | null;
   work?: { name: string } | null;
 }
 

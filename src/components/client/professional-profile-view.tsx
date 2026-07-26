@@ -14,7 +14,7 @@ import {
 } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
 import { Image } from "@/tw/image";
-import { formatPrice, getInitials } from "@/utils/utils";
+import { formatPrice, formatCordoba, getInitials } from "@/utils/utils";
 import Check from "@/components/ui/check";
 import Loader from "@/components/ui/loader";
 import {
@@ -180,12 +180,32 @@ const ProfessionalProfileView: React.FC = () => {
               {item.description}
             </Text>
             <View className="mt-4 flex-row items-center justify-between">
-              <View>
-                <Text className="font-sans text-xs text-ink/45">Desde</Text>
-                <Text className="font-display text-lg text-ink">
-                  {formatPrice(item)}
-                </Text>
-              </View>
+              {item.promoActive &&
+              item.basePrice != null &&
+              item.effectivePrice != null ? (
+                <View>
+                  <View className="flex-row items-center gap-2">
+                    <Text className="font-sans text-xs text-ink/45 line-through">
+                      {formatCordoba(item.basePrice)}
+                    </Text>
+                    <View className="rounded-full bg-coral px-2 py-0.5">
+                      <Text className="font-sans-bold text-[10px] text-white">
+                        -{Math.round((1 - item.effectivePrice / item.basePrice) * 100)}%
+                      </Text>
+                    </View>
+                  </View>
+                  <Text className="font-display text-lg text-coral">
+                    {formatCordoba(item.effectivePrice)}
+                  </Text>
+                </View>
+              ) : (
+                <View>
+                  <Text className="font-sans text-xs text-ink/45">Desde</Text>
+                  <Text className="font-display text-lg text-ink">
+                    {formatPrice(item)}
+                  </Text>
+                </View>
+              )}
               <View className="flex-row items-center gap-1">
                 <Text className="font-sans text-sm font-bold text-ink">Ver detalle</Text>
                 <ArrowRight color="#1e1b2e" size={16} />

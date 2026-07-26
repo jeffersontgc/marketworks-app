@@ -23,6 +23,7 @@ export interface ServiceResult {
   priceType: string;
   basePrice?: number | null;
   currency: string;
+  promoActive?: boolean | null;
   isActive?: boolean | null;
   professional: {
     uuid: string;
@@ -51,6 +52,7 @@ export interface ProGroup {
   profession: string | null;
   servicesCount: number;
   minPrice: number | null;
+  hasPromo: boolean;
 }
 
 /** Servicio popular (más reservas) para la sección "Populares". */
@@ -58,6 +60,9 @@ export interface PopularService {
   uuid: string;
   title: string;
   photo?: string | null;
+  basePrice?: number | null;
+  promoActive?: boolean | null;
+  effectivePrice?: number | null;
   professional: {
     uuid: string;
     firstname: string;

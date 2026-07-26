@@ -22,13 +22,25 @@ const PopularServiceCard: React.FC<Props> = ({ service, onPress }) => {
       className="overflow-hidden rounded-3xl border border-ink/10 bg-white active:opacity-90"
     >
       {/* Banner del servicio o placeholder MarketWorks */}
-      <View className="relative">
-        <ServicePhoto uri={service.photo} height={130} />
+      <View
+        className="relative w-full overflow-hidden"
+        style={{ aspectRatio: 16 / 9 }}
+      >
+        <ServicePhoto uri={service.photo} fill />
         {rating != null && rating > 0 ? (
           <View className="absolute left-3 top-3 flex-row items-center gap-1 rounded-full bg-white px-2.5 py-1">
             <Star color="#ff6a4c" fill="#ff6a4c" size={13} />
             <Text className="font-sans-bold text-xs text-ink">
               {rating.toFixed(1)}
+            </Text>
+          </View>
+        ) : null}
+        {service.promoActive &&
+        service.basePrice != null &&
+        service.effectivePrice != null ? (
+          <View className="absolute right-3 top-3 rounded-full bg-coral px-2.5 py-1">
+            <Text className="font-sans-bold text-xs text-white">
+              -{Math.round((1 - service.effectivePrice / service.basePrice) * 100)}%
             </Text>
           </View>
         ) : null}

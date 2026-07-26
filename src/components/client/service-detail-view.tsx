@@ -1,6 +1,15 @@
 import React from "react";
 import { Platform } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+import Svg, {
+  Defs,
+  LinearGradient as SvgLinearGradient,
+  Stop,
+  Rect,
+} from "react-native-svg";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import {
   ArrowLeft,
@@ -21,6 +30,7 @@ import { Image } from "@/tw/image";
 import { WEEK_DAYS } from "@/utils/data";
 import {
   formatPrice,
+  formatCordoba,
   getInitials,
   renderAttrValue,
   weekdayLongDate,
@@ -28,6 +38,7 @@ import {
   type AttrValue,
 } from "@/utils/utils";
 import Check from "@/components/ui/check";
+import ServicePhoto from "@/components/ui/service-photo";
 import Loader from "@/components/ui/loader";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
@@ -69,6 +80,7 @@ interface ReviewItemData {
 
 /** Detalle de servicio del cliente (port de `components/client/service-detail-view.tsx`). */
 const ServiceDetailView: React.FC = () => {
+  const insets = useSafeAreaInsets();
   const {
     router,
     loading,
@@ -120,16 +132,41 @@ const ServiceDetailView: React.FC = () => {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
-      <ScrollView className="flex-1" contentContainerClassName="p-5 gap-4 pb-28">
-        <Pressable
-          onPress={() => router.push("/client/explore")}
-          className="flex-row items-center gap-1 self-start py-1 active:opacity-70"
-        >
-          <ArrowLeft color="#1e1b2e" size={18} />
-          <Text className="font-sans text-sm font-bold text-ink">Volver a explorar</Text>
-        </Pressable>
+    <View className="flex-1 bg-cloud" style={{ flex: 1 }}>
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="pb-28"
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Hero: foto del servicio con desvanecido hacia el fondo */}
+        <View className="relative w-full" style={{ height: 260 }}>
+          <ServicePhoto uri={service.photo} fill />
+          <Svg
+            pointerEvents="none"
+            width="100%"
+            height="100%"
+            style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
+          >
+            <Defs>
+              <SvgLinearGradient id="svcHeroFade" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor="#f4f2f7" stopOpacity="0" />
+                <Stop offset="0.45" stopColor="#f4f2f7" stopOpacity="0" />
+                <Stop offset="1" stopColor="#f4f2f7" stopOpacity="1" />
+              </SvgLinearGradient>
+            </Defs>
+            <Rect x="0" y="0" width="100%" height="100%" fill="url(#svcHeroFade)" />
+          </Svg>
+          <Pressable
+            onPress={() => router.push("/client/explore")}
+            style={{ top: insets.top + 8 }}
+            className="absolute left-4 h-10 w-10 items-center justify-center rounded-full bg-white/90 active:opacity-80"
+          >
+            <ArrowLeft color="#1e1b2e" size={20} />
+          </Pressable>
+        </View>
 
+        {/* Contenido (se solapa levemente con el desvanecido) */}
+        <View className="-mt-10 gap-4 px-5">
         {/* Encabezado profesional */}
         <View className="rounded-3xl border border-ink/10 bg-white p-6">
           <View className="flex-row items-center gap-4">
@@ -378,14 +415,37 @@ const ServiceDetailView: React.FC = () => {
             )}
           </View>
         )}
+        </View>
       </ScrollView>
 
-      {/* CTA fijo: precio + contactar */}
+      {/* CTA fijo: precio (con promo si aplica) + contactar */}
       <View className="absolute bottom-0 left-0 right-0 flex-row items-center justify-between gap-4 border-t border-ink/10 bg-white px-5 pb-6 pt-3">
-        <View>
-          <Text className="font-sans text-xs text-ink/45">Desde</Text>
-          <Text className="font-display text-xl text-ink">{formatPrice(service)}</Text>
-        </View>
+        {service.promoActive &&
+        service.basePrice != null &&
+        service.effectivePrice != null ? (
+          <View>
+            <View className="flex-row items-center gap-2">
+              <Text className="font-sans text-xs text-ink/45 line-through">
+                {formatCordoba(service.basePrice)}
+              </Text>
+              <View className="rounded-full bg-coral px-2 py-0.5">
+                <Text className="font-sans-bold text-[10px] text-white">
+                  -{Math.round((1 - service.effectivePrice / service.basePrice) * 100)}%
+                </Text>
+              </View>
+            </View>
+            <Text className="font-display text-xl text-coral">
+              {formatCordoba(service.effectivePrice)}
+            </Text>
+          </View>
+        ) : (
+          <View>
+            <Text className="font-sans text-xs text-ink/45">Desde</Text>
+            <Text className="font-display text-xl text-ink">
+              {formatPrice(service)}
+            </Text>
+          </View>
+        )}
 
         <Button onPress={openContact}>
           <MessageSquare color="#ffffff" size={18} />
@@ -461,7 +521,7 @@ const ServiceDetailView: React.FC = () => {
           </View>
         )}
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 };
 
