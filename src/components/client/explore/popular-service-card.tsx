@@ -3,6 +3,8 @@ import { Star, MapPin } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
 import ServicePhoto from "@/components/ui/service-photo";
 import Check from "@/components/ui/check";
+import FavoriteHeart from "@/components/client/favorite-heart";
+import { useFavorites } from "@/components/client/use-favorites";
 import type { PopularService } from "./types";
 
 interface Props {
@@ -14,6 +16,7 @@ interface Props {
 const PopularServiceCard: React.FC<Props> = ({ service, onPress }) => {
   const pro = service.professional;
   const rating = pro.rating;
+  const { isServiceFavorite, toggleService } = useFavorites();
 
   return (
     <Pressable
@@ -38,12 +41,19 @@ const PopularServiceCard: React.FC<Props> = ({ service, onPress }) => {
         {service.promoActive &&
         service.basePrice != null &&
         service.effectivePrice != null ? (
-          <View className="absolute right-3 top-3 rounded-full bg-coral px-2.5 py-1">
+          <View className="absolute bottom-2 left-3 rounded-full bg-coral px-2.5 py-1">
             <Text className="font-sans-bold text-xs text-white">
               -{Math.round((1 - service.effectivePrice / service.basePrice) * 100)}%
             </Text>
           </View>
         ) : null}
+        <View className="absolute right-3 top-3">
+          <FavoriteHeart
+            overlay
+            active={isServiceFavorite(service.uuid)}
+            onPress={() => toggleService(service.uuid)}
+          />
+        </View>
       </View>
 
       {/* Información del servicio */}

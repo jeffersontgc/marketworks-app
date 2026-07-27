@@ -27,6 +27,8 @@ import BookingRow from "@/components/client/dashboard/booking-row";
 import TodayCard from "@/components/client/dashboard/today-card";
 import QuickLink from "@/components/client/dashboard/quick-link";
 import HeroCard from "@/components/client/dashboard/hero-card";
+import PopularServiceCard from "@/components/client/explore/popular-service-card";
+import { useFavorites } from "@/components/client/use-favorites";
 import { useClientDashboard } from "@/components/client/use-client-dashboard";
 
 /** Panel del cliente: hero, reservas de hoy, KPIs, actividad y accesos rápidos. */
@@ -48,8 +50,14 @@ const ClientDashboard: React.FC = () => {
     todayBookings,
     unreadMessages,
     unreadNotifications,
+    favoriteServices,
   } = useClientDashboard();
   const toast = useToast();
+  // Sincronizado con los corazones: desmarcar oculta la card al instante.
+  const { isServiceFavorite } = useFavorites();
+  const visibleFavorites = favoriteServices.filter((s: { uuid: string }) =>
+    isServiceFavorite(s.uuid),
+  );
   const [sendTestPush] = useMutation(SEND_TEST_PUSH);
 
   /**
@@ -354,6 +362,36 @@ const ClientDashboard: React.FC = () => {
             </Text>
           )}
         </View>
+
+        {/* Sus favoritos (acceso rápido) */}
+        {visibleFavorites.length > 0 ? (
+          <View className="gap-2.5">
+            <View className="flex-row items-center justify-between">
+              <Text className="font-display text-lg text-ink">Sus favoritos</Text>
+              <Pressable
+                onPress={() => router.push("/client/profile/favorites")}
+                className="active:opacity-70"
+              >
+                <Text className="font-sans-bold text-sm text-coral">
+                  Ver todos
+                </Text>
+              </Pressable>
+            </View>
+            <FlatList
+              horizontal
+              data={visibleFavorites}
+              keyExtractor={(s: any) => s.uuid}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 12 }}
+              renderItem={({ item }) => (
+                <PopularServiceCard
+                  service={item}
+                  onPress={(uuid) => router.push(`/client/explore/${uuid}`)}
+                />
+              )}
+            />
+          </View>
+        ) : null}
 
         {/* Accesos rápidos */}
         <View className="gap-3">

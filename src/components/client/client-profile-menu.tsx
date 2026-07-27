@@ -9,6 +9,7 @@ import {
   MapPin,
   Users,
   Bell,
+  Heart,
   type LucideIcon,
 } from "lucide-react-native";
 import { ScrollView, View, Text, Pressable } from "@/tw";
@@ -77,6 +78,11 @@ const ClientProfileMenu: React.FC = () => {
       icon: MapPin,
       label: "Mis direcciones",
       onPress: () => router.push("/client/profile/addresses"),
+    },
+    {
+      icon: Heart,
+      label: "Mis favoritos",
+      onPress: () => router.push("/client/profile/favorites"),
     },
     {
       icon: Users,

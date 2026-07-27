@@ -45,6 +45,8 @@ import Modal from "@/components/ui/modal";
 import Combobox from "@/components/ui/combobox";
 import { useServiceDetail } from "@/components/client/use-service-detail";
 import { useRegisterView } from "@/hook/useRegisterView";
+import FavoriteHeart from "@/components/client/favorite-heart";
+import { useFavorites } from "@/components/client/use-favorites";
 
 const StatBadge: React.FC<{ icon: LucideIcon; children: React.ReactNode }> = ({
   icon: Icon,
@@ -117,6 +119,7 @@ const ServiceDetailView: React.FC = () => {
 
   // Métrica: registra la vista del servicio (una vez, silenciosa).
   useRegisterView({ type: "SERVICE", serviceUuid: service?.uuid });
+  const { isServiceFavorite, toggleService } = useFavorites();
 
   if (loading && !service) {
     return (
@@ -167,6 +170,14 @@ const ServiceDetailView: React.FC = () => {
           >
             <ArrowLeft color="#1e1b2e" size={20} />
           </Pressable>
+          <View className="absolute right-4" style={{ top: insets.top + 8 }}>
+            <FavoriteHeart
+              overlay
+              size={20}
+              active={isServiceFavorite(service.uuid)}
+              onPress={() => toggleService(service.uuid)}
+            />
+          </View>
         </View>
 
         {/* Contenido (se solapa levemente con el desvanecido) */}

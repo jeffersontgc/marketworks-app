@@ -20,6 +20,8 @@ import {
   Calendar,
   Repeat,
   Eye,
+  Heart,
+  Users,
   type LucideIcon,
 } from "lucide-react-native";
 import { ScrollView, View, Text, Pressable } from "@/tw";
@@ -82,6 +84,8 @@ const AnalyticsView: React.FC = () => {
     lastNegotiationAt,
     viewSummary,
     profileViewers,
+    favoritesCount,
+    advFollowersCount,
     refreshing,
     onRefresh,
   } = useAnalytics();
@@ -395,6 +399,19 @@ const AnalyticsView: React.FC = () => {
                 icon={Percent}
                 label="Ofertas aceptadas"
                 value={`${acceptanceRate}%`}
+              />
+            </View>
+            {/* Señales de demanda: guardados en favoritos + seguidores */}
+            <View className="flex-row gap-3">
+              <Kpi
+                icon={Heart}
+                label="Guardaron sus servicios"
+                value={String(favoritesCount)}
+              />
+              <Kpi
+                icon={Users}
+                label="Seguidores"
+                value={String(advFollowersCount)}
               />
             </View>
 

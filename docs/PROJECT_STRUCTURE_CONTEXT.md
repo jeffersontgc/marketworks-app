@@ -82,7 +82,7 @@ tsconfig.json / tsconfig.check.json, .env / .env.example / .env.production.examp
 
 | Corre en Expo Go | Requiere dev build / APK |
 | ---------------- | ------------------------ |
-| Apollo, socket.io, react-hook-form, lucide, fuentes, reanimated, safe-area, keyboard-aware, `expo-location`, `expo-image-picker`, `expo-document-picker`, `expo-secure-store`, `datetimepicker` | **`react-native-maps`** (mapa de cobertura/detalle), **`react-native-linear-gradient`** (degradados de `gifted-charts`) |
+| Apollo, socket.io, react-hook-form, lucide, fuentes, reanimated, safe-area, keyboard-aware, `expo-location`, `expo-image-picker`, `expo-image-manipulator`, `expo-document-picker`, `expo-secure-store`, `datetimepicker` | **`@maplibre/maplibre-react-native`** (mapa de cobertura/detalle), **`expo-notifications`** (push: requiere además `google-services.json` + clave FCM V1 en EAS), **`react-native-linear-gradient`** (degradados de `gifted-charts`) |
 
 ## Cómo generar el APK
 

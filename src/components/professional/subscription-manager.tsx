@@ -137,8 +137,9 @@ const SubscriptionManager: React.FC = () => {
             Consiga más clientes y haga crecer su negocio
           </Text>
           <Text className="mt-3 font-sans text-base text-ink/70">
-            Su plan gratis lo limita a 3 trabajos al mes. Con Pro atiende sin
-            límites y aparece primero ante los clientes de su zona.
+            Con Pro aparece primero ante los clientes de su zona, cubre todo el
+            país y sabe exactamente quién lo busca: quién lo vio, quién lo sigue
+            y quién guardó sus servicios.
           </Text>
         </View>
 
@@ -174,7 +175,7 @@ const SubscriptionManager: React.FC = () => {
             </View>
             <View className="w-24 items-center bg-ink p-4">
               <Text className="font-sans text-sm font-bold text-coral">Pro</Text>
-              <Text className="mt-1 font-sans text-xs text-white/60">C$499/mes</Text>
+              <Text className="mt-1 font-sans text-xs text-white/60">C$360/mes</Text>
             </View>
           </View>
           {PLAN_COMPARISON.map((row, i) => (
@@ -199,11 +200,11 @@ const SubscriptionManager: React.FC = () => {
         <View className="gap-6 rounded-3xl bg-ink p-8">
           <View>
             <View className="flex-row items-baseline gap-1">
-              <Text className="font-display text-4xl text-coral">C$499</Text>
+              <Text className="font-display text-4xl text-coral">C$360</Text>
               <Text className="font-sans text-base text-white/60">/mes</Text>
             </View>
             <Text className="mt-2 font-sans text-sm text-white/70">
-              Menos de C$17 al día. Se paga solo con un trabajo extra al mes.
+              C$12 al día. Se paga solo con un trabajo extra al mes.
             </Text>
           </View>
           <View>

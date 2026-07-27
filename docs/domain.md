@@ -43,6 +43,42 @@ Reglas funcionales que el código y la UI deben respetar. Son **idénticas a la 
 
 - El sello de verificación (`components/ui/check.tsx`, `Check`) se muestra **solo cuando el usuario está verificado** (`verified`), en color de marca **coral**. Si `verified` es falsy, devuelve `null`.
 - `VerificationStatus`: `UNVERIFIED` / `PENDING` / `VERIFIED` / `REJECTED`.
+- El admin resuelve con `resolveVerification(userUuid, approve)` (o cambiando `isVerified` desde el panel) → el profesional recibe **notificación** del resultado (in-app + push).
+
+## Promociones (descuento temporal por servicio)
+
+- El profesional habilita una promo en su servicio: `promoEnabled` + `promoPrice` (< precio base) + `promoStartAt`/`promoEndAt`. **La vigencia la decide el servidor** (`promoActive`/`effectivePrice` son ResolveFields con hora del server) — nunca el reloj del dispositivo.
+- Al **activar** una promo se dispara un fan-out por lotes (BullMQ) que notifica (in-app + push) a los **seguidores** del profesional y a quienes **guardaron ese servicio en favoritos** (sin duplicar; respeta `allow_promos`). Idempotente por promo: `promo_notified_at` evita reenvíos al apagar/encender la misma promo.
+- Tab **Promociones** del cliente: `promoServices` paginado — **Pro primero**, luego mayor % de descuento.
+- El badge `-X%` y el precio tachado se muestran solo si `promoActive` (server).
+
+## Social: seguir profesionales
+
+- El cliente **sigue** a un profesional (`followProfessional`/`unfollowProfessional`, idempotentes). El contador `followersCount` es desnormalizado pero **auto-curativo** (se recalcula con `COUNT(*)` en cada follow/unfollow).
+- El profesional recibe notificación "X comenzó a seguirlo" (respeta `allow_follows`).
+- Seguidores reciben notificaciones de **promos** y **servicios nuevos** del profesional.
+- Cliente: pantalla **"Siguiendo"** (perfil) con dejar-de-seguir (con modal de confirmación). Profesional: **contador** para todos; **lista de seguidores** solo Pro.
+
+## Favoritos
+
+- El cliente guarda **servicios y profesionales** (corazón: contorno → **relleno rojo**; posición **superior derecha** en cards con foto). Tabla `user_favorites` (uno u otro id por fila, únicos por par).
+- Fuente única en el front: hook `useFavorites` (una query `myFavoriteUuids` compartida por caché + toggles optimistas) — **no** duplicar queries/mutations por card.
+- Pantalla **"Mis favoritos"** (perfil del cliente): pestañas Servicios | Profesionales, paginadas 10/pág. Carrusel "Sus favoritos" en el dashboard del cliente.
+- Los favoritos **pesan en el ranking de Populares**: `findPopular` ordena por `reservas + 0.5 × favoritos`.
+- Guardar un servicio suscribe al cliente a la **notificación de promo** de ese servicio (aunque no siga al pro).
+
+## Vistas (métricas de perfil/servicio)
+
+- Cada vista del **perfil** de un profesional o del **detalle de un servicio** se registra (`registerView`) de forma silenciosa y desnormalizada (quién, foto, ciudad, cuándo, contador por espectador). **Auto-vistas no cuentan.**
+- **Conteos** (perfil + por servicio): todos los planes. **"Quién te vio"** (lista con identidad, general y por servicio): beneficio **Pro** (gate en la app).
+
+## Notificaciones (in-app + push)
+
+- Canal unificado `notifyUser` (backend): guarda la notificación in-app **y** envía push Expo en la misma llamada, respetando las **preferencias** del usuario (`user_notification_settings`: mensajes, reseñas, servicios, promos, seguidores — pantalla "Notificaciones" en el perfil de ambos roles).
+- Eventos cubiertos: ciclo de reserva (solicitud→pro, aceptada/en camino/finalizada→cliente, cancelada→**contraparte** vía `actorUuid`), mensajes y ofertas del chat, respuesta a oferta, reseñas, verificación, hitos de trabajos (1/5/10/25/50/100…), y suscripción (pago fallido / vencida / **por vencer**).
+- **Jobs diferidos** (BullMQ + Redis, sobreviven reinicios, `jobId` idempotente, re-verifican estado al ejecutarse): recordatorio de cita (24h antes, a ambos, TZ `America/Managua`), nudge de solicitud pendiente (3h), recordatorio de calificar (24h), recordatorio de renovación Pro (3 días antes).
+- Push: token Expo por usuario (`registerPushToken`, requiere build con `expo-notifications` + FCM/`google-services.json`). **Tocar la push navega** al destino (reserva/chat/servicio) — `usePushRedirect`.
+- Fan-outs masivos (promos/servicio nuevo) van **por lotes** (500/lote BD, 100/lote push) en la cola `notifications` — nunca en el request.
 
 ## Atributos especializados por oficio
 
@@ -52,8 +88,8 @@ Reglas funcionales que el código y la UI deben respetar. Son **idénticas a la 
 ## Suscripción (plan Pro)
 
 - `hasActiveSubscription` es `true` si `subscription.status ∈ {ACTIVE, TRIALING}` (`useProfessional()` — antes en `useAuth`).
-- Free: tope de 3 trabajos/mes, posicionamiento normal, 0% comisión. Pro: trabajos ilimitados, aparece primero, estadísticas, soporte prioritario (`PRO_HIGHLIGHTS`, `PLAN_COMPARISON` en `utils/data.ts`).
-- El checkout/portal de Stripe se abre con `expo-web-browser` (`CREATE_CHECKOUT_SESSION` / `CREATE_CUSTOMER_PORTAL`).
+- **Sin tope de trabajos en ningún plan** (decisión de producto). Pro agrega: **aparece primero** (búsqueda y tab Promociones), **cobertura ilimitada + nacional** (enforced en backend), **verificación**, **estadísticas completas**, **"quién te vio"**, **lista de seguidores** y **"guardaron sus servicios"**. Ver `docs/modelo-de-negocio.md` (fuente de verdad, con estado Live/Parcial por feature).
+- El checkout/portal de Stripe se abre con `expo-web-browser` (`CREATE_CHECKOUT_SESSION` / `CREATE_CUSTOMER_PORTAL`). Dunning por notificación: pago fallido, vencida y recordatorio **antes** de renovar.
 
 ## Copy y moneda
 

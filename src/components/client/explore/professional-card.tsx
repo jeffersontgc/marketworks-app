@@ -4,6 +4,8 @@ import { Star, MapPin, Briefcase, ArrowRight, Tag } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
 import { Image } from "@/tw/image";
 import Check from "@/components/ui/check";
+import FavoriteHeart from "@/components/client/favorite-heart";
+import { useFavorites } from "@/components/client/use-favorites";
 import type { ProGroup } from "./types";
 
 const initials = (f: string, l: string) =>
@@ -11,6 +13,7 @@ const initials = (f: string, l: string) =>
 
 const ProfessionalCard: React.FC<{ pro: ProGroup }> = ({ pro }) => {
   const router = useRouter();
+  const { isProfessionalFavorite, toggleProfessional } = useFavorites();
 
   return (
     <Pressable
@@ -37,6 +40,12 @@ const ProfessionalCard: React.FC<{ pro: ProGroup }> = ({ pro }) => {
               {pro.firstname} {pro.lastname}
             </Text>
             <Check verified={pro.isVerified} size="sm" />
+            <View className="ml-auto">
+              <FavoriteHeart
+                active={isProfessionalFavorite(pro.uuid)}
+                onPress={() => toggleProfessional(pro.uuid)}
+              />
+            </View>
           </View>
 
           {pro.profession ? (

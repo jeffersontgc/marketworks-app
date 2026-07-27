@@ -93,7 +93,9 @@ Ver el mapa completo en [`PROJECT_STRUCTURE_CONTEXT.md`](./PROJECT_STRUCTURE_CON
 | Apollo, socket.io, react-hook-form, lucide, fuentes, safe-area, keyboard-aware, reanimated | ✅ Sí | JS puro / incluidos en el runtime de Expo Go |
 | `expo-location` (GPS del registro y perfil) | ✅ Sí | `LocationField` funciona en Expo Go |
 | `expo-image-picker`, `expo-document-picker`, `expo-secure-store`, `@react-native-community/datetimepicker` | ✅ Sí | módulos incluidos en Expo Go |
-| **`react-native-maps`** (mapa de cobertura) | ❌ No | Requiere **dev build** o APK; usa Google Maps (Android) / Apple Maps (iOS). |
+| `expo-image-manipulator` (resize 16:9 de banners de servicio) | ✅ Sí | incluido en Expo Go |
+| **`@maplibre/maplibre-react-native`** (mapa de cobertura/detalle) | ❌ No | Requiere **dev build** o APK. |
+| **`expo-notifications`** (push) | ❌ No | Requiere **dev build** + Firebase: `google-services.json` en la raíz + clave FCM V1 subida a EAS (`eas credentials`). El envío lo hace el backend vía Expo Push API. |
 | **`react-native-gifted-charts` con degradado** + `react-native-linear-gradient` | ⚠️ Parcial | La librería `react-native-linear-gradient` es nativa → **dev build**. Sin dev build, evitar degradados en las gráficas. |
 
 Regla: para probar mapas y gráficas con degradado, generar un **dev client** (`eas build --profile development`) o el **APK preview** (`eas build -p android --profile preview`). Ver [`PROJECT_STRUCTURE_CONTEXT.md`](./PROJECT_STRUCTURE_CONTEXT.md) para los comandos.

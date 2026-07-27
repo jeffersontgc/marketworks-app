@@ -907,6 +907,87 @@ export const BASIC_ANALYTICS = gql`
   }
 `;
 
+// ─── Favoritos ───────────────────────────────────────────────────────────────
+
+export const TOGGLE_SERVICE_FAVORITE = gql`
+  mutation ToggleServiceFavorite($userUuid: String!, $serviceUuid: String!) {
+    toggleServiceFavorite(userUuid: $userUuid, serviceUuid: $serviceUuid) {
+      status
+    }
+  }
+`;
+
+export const TOGGLE_PROFESSIONAL_FAVORITE = gql`
+  mutation ToggleProfessionalFavorite($userUuid: String!, $professionalUuid: String!) {
+    toggleProfessionalFavorite(userUuid: $userUuid, professionalUuid: $professionalUuid) {
+      status
+    }
+  }
+`;
+
+/** UUIDs favoritos del usuario: una sola query liviana para pintar corazones. */
+export const MY_FAVORITE_UUIDS = gql`
+  query MyFavoriteUuids($userUuid: String!) {
+    myFavoriteUuids(userUuid: $userUuid) {
+      serviceUuids
+      professionalUuids
+    }
+  }
+`;
+
+/** Servicios favoritos (paginado, más recientes primero). */
+export const MY_FAVORITE_SERVICES = gql`
+  query MyFavoriteServices($userUuid: String!, $page: Int, $take: Int) {
+    myFavoriteServices(userUuid: $userUuid, page: $page, take: $take) {
+      data {
+        uuid
+        title
+        photo
+        priceType
+        basePrice
+        currency
+        promoActive
+        effectivePrice
+        professional {
+          uuid
+          firstname
+          lastname
+          pictureProfile
+          isVerified
+          rating
+          city {
+            name
+          }
+        }
+      }
+      total
+      nextPage
+    }
+  }
+`;
+
+/** Profesionales favoritos (paginado, más recientes primero). */
+export const MY_FAVORITE_PROFESSIONALS = gql`
+  query MyFavoriteProfessionals($userUuid: String!, $page: Int, $take: Int) {
+    myFavoriteProfessionals(userUuid: $userUuid, page: $page, take: $take) {
+      data {
+        uuid
+        professionalUuid
+        firstname
+        lastname
+        pictureProfile
+        isVerified
+        profession
+        cityName
+        rating
+        reviewsCount
+      }
+      total
+      nextPage
+    }
+  }
+`;
+
 // ─── Social: seguir profesionales ───────────────────────────────────────────
 
 export const FOLLOW_PROFESSIONAL = gql`
@@ -1102,6 +1183,8 @@ export const PRO_ANALYTICS = gql`
         bookingsCount
         revenueNio
       }
+      favoritesCount
+      followersCount
     }
   }
 `;

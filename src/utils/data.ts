@@ -16,6 +16,8 @@ import {
   Star,
   CalendarCheck,
   Bell,
+  Eye,
+  Users,
 } from "lucide-react-native";
 import { BookingStatus, NotificationType } from "@/graphql/enums";
 
@@ -261,12 +263,22 @@ export const PRO_HIGHLIGHTS: { icon: LucideIcon; title: string; desc: string }[]
   {
     icon: Sparkles,
     title: "Aparece primero",
-    desc: "Posicionamiento destacado en las búsquedas de su zona.",
+    desc: "Posicionamiento destacado en búsquedas y en la sección de promociones.",
+  },
+  {
+    icon: Eye,
+    title: "Quién te vio",
+    desc: "Vea quién visitó su perfil y cada uno de sus servicios.",
+  },
+  {
+    icon: Users,
+    title: "Seguidores y demanda",
+    desc: "Vea quiénes lo siguen y quiénes guardaron sus servicios en favoritos.",
   },
   {
     icon: TrendingUp,
-    title: "Estadísticas",
-    desc: "Mida sus ingresos, conversión y reputación.",
+    title: "Estadísticas completas",
+    desc: "Ingresos, conversión, reputación, calificaciones y clientes que repiten.",
   },
   {
     icon: Headphones,
@@ -280,6 +292,10 @@ export type PlanCellValue = string | boolean;
 export const PLAN_COMPARISON: { feature: string; free: PlanCellValue; pro: PlanCellValue }[] = [
   { feature: "Zonas de cobertura", free: "1 zona", pro: "Ilimitadas + nacional" },
   { feature: "Posicionamiento en búsquedas", free: "Normal", pro: "Destacado" },
+  { feature: "Promociones destacadas", free: "Normal", pro: "Aparecen primero" },
+  { feature: "Vistas de perfil y servicios", free: "Solo conteos", pro: "Quién lo vio" },
+  { feature: "Seguidores", free: "Solo contador", pro: "Lista completa" },
+  { feature: "Guardados en favoritos", free: false, pro: true },
   { feature: "Estadísticas de su negocio", free: false, pro: true },
   { feature: "Soporte", free: "Estándar", pro: "Prioritario" },
   { feature: "Comisión por trabajo", free: "0%", pro: "0%" },

@@ -4,6 +4,8 @@ import { View, Text, Pressable } from "@/tw";
 import { formatCordoba } from "@/utils/utils";
 import ServicePhoto from "@/components/ui/service-photo";
 import Check from "@/components/ui/check";
+import FavoriteHeart from "@/components/client/favorite-heart";
+import { useFavorites } from "@/components/client/use-favorites";
 import type { PopularService } from "./types";
 
 interface Props {
@@ -14,6 +16,7 @@ interface Props {
 /** Card de un servicio en promoción (tab Promociones): banner 16:9 + info. */
 const PromoCard: React.FC<Props> = ({ service, onPress }) => {
   const pro = service.professional;
+  const { isServiceFavorite, toggleService } = useFavorites();
   const discount =
     service.basePrice != null && service.effectivePrice != null
       ? Math.round((1 - service.effectivePrice / service.basePrice) * 100)
@@ -35,13 +38,20 @@ const PromoCard: React.FC<Props> = ({ service, onPress }) => {
           <Text className="font-sans-bold text-xs text-white">-{discount}%</Text>
         </View>
         {pro.rating != null && pro.rating > 0 ? (
-          <View className="absolute right-3 top-3 flex-row items-center gap-1 rounded-full bg-white px-2.5 py-1">
+          <View className="absolute bottom-2 left-3 flex-row items-center gap-1 rounded-full bg-white px-2.5 py-1">
             <Star color="#ff6a4c" fill="#ff6a4c" size={13} />
             <Text className="font-sans-bold text-xs text-ink">
               {pro.rating.toFixed(1)}
             </Text>
           </View>
         ) : null}
+        <View className="absolute right-3 top-3">
+          <FavoriteHeart
+            overlay
+            active={isServiceFavorite(service.uuid)}
+            onPress={() => toggleService(service.uuid)}
+          />
+        </View>
       </View>
 
       {/* Info */}

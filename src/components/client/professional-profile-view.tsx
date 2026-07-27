@@ -21,6 +21,8 @@ import Check from "@/components/ui/check";
 import Loader from "@/components/ui/loader";
 import { useRegisterView } from "@/hook/useRegisterView";
 import { useFollow } from "@/components/client/use-follow";
+import FavoriteHeart from "@/components/client/favorite-heart";
+import { useFavorites } from "@/components/client/use-favorites";
 import {
   useProfessionalProfile,
   type ProfileServiceItem,
@@ -50,6 +52,7 @@ const ProfessionalProfileView: React.FC = () => {
     pro?.uuid,
     pro?.followersCount ?? 0,
   );
+  const { isProfessionalFavorite, toggleProfessional } = useFavorites();
 
   if (loading && !pro) {
     return (
@@ -143,6 +146,13 @@ const ProfessionalProfileView: React.FC = () => {
             {followersCount}{" "}
             {followersCount === 1 ? "seguidor" : "seguidores"}
           </Text>
+          <View className="ml-auto">
+            <FavoriteHeart
+              size={22}
+              active={isProfessionalFavorite(pro.uuid)}
+              onPress={() => toggleProfessional(pro.uuid)}
+            />
+          </View>
         </View>
 
         <View className="mt-5 flex-row flex-wrap gap-2">

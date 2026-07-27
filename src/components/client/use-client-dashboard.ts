@@ -1,7 +1,11 @@
 import { useQuery } from "@apollo/client";
 import { useAuth } from "@/context/auth";
 import { BookingStatus, NotificationType } from "@/graphql/enums";
-import { CLIENT_BOOKINGS, RECENT_NOTIFICATIONS } from "@/utils/querys";
+import {
+  CLIENT_BOOKINGS,
+  RECENT_NOTIFICATIONS,
+  MY_FAVORITE_SERVICES,
+} from "@/utils/querys";
 import { ACTIVE_BOOKING_STATUSES } from "@/utils/data";
 
 export interface ClientBooking {
@@ -46,6 +50,13 @@ export const useClientDashboard = () => {
     skip: !user?.uuid,
     fetchPolicy: "cache-and-network",
   });
+  // Favoritos para el carrusel de acceso rápido (primeros 10).
+  const { data: favData } = useQuery(MY_FAVORITE_SERVICES, {
+    variables: { userUuid: user?.uuid ?? "", page: 1, take: 10 },
+    skip: !user?.uuid,
+    fetchPolicy: "cache-and-network",
+  });
+
   const { data: notifData } = useQuery(RECENT_NOTIFICATIONS, {
     variables: { userUuid: user?.uuid ?? "", take: 5 },
     skip: !user?.uuid,
@@ -111,5 +122,6 @@ export const useClientDashboard = () => {
     todayBookings,
     unreadMessages: user?.unreadMessages ?? 0,
     unreadNotifications: user?.unreadNotifications ?? 0,
+    favoriteServices: favData?.myFavoriteServices?.data ?? [],
   };
 };
