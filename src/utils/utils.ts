@@ -36,6 +36,7 @@ export const formatPrice = (s: PriceInfo): string => {
 export const formatCordoba = (n: number): string =>
   `C$${Math.round(n).toLocaleString("es-NI")}`;
 
+
 /** Iniciales en mayúscula a partir de nombre y apellido. */
 export const getInitials = (f?: string | null, l?: string | null): string =>
   `${f?.[0] ?? ""}${l?.[0] ?? ""}`.toUpperCase();

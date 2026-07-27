@@ -11,10 +11,13 @@ import {
   Sparkles,
   CalendarCheck,
   CheckCheck,
+  UserPlus,
+  Tag,
   type LucideIcon,
 } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import { NotificationType } from "@/graphql/enums";
 import Combobox from "@/components/ui/combobox";
 import Loader from "@/components/ui/loader";
@@ -64,6 +67,9 @@ const ICON: Record<NotificationType, LucideIcon> = {
   [NotificationType.Review]: Star,
   [NotificationType.ServiceNew]: Sparkles,
   [NotificationType.Booking]: CalendarCheck,
+  [NotificationType.Follow]: UserPlus,
+  [NotificationType.Promo]: Tag,
+  [NotificationType.System]: Bell,
 };
 
 const dayKey = (iso: string) => new Date(iso).toISOString().slice(0, 10);
@@ -86,6 +92,7 @@ interface Props {
 const NotificationsView: React.FC<Props> = ({ basePath }) => {
   const router = useRouter();
   const { user, updateSession } = useAuth();
+  const toast = useToast();
   const [selectedDay, setSelectedDay] = React.useState("ALL");
 
   const { data, loading, refetch } = useQuery(NOTIFICATIONS, {
@@ -106,6 +113,16 @@ const NotificationsView: React.FC<Props> = ({ basePath }) => {
         return `${basePath}/bookings/${n.redirectUuid}`;
       case NotificationType.Message:
         return `${basePath}/messages/${n.redirectUuid}`;
+      // Reseña nueva → el profesional la ve en el detalle de esa reserva.
+      case NotificationType.Review:
+        return `${basePath}/bookings/${n.redirectUuid}`;
+      // Promo / servicio nuevo de un profesional seguido → detalle del servicio
+      // (solo tiene sentido en la vista del cliente).
+      case NotificationType.Promo:
+      case NotificationType.ServiceNew:
+        return basePath.startsWith("/client")
+          ? `${basePath}/explore/${n.redirectUuid}`
+          : null;
       default:
         return null;
     }
@@ -151,9 +168,14 @@ const NotificationsView: React.FC<Props> = ({ basePath }) => {
 
   const onMarkAll = async () => {
     if (!user?.uuid) return;
-    await markAll({ variables: { userUuid: user.uuid } }).catch(() => {});
-    updateSession();
-    refetch();
+    try {
+      await markAll({ variables: { userUuid: user.uuid } });
+      updateSession();
+      refetch();
+      toast.success("Notificaciones marcadas como leídas");
+    } catch (err: any) {
+      toast.error(err.message || "No se pudieron marcar las notificaciones.");
+    }
   };
 
   const Header = (
@@ -168,7 +190,7 @@ const NotificationsView: React.FC<Props> = ({ basePath }) => {
       <View>
         <Text className="font-display text-3xl text-ink">Notificaciones</Text>
         <Text className="mt-1 font-sans text-base text-ink/70">
-          Mensajes, reseñas y novedades de tu cuenta.
+          Mensajes, reseñas y novedades de su cuenta.
         </Text>
       </View>
       {hasUnread ? (
@@ -223,7 +245,7 @@ const NotificationsView: React.FC<Props> = ({ basePath }) => {
             </View>
             <Text className="mt-3 font-sans font-bold text-ink">
               {notifications.length === 0
-                ? "No tenés notificaciones"
+                ? "No tiene notificaciones"
                 : "Sin notificaciones ese día"}
             </Text>
           </View>

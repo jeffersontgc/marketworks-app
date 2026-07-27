@@ -1,8 +1,8 @@
 import React from "react";
-import { Alert } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery, useMutation } from "@apollo/client";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import {
   SERVICE_DETAIL,
   SERVICE_REVIEWS,
@@ -21,6 +21,7 @@ export const useServiceDetail = () => {
   const { uuid } = useLocalSearchParams<{ uuid: string }>();
   const router = useRouter();
   const { user } = useAuth();
+  const toast = useToast();
 
   const [tab, setTab] = React.useState<"info" | "reviews">("info");
   const [contactOpen, setContactOpen] = React.useState(false);
@@ -97,7 +98,7 @@ export const useServiceDetail = () => {
 
   const openContact = () => {
     if (!user?.uuid) {
-      Alert.alert("Iniciá sesión", "Iniciá sesión como cliente para contactar.");
+      toast.warning("Inicie sesión como cliente para contactar.");
       return;
     }
     const def = addresses.find((a: { isDefault?: boolean }) => a.isDefault);
@@ -111,7 +112,7 @@ export const useServiceDetail = () => {
 
   const handleContact = async () => {
     if (!addressUuid) {
-      Alert.alert("Elegí una dirección", "Necesitás una dirección guardada.");
+      toast.warning("Necesita una dirección guardada.");
       return;
     }
     try {
@@ -126,12 +127,13 @@ export const useServiceDetail = () => {
       const convoUuid = res.data?.contactProfessional?.uuid;
       if (res.data?.contactProfessional?.status) {
         setContactOpen(false);
+        toast.success("Solicitud enviada");
         router.push(
           convoUuid ? `/client/messages/${convoUuid}` : "/client/messages",
         );
       }
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo contactar.");
+      toast.error(err.message || "No se pudo contactar al profesional.");
     }
   };
 

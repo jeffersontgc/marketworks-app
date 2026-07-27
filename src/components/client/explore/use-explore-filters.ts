@@ -1,5 +1,5 @@
 import React from "react";
-import { useQuery } from "@apollo/client";
+import { useQuery, NetworkStatus } from "@apollo/client";
 import {
   WORKS,
   WORK_ATTRIBUTES,
@@ -8,6 +8,7 @@ import {
   MUNICIPALITIES,
 } from "@/utils/querys";
 import useDebounce from "@/hook/useDebounce";
+import { groupByProfessional } from "./group";
 import type {
   FilterChip,
   ProGroup,
@@ -16,14 +17,20 @@ import type {
   WorkAttr,
 } from "./types";
 
+interface InitialFilters {
+  search?: string;
+  workUuid?: string;
+}
+
 /**
- * Concentra TODA la lógica de "Explorar profesionales":
+ * Concentra TODA la lógica de la página de "Búsqueda avanzada":
  * estado de filtros, catálogos, debounce, consulta, agrupado por profesional
  * y los chips de filtros aplicados. Las vistas sólo consumen este hook.
+ * Acepta valores iniciales (p. ej. desde los params de navegación).
  */
-export const useExploreFilters = () => {
-  const [search, setSearch] = React.useState("");
-  const [workUuid, setWorkUuid] = React.useState("");
+export const useExploreFilters = (initial?: InitialFilters) => {
+  const [search, setSearch] = React.useState(initial?.search ?? "");
+  const [workUuid, setWorkUuid] = React.useState(initial?.workUuid ?? "");
 
   // Filtros del oficio (atributos)
   const [facets, setFacets] = React.useState<Record<string, string[]>>({});
@@ -123,7 +130,7 @@ export const useExploreFilters = () => {
       minPrice: debouncedMinPrice ? Number(debouncedMinPrice) : null,
       maxPrice: debouncedMaxPrice ? Number(debouncedMaxPrice) : null,
       onlyActive: true,
-      take: 60,
+      take: 30,
     };
   }, [
     debouncedSearch,
@@ -143,10 +150,38 @@ export const useExploreFilters = () => {
     debouncedMaxPrice,
   ]);
 
-  const { data, loading } = useQuery(EXPLORE_SERVICES, {
-    variables: queryVars,
-    fetchPolicy: "cache-and-network",
-  });
+  const { data, loading, fetchMore, networkStatus } = useQuery(
+    EXPLORE_SERVICES,
+    {
+      variables: { ...queryVars, page: 1 },
+      fetchPolicy: "cache-and-network",
+      notifyOnNetworkStatusChange: true,
+    },
+  );
+
+  const nextPage: number | null = data?.services?.nextPage ?? null;
+  const loadingMore = networkStatus === NetworkStatus.fetchMore;
+
+  // Scroll infinito: trae la siguiente página de servicios y los acumula.
+  // La agrupación por profesional deduplica automáticamente entre páginas.
+  const loadMore = React.useCallback(() => {
+    if (nextPage == null || loadingMore) return;
+    void fetchMore({
+      variables: { page: nextPage },
+      updateQuery: (prev, { fetchMoreResult }) => {
+        if (!fetchMoreResult) return prev;
+        return {
+          services: {
+            ...fetchMoreResult.services,
+            data: [
+              ...(prev.services?.data ?? []),
+              ...(fetchMoreResult.services?.data ?? []),
+            ],
+          },
+        };
+      },
+    });
+  }, [nextPage, loadingMore, fetchMore]);
 
   // ¿El texto escrito aún no se aplicó (esperando el debounce)?
   const isPending =
@@ -157,35 +192,10 @@ export const useExploreFilters = () => {
   const results: ServiceResult[] = data?.services?.data ?? [];
 
   // Agrupa los servicios por PROFESIONAL → una card por persona.
-  const professionals: ProGroup[] = React.useMemo(() => {
-    const map = new Map<string, ProGroup>();
-    for (const s of results) {
-      const p = s.professional;
-      let g = map.get(p.uuid);
-      if (!g) {
-        g = {
-          uuid: p.uuid,
-          firstname: p.firstname,
-          lastname: p.lastname,
-          pictureProfile: p.pictureProfile ?? null,
-          isVerified: !!p.isVerified,
-          rating: p.rating ?? null,
-          reviewsCount: p.reviewsCount ?? null,
-          cityName: p.city?.name ?? null,
-          profession: p.workType?.name ?? null,
-          servicesCount: 0,
-          minPrice: null,
-        };
-        map.set(p.uuid, g);
-      }
-      g.servicesCount += 1;
-      if (s.basePrice != null) {
-        g.minPrice =
-          g.minPrice == null ? s.basePrice : Math.min(g.minPrice, s.basePrice);
-      }
-    }
-    return Array.from(map.values());
-  }, [results]);
+  const professionals: ProGroup[] = React.useMemo(
+    () => groupByProfessional(results),
+    [results],
+  );
 
   // ── Mutadores de alto nivel ────────────────────────────────────────────────
   const toggleFacet = (key: string, value: string) =>
@@ -381,6 +391,10 @@ export const useExploreFilters = () => {
     resultsCount: results.length,
     loading,
     isPending,
+    // paginación (scroll infinito)
+    loadMore,
+    hasMore: nextPage != null,
+    loadingMore,
     // chips + acciones globales
     chips,
     clearAll,

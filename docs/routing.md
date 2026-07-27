@@ -8,47 +8,49 @@ La app **no incluye** landing ni páginas de marketing (eso es solo web). Abre e
 
 | Ruta | Archivo | Rol |
 | ---- | ------- | --- |
-| `/` | `app/index.tsx` | Decide destino: `loading` → `Loader`; sin `user` → `/login`; según `role.value` → `/professional/dashboard` o `/client/dashboard`. |
+| `/` | `app/index.tsx` | Decide destino: `loading` → marca + spinner (fondo oscuro); **sin `user` → `/welcome`**; según `role.value` → `/professional/dashboard` o `/client/dashboard`. |
 | `/showcase` | `app/showcase.tsx` | Pantalla de muestra de componentes (dev). |
 
 ## Auth — grupo `(auth)`
 
 | Ruta | Archivo |
 | ---- | ------- |
-| `/login` | `app/(auth)/login.tsx` |
+| `/welcome` | `app/(auth)/welcome.tsx` (bienvenida: fondo oscuro + marca + botones **Iniciar sesión** / **Crear cuenta**) |
+| `/login` | `app/(auth)/login.tsx` (rediseñado: "Recordarme", "¿Olvidó su contraseña?", **Continuar con Google**) |
+| `/forgot-password` | `app/(auth)/forgot-password.tsx` (reset en 2 pasos: correo → código + nueva contraseña) |
 | `/register` | `app/(auth)/register/index.tsx` (selector: cliente / profesional) |
 | `/register/client` | `app/(auth)/register/client.tsx` |
 | `/register/professional` | `app/(auth)/register/professional.tsx` |
 
-> El grupo `(auth)` no altera la URL (los paréntesis son solo agrupación). No tiene guard: si ya hay sesión, el gate raíz ya redirige al dashboard.
+> El grupo `(auth)` no altera la URL (los paréntesis son solo agrupación). No tiene guard: si ya hay sesión, el gate raíz ya redirige al dashboard. El login y los 3 flujos de registro comparten el shell `AuthScreen`; `welcome`/`forgot-password` no lo usan (ver [`components.md`](./components.md)).
 
 ## Cliente — `client/` (Tabs, rol CLIENT)
 
-Guard + navegación en `app/client/_layout.tsx`: `loading` → `Loader`; sin `user` → `<Redirect href="/login" />`; si `role === PROFESSIONAL` → `<Redirect href="/professional/dashboard" />`. Navegación primaria = **`Tabs`** (activo coral `#ff6a4c`, inactivo `#1e1b2e66`).
+Guard + navegación en `app/client/_layout.tsx`: `loading` → `Loader`; sin `user` → `<Redirect href="/login" />`; si `role === PROFESSIONAL` → `<Redirect href="/professional/dashboard" />`. Monta `ClientProvider` (contexto del cliente). Navegación primaria = **`Tabs`** (activo coral `#ff6a4c`, inactivo `#1e1b2e66`): **Inicio, Explorar, Reservas**. Mensajes y Perfil se quitaron de la barra: se acceden desde el `AppHeader`.
 
 | Tab / Ruta | Archivo | Visible en tab bar |
 | ---------- | ------- | ------------------ |
 | `dashboard` (Inicio) | `client/dashboard.tsx` | ✅ |
-| `explore` (Explorar) | `client/explore/index.tsx` · `[uuid].tsx` (detalle servicio) + `_layout.tsx` (Stack) | ✅ |
+| `explore` (Explorar) | `client/explore/index.tsx` (descubrimiento) · `search.tsx` (búsqueda avanzada + filtros) · `[uuid].tsx` (detalle servicio) + `_layout.tsx` (Stack) | ✅ |
 | `bookings` (Reservas) | `client/bookings/index.tsx` · `[uuid].tsx` (detalle, sin mapa) + `_layout.tsx` | ✅ |
-| `messages` (Mensajes) | `client/messages/index.tsx` · `[uuid].tsx` (chat) + `_layout.tsx` | ✅ |
-| `profile` (Perfil) | `client/profile.tsx` | ✅ |
-| `notifications` | `client/notifications.tsx` | ❌ `options={{ href: null }}` |
+| `messages` (Mensajes) | `client/messages/index.tsx` · `[uuid].tsx` (chat) + `_layout.tsx` | ❌ `href: null` (desde header; barra oculta en el hilo de chat) |
+| `profile` (Perfil) | `client/profile/index.tsx` (menú) · `info.tsx` (editar datos: nombre, teléfono, **departamento, municipio, foto**) · `addresses.tsx` (direcciones) + `_layout.tsx` | ❌ `href: null` (desde header) |
+| `notifications` | `client/notifications.tsx` | ❌ `href: null` (desde header) |
 | `professional/[uuid]` | `client/professional/[uuid].tsx` (perfil público del profesional) + `_layout.tsx` | ❌ `href: null` |
 
 ## Profesional — `professional/` (Tabs, rol PROFESSIONAL)
 
-Guard en `app/professional/_layout.tsx`: `loading` → `Loader`; sin `user` → `/login`; si `role !== PROFESSIONAL` → `/client/dashboard`.
+Guard en `app/professional/_layout.tsx`: `loading` → `Loader`; sin `user` → `/login`; si `role !== PROFESSIONAL` → `/client/dashboard`. Monta `ProfessionalProvider` (contexto del profesional). Tabs: **Inicio, Servicios, Reservas, Análisis** (analytics pasó a ser tab). Mensajes y Perfil se quitaron de la barra: se acceden desde el `AppHeader`.
 
 | Tab / Ruta | Archivo | Visible en tab bar |
 | ---------- | ------- | ------------------ |
 | `dashboard` (Inicio) | `professional/dashboard.tsx` | ✅ |
 | `services` (Servicios) | `professional/services/index.tsx` · `form.tsx` + `_layout.tsx` | ✅ |
 | `bookings` (Reservas) | `professional/bookings/index.tsx` · `[uuid].tsx` (con mapa) + `_layout.tsx` | ✅ |
-| `messages` (Mensajes) | `professional/messages/index.tsx` · `[uuid].tsx` (chat) + `_layout.tsx` | ✅ |
-| `profile` (Perfil) | `professional/profile/index.tsx` · `coverage.tsx` (mapa) · `documents.tsx` · `verification.tsx` + `_layout.tsx` | ✅ |
-| `analytics` | `professional/analytics.tsx` | ❌ `href: null` |
-| `notifications` | `professional/notifications.tsx` | ❌ `href: null` |
+| `analytics` (Análisis) | `professional/analytics.tsx` | ✅ |
+| `messages` (Mensajes) | `professional/messages/index.tsx` · `[uuid].tsx` (chat) + `_layout.tsx` | ❌ `href: null` (desde header; barra oculta en el hilo de chat) |
+| `profile` (Perfil) | `professional/profile/index.tsx` · `info.tsx` (editar perfil) · `coverage.tsx` (mapa) · `documents.tsx` · `verification.tsx` + `_layout.tsx` | ❌ `href: null` (desde header) |
+| `notifications` | `professional/notifications.tsx` | ❌ `href: null` (desde header) |
 | `subscription` | `professional/subscription/index.tsx` · `success.tsx` · `cancel.tsx` + `_layout.tsx` | ❌ `href: null` |
 
 Las rutas ocultas (`href: null`) siguen siendo navegables por código (`router.push`); solo no aparecen como pestaña.

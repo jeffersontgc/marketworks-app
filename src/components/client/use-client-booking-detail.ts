@@ -1,8 +1,8 @@
 import React from "react";
-import { Alert } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useQuery, useMutation } from "@apollo/client";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import { BookingStatus } from "@/graphql/enums";
 import {
   CLIENT_BOOKING_DETAIL,
@@ -19,6 +19,7 @@ import {
 export const useClientBookingDetail = () => {
   const { uuid } = useLocalSearchParams<{ uuid: string }>();
   const { user } = useAuth();
+  const toast = useToast();
 
   const { data, loading, refetch } = useQuery(CLIENT_BOOKING_DETAIL, {
     variables: { uuid: uuid ?? "" },
@@ -47,13 +48,19 @@ export const useClientBookingDetail = () => {
     try {
       await updateBooking({
         variables: {
-          input: { uuid: booking.uuid, status: BookingStatus.Cancelled },
+          input: {
+            uuid: booking.uuid,
+            status: BookingStatus.Cancelled,
+            // Quién cancela: así el backend notifica a la contraparte correcta.
+            actorUuid: user?.uuid,
+          },
         },
       });
       await refetch();
       setCancelOpen(false);
+      toast.success("Reserva cancelada");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo cancelar.");
+      toast.error(err.message || "No se pudo cancelar la reserva.");
     }
   };
 
@@ -72,14 +79,15 @@ export const useClientBookingDetail = () => {
       });
       await refetch();
       setReviewOpen(false);
+      toast.success("Reseña enviada");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo enviar la reseña.");
+      toast.error(err.message || "No se pudo enviar la reseña.");
     }
   };
 
   const handleReport = async () => {
     if (!reportReason) {
-      Alert.alert("Elegí un motivo");
+      toast.warning("Elija un motivo");
       return;
     }
     try {
@@ -94,12 +102,12 @@ export const useClientBookingDetail = () => {
           },
         },
       });
-      Alert.alert("Reporte enviado", "Nuestro equipo lo revisará.");
+      toast.success("Reporte enviado");
       setReportOpen(false);
       setReportReason("");
       setReportDesc("");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo enviar el reporte.");
+      toast.error(err.message || "No se pudo enviar el reporte.");
     }
   };
 

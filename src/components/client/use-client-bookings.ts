@@ -1,5 +1,5 @@
 import React from "react";
-import { useQuery } from "@apollo/client";
+import { useQuery, NetworkStatus } from "@apollo/client";
 import { useAuth } from "@/context/auth";
 import { BookingStatus } from "@/graphql/enums";
 import { CLIENT_BOOKINGS } from "@/utils/querys";
@@ -15,7 +15,7 @@ export interface ClientBookingRow {
   scheduledAt: string;
   totalPrice?: number | null;
   address?: string | null;
-  service?: { title: string } | null;
+  service?: { title: string; photo?: string | null } | null;
   professional: {
     firstname: string;
     lastname: string;
@@ -42,11 +42,13 @@ export const useClientBookings = () => {
   const { user } = useAuth();
   const [filter, setFilter] = React.useState<ClientBookingFilter>("all");
 
-  const { data, loading } = useQuery(CLIENT_BOOKINGS, {
+  const { data, loading, refetch, networkStatus } = useQuery(CLIENT_BOOKINGS, {
     variables: { clientUuid: user?.uuid ?? "" },
     skip: !user?.uuid,
     fetchPolicy: "cache-and-network",
+    notifyOnNetworkStatusChange: true,
   });
+  const refreshing = networkStatus === NetworkStatus.refetch;
   const bookings: ClientBookingRow[] = data?.bookings?.data ?? [];
 
   const counts: Record<ClientBookingFilter, number> = {
@@ -69,5 +71,14 @@ export const useClientBookings = () => {
       );
     });
 
-  return { loading, bookings, counts, filtered, filter, setFilter };
+  return {
+    loading,
+    bookings,
+    counts,
+    filtered,
+    filter,
+    setFilter,
+    refetch,
+    refreshing,
+  };
 };

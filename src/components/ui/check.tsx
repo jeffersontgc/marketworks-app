@@ -7,8 +7,8 @@ interface Props {
   size?: "sm" | "md";
 }
 
-const DIM = { sm: 18, md: 22 } as const;
-const ICON = { sm: 12, md: 14 } as const;
+const DIM = { sm: 13, md: 22 } as const;
+const ICON = { sm: 8, md: 14 } as const;
 
 /**
  * Sello de verificado (port del `Check` web): círculo coral + check blanco.
@@ -22,7 +22,11 @@ const Check: React.FC<Props> = ({ verified, size = "md" }) => {
       className="items-center justify-center rounded-full bg-coral"
       style={{ width: DIM[size], height: DIM[size] }}
     >
-      <CheckIcon size={ICON[size]} color="#ffffff" strokeWidth={3} />
+      <CheckIcon
+        size={ICON[size]}
+        color="#ffffff"
+        strokeWidth={size === "sm" ? 3.5 : 3}
+      />
     </View>
   );
 };

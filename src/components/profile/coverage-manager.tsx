@@ -48,7 +48,7 @@ const CoverageManager: React.FC = () => {
             Zonas de cobertura
           </Text>
           <Text className="mt-0.5 font-sans text-sm text-ink/60">
-            Define dónde ofreces tus servicios para que te encuentren los
+            Defina dónde ofrece sus servicios para que lo encuentren los
             clientes correctos.
           </Text>
         </View>
@@ -66,8 +66,8 @@ const CoverageManager: React.FC = () => {
         <View className="flex-row items-start gap-3 rounded-2xl bg-mist p-4">
           <Lock color="#1e1b2e80" size={16} />
           <Text className="flex-1 font-sans text-sm text-ink/70">
-            Con el plan Free puedes definir{" "}
-            <Text className="font-bold">1 zona</Text>. Mejora a{" "}
+            Con el plan Free puede definir{" "}
+            <Text className="font-bold">1 zona</Text>. Mejore a{" "}
             <Text className="font-bold">Pro</Text> para agregar varias zonas y
             activar la <Text className="font-bold">cobertura nacional</Text>.
           </Text>
@@ -83,10 +83,10 @@ const CoverageManager: React.FC = () => {
             <MapPin color="#1e1b2e66" size={28} />
           </View>
           <Text className="mt-4 font-sans font-bold text-ink">
-            Aún no defines tu cobertura
+            Aún no define su cobertura
           </Text>
           <Text className="mt-1 text-center font-sans text-sm text-ink/60">
-            Agrega la zona donde trabajas para empezar a recibir solicitudes
+            Agregue la zona donde trabaja para empezar a recibir solicitudes
             cercanas.
           </Text>
         </View>
@@ -113,7 +113,7 @@ const CoverageManager: React.FC = () => {
                   </Text>
                   <Text className="mt-0.5 font-sans text-sm text-ink/60">
                     {item.allCoverage
-                      ? "Atiendes en todo el país"
+                      ? "Atiende en todo el país"
                       : `${item.radiusKm ?? 0} km a la redonda`}
                   </Text>
                 </View>
@@ -180,10 +180,10 @@ const CoverageManager: React.FC = () => {
                   Punto central y radio
                 </Text>
                 <Text className="mb-2 font-sans text-xs text-ink/55">
-                  Toca el mapa para marcar el centro y ajusta el radio con los
+                  Toque el mapa para marcar el centro y ajuste el radio con los
                   controles del mapa.
                   {existingZones.length > 0
-                    ? " Tus otras zonas aparecen en gris."
+                    ? " Sus otras zonas aparecen en gris."
                     : ""}
                 </Text>
                 <View className="h-72 overflow-hidden rounded-2xl border border-ink/10">
@@ -232,7 +232,7 @@ const CoverageManager: React.FC = () => {
         title="Eliminar zona"
       >
         <Text className="font-sans text-sm text-ink/70">
-          ¿Seguro que quieres eliminar esta zona de cobertura?
+          ¿Seguro que quiere eliminar esta zona de cobertura?
         </Text>
         <View className="mt-5 gap-3">
           <Button variant="accent" fullWidth onPress={confirmDelete}>

@@ -1,6 +1,7 @@
 import React from "react";
-import { Alert, FlatList, Keyboard, Platform } from "react-native";
+import { FlatList, Keyboard, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { gql, useQuery, useMutation, useApolloClient } from "@apollo/client";
 import { io, type Socket } from "socket.io-client";
@@ -9,6 +10,7 @@ import { ArrowLeft, Send, Check, CheckCheck, Paperclip, DollarSign } from "lucid
 import { View, Text, Pressable, TextInput } from "@/tw";
 import { Image } from "@/tw/image";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import { getToken } from "@/lib/auth-token";
 import { uploadFile } from "@/lib/upload";
 import { API_URL } from "@/lib/config";
@@ -69,6 +71,7 @@ const ChatThread: React.FC = () => {
   const { uuid } = useLocalSearchParams<{ uuid: string }>();
   const router = useRouter();
   const { user, updateSession } = useAuth();
+  const toast = useToast();
   const myUuid = user?.uuid;
 
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
@@ -219,7 +222,7 @@ const ChatThread: React.FC = () => {
         files: [{ url, type: a.mimeType ?? "application/octet-stream" }],
       });
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo subir el archivo.");
+      toast.error(err.message || "No se pudo subir el archivo.");
     } finally {
       setUploading(false);
     }
@@ -231,8 +234,9 @@ const ChatThread: React.FC = () => {
       await respondOffer({ variables: { messageUuid, userUuid: myUuid, accept } });
       await refetch();
       await updateSession();
-    } catch {
-      /* noop */
+      toast.success(accept ? "Oferta aceptada" : "Oferta rechazada");
+    } catch (err: any) {
+      toast.error(err.message || "No se pudo responder a la oferta.");
     }
   };
 
@@ -243,6 +247,7 @@ const ChatThread: React.FC = () => {
   if (loading && messages.length === 0) {
     return (
       <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
+        <StatusBar style="dark" />
         <Loader label="Cargando chat…" className="flex-1" />
       </SafeAreaView>
     );
@@ -250,6 +255,7 @@ const ChatThread: React.FC = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top", "bottom"]}>
+      <StatusBar style="dark" />
       <View className="flex-row items-center gap-2 border-b border-ink/10 bg-white px-3 py-2">
         <Pressable
           onPress={() => router.back()}
@@ -266,10 +272,12 @@ const ChatThread: React.FC = () => {
             </Text>
           )}
         </View>
-        <Text className="flex-1 font-sans font-bold text-ink" numberOfLines={1}>
-          {other?.firstname} {other?.lastname}
-        </Text>
-        <Check2 verified={!!other?.isVerified} size="sm" />
+        <View className="flex-1 flex-row items-center gap-1">
+          <Text className="shrink font-sans font-bold text-ink" numberOfLines={1}>
+            {other?.firstname} {other?.lastname}
+          </Text>
+          <Check2 verified={!!other?.isVerified} size="sm" />
+        </View>
       </View>
 
       <View className="flex-1" style={{ paddingBottom: kbHeight }}>
@@ -430,7 +438,7 @@ const ChatThread: React.FC = () => {
             <TextInput
               value={text}
               onChangeText={setText}
-              placeholder={uploading ? "Subiendo archivo…" : "Escribí un mensaje…"}
+              placeholder={uploading ? "Subiendo archivo…" : "Escriba un mensaje…"}
               placeholderTextColor="#1e1b2e66"
               multiline
               editable={!uploading}

@@ -1,10 +1,13 @@
 import { Redirect, Tabs, useSegments } from "expo-router";
+import { Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { House, Search, CalendarCheck } from "lucide-react-native";
+import { House, Compass, CalendarCheck, Tag } from "lucide-react-native";
 import { useAuth } from "@/context/auth";
 import ClientProvider from "@/context/client";
 import { UserRole } from "@/graphql/enums";
 import Loader from "@/components/ui/loader";
+import { usePushToken } from "@/hook/usePushToken";
+import { usePushRedirect } from "@/hook/usePushRedirect";
 
 const CORAL = "#ff6a4c";
 const INACTIVE = "#1e1b2e66";
@@ -12,6 +15,9 @@ const INACTIVE = "#1e1b2e66";
 /** Guard + navegación principal (Tabs) del cliente. */
 export default function ClientLayout() {
   const { user, loading } = useAuth();
+  // Registra el token de push y navega al destino al tocar una notificación.
+  usePushToken();
+  usePushRedirect();
   const segments = useSegments();
   // ¿Estamos dentro del hilo de chat (messages/[uuid])? Ocultamos la tab bar
   // para que no tape el input de escritura.
@@ -39,6 +45,10 @@ export default function ClientLayout() {
           tabBarActiveTintColor: CORAL,
           tabBarInactiveTintColor: INACTIVE,
           tabBarLabelStyle: { fontSize: 11 },
+          // Quita el ripple/sombra de Android al tocar una tab.
+          tabBarButton: (props) => (
+            <Pressable {...(props as any)} android_ripple={null} />
+          ),
         }}
       >
         <Tabs.Screen
@@ -55,8 +65,15 @@ export default function ClientLayout() {
           options={{
             title: "Explorar",
             tabBarIcon: ({ color, size }) => (
-              <Search color={color} size={size} />
+              <Compass color={color} size={size} />
             ),
+          }}
+        />
+        <Tabs.Screen
+          name="promotions"
+          options={{
+            title: "Promos",
+            tabBarIcon: ({ color, size }) => <Tag color={color} size={size} />,
           }}
         />
         <Tabs.Screen

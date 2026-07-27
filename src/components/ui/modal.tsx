@@ -45,8 +45,8 @@ const Modal: React.FC<Props> = ({ open, onClose, title, children }) => {
     >
       <Pressable
         onPress={onClose}
-        style={{ paddingBottom: kbHeight }}
-        className="flex-1 justify-end bg-black/50 sm:items-center sm:justify-center"
+        style={{ paddingBottom: kbHeight, backgroundColor: "rgba(15,13,26,0.6)" }}
+        className="flex-1 justify-end sm:items-center sm:justify-center"
       >
         {/* Detener la propagación: tocar la tarjeta no cierra */}
         <Pressable

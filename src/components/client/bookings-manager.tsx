@@ -6,7 +6,6 @@ import { useRouter } from "expo-router";
 import {
   Clock,
   Star,
-  ChevronRight,
   CalendarCheck,
   KeyRound,
   MapPin,
@@ -19,6 +18,8 @@ import { formatCordoba, getInitials, weekdayShortDate, timeLabel } from "@/utils
 import StatusBadge from "@/components/ui/status-badge";
 import Button from "@/components/ui/button";
 import Loader from "@/components/ui/loader";
+import ServicePhoto from "@/components/ui/service-photo";
+import Check from "@/components/ui/check";
 import {
   useClientBookings,
   type ClientBookingRow,
@@ -28,14 +29,14 @@ const bookingHint = (b: ClientBookingRow) => {
   if (PIN_BOOKING_STATUSES.has(b.status))
     return { icon: KeyRound, text: "PIN listo para iniciar" };
   if (b.status === BookingStatus.Completed && !b.review)
-    return { icon: Star, text: "Calificá tu experiencia" };
+    return { icon: Star, text: "Califique su experiencia" };
   return null;
 };
 
 /** Lista de reservas del cliente (port de `components/client/client-bookings.tsx`). */
 const BookingsManager: React.FC = () => {
   const router = useRouter();
-  const { loading, bookings, counts, filtered, filter, setFilter } =
+  const { loading, bookings, counts, filtered, filter, setFilter, refetch, refreshing } =
     useClientBookings();
 
   const Header = (
@@ -43,7 +44,7 @@ const BookingsManager: React.FC = () => {
       <View>
         <Text className="font-display text-3xl text-ink">Mis reservas</Text>
         <Text className="mt-1 font-sans text-base text-ink/70">
-          Seguí el estado de los servicios que contrataste.
+          Siga el estado de los servicios que contrató.
         </Text>
       </View>
       <FlatList
@@ -84,7 +85,7 @@ const BookingsManager: React.FC = () => {
     return (
       <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
         <View className="p-5">{Header}</View>
-        <Loader label="Cargando tus reservas…" className="flex-1" />
+        <Loader label="Cargando sus reservas…" className="flex-1" />
       </SafeAreaView>
     );
   }
@@ -96,6 +97,8 @@ const BookingsManager: React.FC = () => {
         data={filtered}
         keyExtractor={(b) => b.uuid}
         ListHeaderComponent={Header}
+        onRefresh={() => refetch()}
+        refreshing={refreshing}
         contentContainerStyle={{ padding: 20, gap: 12 }}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
@@ -105,13 +108,13 @@ const BookingsManager: React.FC = () => {
             </View>
             <Text className="mt-4 font-sans font-bold text-ink">
               {bookings.length === 0
-                ? "Todavía no tenés reservas"
+                ? "Todavía no tiene reservas"
                 : "No hay reservas en este filtro"}
             </Text>
             {bookings.length === 0 ? (
               <>
                 <Text className="mt-1 text-center font-sans text-sm text-ink/60">
-                  Explorá profesionales y contactá a uno para empezar.
+                  Explore profesionales y contacte a uno para empezar.
                 </Text>
                 <Button
                   className="mt-6"
@@ -129,77 +132,90 @@ const BookingsManager: React.FC = () => {
           return (
             <Pressable
               onPress={() => router.push(`/client/bookings/${item.uuid}`)}
-              className="rounded-3xl border border-ink/10 bg-white p-4 active:opacity-90"
+              className="overflow-hidden rounded-3xl border border-ink/10 bg-white active:opacity-90"
             >
-              <View className="flex-row items-start gap-3">
-                <View className="h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-ink">
-                  {pro.pictureProfile ? (
-                    <Image source={pro.pictureProfile} style={{ width: 48, height: 48 }} />
-                  ) : (
-                    <Text className="font-display text-base text-white">
-                      {getInitials(pro.firstname, pro.lastname)}
-                    </Text>
-                  )}
+              {/* Banner del servicio (16:9) + estado sobrepuesto */}
+              <View
+                className="relative w-full overflow-hidden"
+                style={{ aspectRatio: 16 / 9 }}
+              >
+                <ServicePhoto uri={item.service?.photo} fill />
+                <View className="absolute right-3 top-3">
+                  <StatusBadge status={item.status} size="sm" />
                 </View>
-                <View className="flex-1">
-                  <View className="flex-row items-center justify-between gap-2">
-                    <View className="min-w-0 flex-1">
-                      <Text className="font-sans font-bold text-ink" numberOfLines={1}>
-                        {item.service?.title ?? item.title}
-                      </Text>
-                      <View className="mt-0.5 flex-row items-center gap-1.5">
-                        <Text className="font-sans text-sm text-ink/60" numberOfLines={1}>
-                          {pro.firstname} {pro.lastname}
-                        </Text>
-                        {pro.reviewsCount ? (
-                          <View className="flex-row items-center gap-0.5">
-                            <Star color="#ff6a4c" fill="#ff6a4c" size={12} />
-                            <Text className="font-sans text-xs text-ink/50">
-                              {pro.rating?.toFixed(1)}
-                            </Text>
-                          </View>
-                        ) : null}
-                      </View>
-                    </View>
-                    <StatusBadge status={item.status} size="sm" />
-                  </View>
+              </View>
 
-                  <View className="mt-2 flex-row flex-wrap items-center gap-x-4 gap-y-1">
-                    <View className="flex-row items-center gap-1">
-                      <Clock color="#1e1b2e66" size={14} />
-                      <Text className="font-sans text-xs capitalize text-ink/55">
-                        {weekdayShortDate(item.scheduledAt)}, {timeLabel(item.scheduledAt)}
-                      </Text>
-                    </View>
-                    {item.address ? (
-                      <View className="min-w-0 flex-row items-center gap-1">
-                        <MapPin color="#1e1b2e66" size={14} />
-                        <Text
-                          className="font-sans text-xs text-ink/55"
-                          numberOfLines={1}
-                          style={{ maxWidth: 160 }}
-                        >
-                          {item.address}
-                        </Text>
-                      </View>
-                    ) : null}
-                    {item.totalPrice != null ? (
-                      <Text className="font-sans text-xs font-medium text-ink/70">
-                        {formatCordoba(item.totalPrice)}
-                      </Text>
-                    ) : null}
-                  </View>
+              {/* Información */}
+              <View className="p-4">
+                <Text className="font-sans font-bold text-ink" numberOfLines={1}>
+                  {item.service?.title ?? item.title}
+                </Text>
 
-                  {hint ? (
-                    <View className="mt-2 flex-row items-center gap-1.5 self-start rounded-full bg-coral/10 px-2.5 py-1">
-                      <hint.icon color="#ff6a4c" size={14} />
-                      <Text className="font-sans text-xs font-bold text-coral">
-                        {hint.text}
+                {/* Profesional contratado */}
+                <View className="mt-1.5 flex-row items-center gap-2">
+                  <View className="h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-ink">
+                    {pro.pictureProfile ? (
+                      <Image
+                        source={pro.pictureProfile}
+                        style={{ width: 28, height: 28 }}
+                      />
+                    ) : (
+                      <Text className="font-display text-[11px] text-white">
+                        {getInitials(pro.firstname, pro.lastname)}
+                      </Text>
+                    )}
+                  </View>
+                  <Text
+                    className="shrink font-sans text-sm text-ink/60"
+                    numberOfLines={1}
+                  >
+                    {pro.firstname} {pro.lastname}
+                  </Text>
+                  <Check verified={pro.isVerified} size="sm" />
+                  {pro.reviewsCount ? (
+                    <View className="flex-row items-center gap-0.5">
+                      <Star color="#ff6a4c" fill="#ff6a4c" size={12} />
+                      <Text className="font-sans text-xs text-ink/50">
+                        {pro.rating?.toFixed(1)}
                       </Text>
                     </View>
                   ) : null}
                 </View>
-                <ChevronRight color="#1e1b2e4d" size={18} />
+
+                <View className="mt-3 flex-row flex-wrap items-center gap-x-4 gap-y-1">
+                  <View className="flex-row items-center gap-1">
+                    <Clock color="#1e1b2e66" size={14} />
+                    <Text className="font-sans text-xs capitalize text-ink/55">
+                      {weekdayShortDate(item.scheduledAt)}, {timeLabel(item.scheduledAt)}
+                    </Text>
+                  </View>
+                  {item.address ? (
+                    <View className="min-w-0 flex-row items-center gap-1">
+                      <MapPin color="#1e1b2e66" size={14} />
+                      <Text
+                        className="font-sans text-xs text-ink/55"
+                        numberOfLines={1}
+                        style={{ maxWidth: 160 }}
+                      >
+                        {item.address}
+                      </Text>
+                    </View>
+                  ) : null}
+                  {item.totalPrice != null ? (
+                    <Text className="font-sans text-xs font-medium text-ink/70">
+                      {formatCordoba(item.totalPrice)}
+                    </Text>
+                  ) : null}
+                </View>
+
+                {hint ? (
+                  <View className="mt-3 flex-row items-center gap-1.5 self-start rounded-full bg-coral/10 px-2.5 py-1">
+                    <hint.icon color="#ff6a4c" size={14} />
+                    <Text className="font-sans text-xs font-bold text-coral">
+                      {hint.text}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
             </Pressable>
           );

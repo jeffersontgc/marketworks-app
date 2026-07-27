@@ -16,6 +16,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import apolloClient from "@/lib/apollo";
 import AuthProvider from "@/context/auth";
 import GlobalProvider from "@/context/global";
+import ToastProvider from "@/context/toast";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -27,10 +28,10 @@ export default function RootLayout() {
     PlusJakartaSans_700Bold,
   });
 
+  // Ocultamos el splash nativo al cargar las fuentes; ya en JS toma el relevo
+  // el `BrandSplash` (mismo fondo + logo + texto) mientras resuelve la sesión.
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
+    if (loaded) SplashScreen.hideAsync().catch(() => {});
   }, [loaded]);
 
   if (!loaded) {
@@ -43,7 +44,9 @@ export default function RootLayout() {
       <ApolloProvider client={apolloClient}>
         <AuthProvider>
           <GlobalProvider>
-            <Stack screenOptions={{ headerShown: false }} />
+            <ToastProvider>
+              <Stack screenOptions={{ headerShown: false }} />
+            </ToastProvider>
           </GlobalProvider>
         </AuthProvider>
       </ApolloProvider>

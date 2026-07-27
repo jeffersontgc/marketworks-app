@@ -23,7 +23,7 @@ const BookingsManager: React.FC = () => {
       <View>
         <Text className="font-display text-3xl text-ink">Reservas</Text>
         <Text className="mt-1 font-sans text-base text-ink/70">
-          Gestioná los trabajos que te han contratado.
+          Gestione los trabajos que lo han contratado.
         </Text>
       </View>
 
@@ -90,7 +90,7 @@ const BookingsManager: React.FC = () => {
     return (
       <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
         <View className="p-5">{Header}</View>
-        <Loader label="Cargando tus reservas…" className="flex-1" />
+        <Loader label="Cargando sus reservas…" className="flex-1" />
       </SafeAreaView>
     );
   }
@@ -111,11 +111,11 @@ const BookingsManager: React.FC = () => {
             </View>
             <Text className="mt-4 font-sans font-bold text-ink">
               {filter === "ALL"
-                ? "Aún no tenés reservas"
+                ? "Aún no tiene reservas"
                 : "Sin reservas en este estado"}
             </Text>
             <Text className="mt-1 text-center font-sans text-sm text-ink/60">
-              Cuando un cliente te contrate, sus reservas aparecerán aquí.
+              Cuando un cliente lo contrate, sus reservas aparecerán aquí.
             </Text>
           </View>
         }

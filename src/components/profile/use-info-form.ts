@@ -1,10 +1,10 @@
 import React from "react";
-import { Alert } from "react-native";
 import { useForm } from "react-hook-form";
 import { useQuery, useMutation } from "@apollo/client";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
 import { uploadFile } from "@/lib/upload";
 import { WORKS, CITIES, MUNICIPALITIES, UPDATE_MY_PROFILE } from "@/utils/querys";
 import { getInitials } from "@/utils/utils";
@@ -19,6 +19,7 @@ export interface InfoFormValues {
 /** Lógica del formulario de perfil: hidratación, foto, GPS y guardado. */
 export const useInfoForm = () => {
   const { user, loading, updateSession } = useAuth();
+  const toast = useToast();
 
   const [photoUrl, setPhotoUrl] = React.useState("");
   const [uploadingPhoto, setUploadingPhoto] = React.useState(false);
@@ -85,7 +86,7 @@ export const useInfoForm = () => {
   const handlePhoto = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
-      Alert.alert("Permiso requerido", "Necesitamos acceso a tus fotos.");
+      toast.warning("Necesitamos acceso a sus fotos.");
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -103,7 +104,7 @@ export const useInfoForm = () => {
       });
       setPhotoUrl(url);
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo subir la foto.");
+      toast.error(err.message || "No se pudo subir la foto.");
     } finally {
       setUploadingPhoto(false);
     }
@@ -114,7 +115,7 @@ export const useInfoForm = () => {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert("Permiso denegado", "Activá el permiso de ubicación en Ajustes.");
+        toast.warning("Active el permiso de ubicación en Ajustes.");
         return;
       }
       const pos = await Location.getCurrentPositionAsync({
@@ -125,7 +126,7 @@ export const useInfoForm = () => {
         longitude: pos.coords.longitude,
       });
     } catch {
-      Alert.alert("Error", "No pudimos obtener tu ubicación.");
+      toast.error("No pudimos obtener su ubicación.");
     } finally {
       setLocating(false);
     }
@@ -153,9 +154,9 @@ export const useInfoForm = () => {
         },
       });
       await updateSession();
-      Alert.alert("Listo", "Perfil actualizado");
+      toast.success("Perfil actualizado");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo actualizar el perfil.");
+      toast.error(err.message || "No se pudo actualizar el perfil.");
     } finally {
       setSaving(false);
     }

@@ -1,22 +1,18 @@
 import { Redirect } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/context/auth";
 import { UserRole } from "@/graphql/enums";
-import Loader from "@/components/ui/loader";
+import BrandSplash from "@/components/brand-splash";
 
-/** Gate de la app: decide a dónde entrar según sesión y rol. */
+/**
+ * Gate de la app. Mientras la sesión resuelve (carga real), muestra el
+ * `BrandSplash` (fondo oscuro + logo + texto); luego redirige.
+ */
 export default function Index() {
   const { user, loading } = useAuth();
 
-  if (loading) {
-    return (
-      <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }}>
-        <Loader label="Cargando…" className="flex-1" />
-      </SafeAreaView>
-    );
-  }
+  if (loading) return <BrandSplash />;
 
-  if (!user) return <Redirect href="/login" />;
+  if (!user) return <Redirect href="/welcome" />;
 
   return (
     <Redirect

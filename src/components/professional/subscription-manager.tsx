@@ -72,9 +72,9 @@ const SubscriptionManager: React.FC = () => {
         <ScrollView className="flex-1" contentContainerClassName="p-5 gap-5">
           <BackButton onPress={() => router.back()} />
           <View>
-            <Text className="font-display text-3xl text-ink">Tu plan</Text>
+            <Text className="font-display text-3xl text-ink">Su plan</Text>
             <Text className="mt-1 font-sans text-base text-ink/70">
-              Gestioná tu suscripción Pro.
+              Gestione su suscripción Pro.
             </Text>
           </View>
 
@@ -99,10 +99,10 @@ const SubscriptionManager: React.FC = () => {
 
             <Text className="font-sans text-white/75">
               {subscription.cancelAtPeriodEnd
-                ? `Tu plan se cancelará el ${longDate(subscription.currentPeriodEnd)}.`
+                ? `Su plan se cancelará el ${longDate(subscription.currentPeriodEnd)}.`
                 : subscription.currentPeriodEnd
                   ? `Se renueva el ${longDate(subscription.currentPeriodEnd)}.`
-                  : "Tu plan Pro está activo."}
+                  : "Su plan Pro está activo."}
             </Text>
 
             <Button
@@ -134,11 +134,11 @@ const SubscriptionManager: React.FC = () => {
             <Text className="font-sans text-sm font-medium text-ink">Plan Pro</Text>
           </View>
           <Text className="mt-4 font-display text-3xl leading-tight text-ink">
-            Conseguí más clientes y hacé crecer tu negocio
+            Consiga más clientes y haga crecer su negocio
           </Text>
           <Text className="mt-3 font-sans text-base text-ink/70">
-            Tu plan gratis te limita a 3 trabajos al mes. Con Pro atendés sin
-            límites y aparecés primero ante los clientes de tu zona.
+            Su plan gratis lo limita a 3 trabajos al mes. Con Pro atiende sin
+            límites y aparece primero ante los clientes de su zona.
           </Text>
         </View>
 
@@ -165,7 +165,7 @@ const SubscriptionManager: React.FC = () => {
           <View className="flex-row border-b border-ink/10">
             <View className="flex-1 p-4">
               <Text className="font-sans text-sm font-medium text-ink/60">
-                Compará los planes
+                Compare los planes
               </Text>
             </View>
             <View className="w-20 items-center p-4">
@@ -219,11 +219,11 @@ const SubscriptionManager: React.FC = () => {
               Activar Pro
             </Button>
             <Text className="mt-3 text-center font-sans text-xs text-white/55">
-              Cancelá cuando quieras · Pago seguro con Stripe
+              Cancele cuando quiera · Pago seguro con Stripe
             </Text>
             {!priceId ? (
               <Text className="mt-1 text-center font-sans text-xs text-white/45">
-                Configurá EXPO_PUBLIC_STRIPE_PRICE_ID para activar el pago.
+                Configure EXPO_PUBLIC_STRIPE_PRICE_ID para activar el pago.
               </Text>
             ) : null}
           </View>

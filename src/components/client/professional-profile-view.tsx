@@ -10,13 +10,17 @@ import {
   Siren,
   Briefcase,
   ArrowRight,
+  UserPlus,
+  UserCheck,
   type LucideIcon,
 } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
 import { Image } from "@/tw/image";
-import { formatPrice, getInitials } from "@/utils/utils";
+import { formatPrice, formatCordoba, getInitials } from "@/utils/utils";
 import Check from "@/components/ui/check";
 import Loader from "@/components/ui/loader";
+import { useRegisterView } from "@/hook/useRegisterView";
+import { useFollow } from "@/components/client/use-follow";
 import {
   useProfessionalProfile,
   type ProfileServiceItem,
@@ -37,6 +41,15 @@ const ProfessionalProfileView: React.FC = () => {
   const router = useRouter();
   const { loading, pro, services, svcLoading, location, languages } =
     useProfessionalProfile();
+
+  // Métrica: registra la vista del perfil (una vez, silenciosa).
+  useRegisterView({ type: "PROFILE", professionalUuid: pro?.uuid });
+
+  // Seguir / dejar de seguir (UI optimista + contador).
+  const { isFollowing, followersCount, toggle } = useFollow(
+    pro?.uuid,
+    pro?.followersCount ?? 0,
+  );
 
   if (loading && !pro) {
     return (
@@ -103,6 +116,33 @@ const ProfessionalProfileView: React.FC = () => {
               ) : null}
             </View>
           </View>
+        </View>
+
+        {/* Seguir + contador de seguidores */}
+        <View className="mt-4 flex-row items-center gap-3">
+          <Pressable
+            onPress={toggle}
+            className={`flex-row items-center gap-1.5 rounded-full px-4 py-2 active:opacity-85 ${
+              isFollowing ? "border border-ink/15 bg-white" : "bg-ink"
+            }`}
+          >
+            {isFollowing ? (
+              <UserCheck color="#1e1b2e" size={16} />
+            ) : (
+              <UserPlus color="#ffffff" size={16} />
+            )}
+            <Text
+              className={`font-sans text-sm font-bold ${
+                isFollowing ? "text-ink" : "text-white"
+              }`}
+            >
+              {isFollowing ? "Siguiendo" : "Seguir"}
+            </Text>
+          </Pressable>
+          <Text className="font-sans text-sm text-ink/60">
+            {followersCount}{" "}
+            {followersCount === 1 ? "seguidor" : "seguidores"}
+          </Text>
         </View>
 
         <View className="mt-5 flex-row flex-wrap gap-2">
@@ -180,12 +220,32 @@ const ProfessionalProfileView: React.FC = () => {
               {item.description}
             </Text>
             <View className="mt-4 flex-row items-center justify-between">
-              <View>
-                <Text className="font-sans text-xs text-ink/45">Desde</Text>
-                <Text className="font-display text-lg text-ink">
-                  {formatPrice(item)}
-                </Text>
-              </View>
+              {item.promoActive &&
+              item.basePrice != null &&
+              item.effectivePrice != null ? (
+                <View>
+                  <View className="flex-row items-center gap-2">
+                    <Text className="font-sans text-xs text-ink/45 line-through">
+                      {formatCordoba(item.basePrice)}
+                    </Text>
+                    <View className="rounded-full bg-coral px-2 py-0.5">
+                      <Text className="font-sans-bold text-[10px] text-white">
+                        -{Math.round((1 - item.effectivePrice / item.basePrice) * 100)}%
+                      </Text>
+                    </View>
+                  </View>
+                  <Text className="font-display text-lg text-coral">
+                    {formatCordoba(item.effectivePrice)}
+                  </Text>
+                </View>
+              ) : (
+                <View>
+                  <Text className="font-sans text-xs text-ink/45">Desde</Text>
+                  <Text className="font-display text-lg text-ink">
+                    {formatPrice(item)}
+                  </Text>
+                </View>
+              )}
               <View className="flex-row items-center gap-1">
                 <Text className="font-sans text-sm font-bold text-ink">Ver detalle</Text>
                 <ArrowRight color="#1e1b2e" size={16} />

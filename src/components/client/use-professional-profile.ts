@@ -1,4 +1,5 @@
-import { useLocalSearchParams } from "expo-router";
+import React from "react";
+import { useLocalSearchParams, useFocusEffect } from "expo-router";
 import { useQuery } from "@apollo/client";
 import { PROFESSIONAL_PROFILE, PROFESSIONAL_SERVICES } from "@/utils/querys";
 
@@ -9,6 +10,8 @@ export interface ProfileServiceItem {
   priceType: string;
   basePrice?: number | null;
   currency: string;
+  promoActive?: boolean | null;
+  effectivePrice?: number | null;
   work?: { name: string } | null;
 }
 
@@ -16,11 +19,19 @@ export interface ProfileServiceItem {
 export const useProfessionalProfile = () => {
   const { uuid } = useLocalSearchParams<{ uuid: string }>();
 
-  const { data, loading } = useQuery(PROFESSIONAL_PROFILE, {
+  const { data, loading, refetch } = useQuery(PROFESSIONAL_PROFILE, {
     variables: { uuid: uuid ?? "" },
     skip: !uuid,
     fetchPolicy: "cache-and-network",
   });
+
+  // Al volver a la pantalla (p. ej. después de dejar de seguir desde
+  // "Siguiendo") refresca el perfil para reflejar el contador de seguidores.
+  useFocusEffect(
+    React.useCallback(() => {
+      if (uuid) refetch();
+    }, [uuid, refetch]),
+  );
   const { data: svcData, loading: svcLoading } = useQuery(
     PROFESSIONAL_SERVICES,
     {

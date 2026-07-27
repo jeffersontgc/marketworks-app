@@ -5,11 +5,13 @@ import { useRouter } from "expo-router";
 import {
   ArrowLeft,
   Clock,
+  CalendarPlus,
+  PlayCircle,
   MapPin,
   Navigation,
-  Phone,
   MessageSquare,
   KeyRound,
+  Star,
   X,
 } from "lucide-react-native";
 import { ScrollView, View, Text, Pressable, TextInput } from "@/tw";
@@ -20,7 +22,8 @@ import {
   formatCordoba,
   getInitials,
   fullDateTime,
-  whatsappLink,
+  shortDateTime,
+  timeLabel,
 } from "@/utils/utils";
 import StatusBadge from "@/components/ui/status-badge";
 import Loader from "@/components/ui/loader";
@@ -69,6 +72,63 @@ const BookingDetail: React.FC = () => {
   const client = booking.client;
   const svc = booking.service;
 
+  /** Botón de acción principal según el estado de la reserva. */
+  const handleRenderButton = (s?: BookingStatus) => {
+    switch (s) {
+      case BookingStatus.Pending:
+        return (
+          <>
+            <Button
+              fullWidth
+              loading={updating}
+              onPress={() => changeStatus(BookingStatus.Accepted)}
+            >
+              Aceptar solicitud
+            </Button>
+            <Button
+              variant="secondary"
+              fullWidth
+              onPress={() => changeStatus(BookingStatus.Cancelled)}
+            >
+              Rechazar
+            </Button>
+          </>
+        );
+      case BookingStatus.Accepted:
+        return (
+          <Button
+            fullWidth
+            loading={updating}
+            onPress={() => changeStatus(BookingStatus.OnTheWay)}
+          >
+            Voy en camino
+          </Button>
+        );
+      case BookingStatus.OnTheWay:
+        return (
+          <Button fullWidth onPress={() => setPinOpen(true)}>
+            <KeyRound color="#ffffff" size={18} />
+            <Text className="font-sans text-base font-bold text-white">
+              Iniciar trabajo (PIN)
+            </Text>
+          </Button>
+        );
+      case BookingStatus.InProgress:
+        return (
+          <Button
+            variant="accent"
+            fullWidth
+            loading={updating}
+            onPress={() => changeStatus(BookingStatus.Completed)}
+          >
+            Completar trabajo
+          </Button>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
       <ScrollView className="flex-1" contentContainerClassName="p-5 gap-4">
@@ -103,25 +163,24 @@ const BookingDetail: React.FC = () => {
             <StatusBadge status={status!} size="sm" />
           </View>
 
-          {client?.phone ? (
-            <View className="mt-4 flex-row gap-2 border-t border-ink/10 pt-4">
-              <Pressable
-                onPress={() => Linking.openURL(`tel:${client.phone}`)}
-                className="flex-row items-center gap-2 rounded-full border border-ink/15 px-4 py-2 active:opacity-80"
+          {/* Acciones: botón de estado + abrir chat (todo dentro del app) */}
+          <View className="mt-4 gap-3 border-t border-ink/10 pt-4">
+            {handleRenderButton(status)}
+            {booking.conversation?.uuid ? (
+              <Button
+                variant="secondary"
+                fullWidth
+                onPress={() =>
+                  router.push(`/professional/messages/${booking.conversation.uuid}`)
+                }
               >
-                <Phone color="#1e1b2e" size={16} />
-                <Text className="font-sans text-sm font-medium text-ink">Llamar</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => Linking.openURL(whatsappLink(client.phone))}
-                className="flex-row items-center gap-2 rounded-full px-4 py-2 active:opacity-80"
-                style={{ backgroundColor: "#25D366" }}
-              >
-                <MessageSquare color="#ffffff" size={16} />
-                <Text className="font-sans text-sm font-bold text-white">WhatsApp</Text>
-              </Pressable>
-            </View>
-          ) : null}
+                <MessageSquare color="#1e1b2e" size={18} />
+                <Text className="font-sans text-base font-bold text-ink">
+                  Abrir chat
+                </Text>
+              </Button>
+            ) : null}
+          </View>
         </View>
 
         {/* Timeline / cancelado */}
@@ -170,10 +229,10 @@ const BookingDetail: React.FC = () => {
               </View>
               <View className="flex-1">
                 <Text className="font-sans text-xs font-bold uppercase tracking-wide text-ink/45">
-                  Ubicación del servicio
+                  Ubicación del cliente
                 </Text>
                 <Text className="mt-1 font-sans text-sm text-ink">
-                  {booking.address ?? "Ubicación marcada en el mapa"}
+                  {booking.address ?? "El cliente compartió su ubicación exacta"}
                 </Text>
               </View>
             </View>
@@ -224,6 +283,22 @@ const BookingDetail: React.FC = () => {
               {fullDateTime(booking.scheduledAt)}
             </Text>
           </View>
+          {booking.startedAt ? (
+            <View className="mt-2 flex-row items-center gap-2.5">
+              <PlayCircle color="#ff6a4c" size={16} />
+              <Text className="font-sans text-sm text-ink/75">
+                Iniciado a las {timeLabel(booking.startedAt)}
+              </Text>
+            </View>
+          ) : null}
+          {booking.createdAt ? (
+            <View className="mt-2 flex-row items-center gap-2.5">
+              <CalendarPlus color="#1e1b2e66" size={16} />
+              <Text className="font-sans text-sm text-ink/55">
+                Solicitada el {shortDateTime(booking.createdAt)}
+              </Text>
+            </View>
+          ) : null}
         </View>
 
         {/* Detalle del trabajo */}
@@ -238,75 +313,46 @@ const BookingDetail: React.FC = () => {
           </View>
         ) : null}
 
-        {/* Acciones según estado */}
-        <View className="gap-3">
-          {status === BookingStatus.Pending ? (
-            <>
-              <Button
-                fullWidth
-                loading={updating}
-                onPress={() => changeStatus(BookingStatus.Accepted)}
-              >
-                Aceptar solicitud
-              </Button>
-              <Button
-                variant="secondary"
-                fullWidth
-                onPress={() => changeStatus(BookingStatus.Cancelled)}
-              >
-                Rechazar
-              </Button>
-            </>
-          ) : null}
-
-          {status === BookingStatus.Accepted ? (
-            <Button
-              fullWidth
-              loading={updating}
-              onPress={() => changeStatus(BookingStatus.OnTheWay)}
-            >
-              Voy en camino
-            </Button>
-          ) : null}
-
-          {status === BookingStatus.OnTheWay ? (
-            <Button fullWidth onPress={() => setPinOpen(true)}>
-              <KeyRound color="#ffffff" size={18} />
-              <Text className="font-sans text-base font-bold text-white">
-                Iniciar trabajo (PIN)
+        {/* Reseña del cliente (si ya calificó) */}
+        {booking.review ? (
+          <View className="rounded-3xl border border-ink/10 bg-white p-5">
+            <Text className="font-sans text-xs font-bold uppercase tracking-wide text-ink/45">
+              Reseña del cliente
+            </Text>
+            <View className="mt-2 flex-row items-center gap-1">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <Star
+                  key={n}
+                  size={16}
+                  color="#ff6a4c"
+                  fill={n <= (booking.review?.rating ?? 0) ? "#ff6a4c" : "transparent"}
+                />
+              ))}
+            </View>
+            {booking.review.comment ? (
+              <Text className="mt-2 font-sans text-sm leading-relaxed text-ink/75">
+                {booking.review.comment}
               </Text>
-            </Button>
-          ) : null}
+            ) : null}
+            {booking.review.replyText ? (
+              <View className="mt-3 rounded-2xl bg-cloud p-3">
+                <Text className="font-sans text-xs font-bold text-ink/45">
+                  Su respuesta
+                </Text>
+                <Text className="mt-1 font-sans text-sm text-ink/75">
+                  {booking.review.replyText}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
 
-          {status === BookingStatus.InProgress ? (
-            <Button
-              variant="accent"
-              fullWidth
-              loading={updating}
-              onPress={() => changeStatus(BookingStatus.Completed)}
-            >
-              Completar trabajo
-            </Button>
-          ) : null}
-
-          {booking.conversation?.uuid ? (
-            <Button
-              variant="secondary"
-              onPress={() =>
-                router.push(`/professional/messages/${booking.conversation.uuid}`)
-              }
-            >
-              <MessageSquare color="#1e1b2e" size={18} />
-              <Text className="font-sans text-base font-bold text-ink">Abrir chat</Text>
-            </Button>
-          ) : null}
-        </View>
       </ScrollView>
 
       {/* Modal PIN */}
       <Modal open={pinOpen} onClose={() => setPinOpen(false)} title="Iniciar trabajo">
         <Text className="font-sans text-sm text-ink/70">
-          Pedile al cliente el PIN de inicio e ingresalo para comenzar.
+          Pídale al cliente el PIN de inicio e ingréselo para comenzar.
         </Text>
         <TextInput
           value={pin}

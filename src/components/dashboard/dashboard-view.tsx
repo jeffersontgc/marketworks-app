@@ -12,6 +12,10 @@ import {
   Coins,
   Lock,
   ArrowUpRight,
+  Star,
+  ShieldCheck,
+  Check,
+  X,
   type LucideIcon,
 } from "lucide-react-native";
 import { ScrollView, View, Text, Pressable } from "@/tw";
@@ -30,6 +34,7 @@ import AppHeader from "@/components/layout/app-header";
 import {
   useDashboard,
   type DashboardBooking,
+  type DashboardReview,
 } from "@/components/dashboard/use-dashboard";
 
 const Kpi: React.FC<{
@@ -110,6 +115,86 @@ const TodayJobCard: React.FC<{ b: DashboardBooking; onPress: () => void }> = ({
   );
 };
 
+/** Fila de solicitud pendiente con acciones rápidas (Pro). */
+const PendingRequestRow: React.FC<{
+  b: DashboardBooking;
+  onPress: () => void;
+  onAccept: () => void;
+  onReject: () => void;
+  busy?: boolean;
+}> = ({ b, onPress, onAccept, onReject, busy }) => (
+  <View className="rounded-2xl border border-ink/10 p-3">
+    <Pressable
+      onPress={onPress}
+      className="flex-row items-center gap-3 active:opacity-80"
+    >
+      <View className="h-11 w-11 items-center justify-center rounded-xl bg-mist">
+        <Text className="font-sans text-[10px] uppercase text-ink/50">
+          {monthShort(b.scheduledAt)}
+        </Text>
+        <Text className="font-display text-base text-ink">
+          {dayNum(b.scheduledAt)}
+        </Text>
+      </View>
+      <View className="flex-1">
+        <Text className="font-sans-bold text-ink" numberOfLines={1}>
+          {b.service?.title ?? b.title}
+        </Text>
+        <Text className="mt-0.5 font-sans text-sm text-ink/60" numberOfLines={1}>
+          {timeLabel(b.scheduledAt)} · {b.client.firstname} {b.client.lastname}
+        </Text>
+      </View>
+    </Pressable>
+    <View className="mt-3 flex-row gap-2">
+      <Pressable
+        disabled={busy}
+        onPress={onAccept}
+        className="flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-coral py-2.5 active:opacity-80"
+      >
+        <Check color="#ffffff" size={16} />
+        <Text className="font-sans-bold text-sm text-white">Aceptar</Text>
+      </Pressable>
+      <Pressable
+        disabled={busy}
+        onPress={onReject}
+        className="flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-ink/15 py-2.5 active:opacity-70"
+      >
+        <X color="#1e1b2e99" size={16} />
+        <Text className="font-sans-medium text-sm text-ink/70">Rechazar</Text>
+      </Pressable>
+    </View>
+  </View>
+);
+
+/** Fila de reseña (Pro). */
+const ReviewItem: React.FC<{ r: DashboardReview }> = ({ r }) => (
+  <View className="rounded-2xl border border-ink/10 p-3">
+    <View className="flex-row items-center justify-between">
+      <Text className="flex-1 font-sans-bold text-sm text-ink" numberOfLines={1}>
+        {r.client?.firstname} {r.client?.lastname}
+      </Text>
+      <View className="flex-row items-center gap-0.5">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Star
+            key={n}
+            size={12}
+            color="#ff6a4c"
+            fill={n <= r.rating ? "#ff6a4c" : "transparent"}
+          />
+        ))}
+      </View>
+    </View>
+    {r.comment ? (
+      <Text className="mt-1 font-sans text-sm text-ink/70" numberOfLines={2}>
+        {r.comment}
+      </Text>
+    ) : null}
+    {!r.replyText ? (
+      <Text className="mt-1 font-sans-bold text-xs text-coral">Sin responder</Text>
+    ) : null}
+  </View>
+);
+
 /** Panel del profesional (port de `components/dashboard/dashboard-view.tsx`). */
 const DashboardView: React.FC = () => {
   const router = useRouter();
@@ -124,8 +209,19 @@ const DashboardView: React.FC = () => {
     todayBookings,
     pendingEarnings,
     earnedThisMonth,
-    completedThisMonth,
+    completedThisMonthCount,
     activeServices,
+    completing,
+    acceptBooking,
+    rejectBooking,
+    recentReviews,
+    pendingReplyCount,
+    rating,
+    reviewsCount,
+    acceptanceRate,
+    isVerified,
+    verificationStatus,
+    docsCount,
     refreshing,
     onRefresh,
   } = useDashboard();
@@ -134,7 +230,7 @@ const DashboardView: React.FC = () => {
     return (
       <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
         <AppHeader basePath="/professional" />
-        <Loader label="Cargando tu panel…" className="flex-1" />
+        <Loader label="Cargando su panel…" className="flex-1" />
       </SafeAreaView>
     );
   }
@@ -160,11 +256,39 @@ const DashboardView: React.FC = () => {
             {user?.firstname} {user?.lastname}
           </Text>
           <Text className="mt-1 font-sans text-base text-ink/70">
-            Esto es lo que necesitás atender hoy.
+            Esto es lo que necesita atender hoy.
           </Text>
         </View>
 
-        {/* Trabajos de hoy (scroll horizontal) */}
+        {/* Verificación (Pro) — solo si aún no está verificado */}
+        {hasActiveSubscription && !isVerified ? (
+          <Pressable
+            onPress={() => router.push("/professional/profile/verification")}
+            className="flex-row items-center gap-3 rounded-3xl border border-coral/30 bg-coral/5 p-5 active:opacity-90"
+          >
+            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-coral">
+              <ShieldCheck color="#ffffff" size={22} />
+            </View>
+            <View className="flex-1">
+              <Text className="font-sans-bold text-ink">
+                {verificationStatus === "PENDING"
+                  ? "Verificación en revisión"
+                  : "Verifique su cuenta"}
+              </Text>
+              <Text className="mt-0.5 font-sans text-sm text-ink/65">
+                {verificationStatus === "PENDING"
+                  ? "Su solicitud está en revisión."
+                  : docsCount > 0
+                    ? "Ya subió documentos: solicite la verificación."
+                    : "Suba sus documentos y consiga el sello de verificado."}
+              </Text>
+            </View>
+            <ArrowUpRight color="#ff6a4c" size={20} />
+          </Pressable>
+        ) : null}
+
+        {/* Trabajos de hoy (scroll horizontal) — Pro */}
+        {hasActiveSubscription ? (
         <View className="gap-3">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
@@ -202,10 +326,10 @@ const DashboardView: React.FC = () => {
           ) : (
             <View className="rounded-3xl border border-dashed border-ink/15 bg-white p-6">
               <Text className="font-sans-bold text-ink">
-                No tenés trabajos para hoy
+                No tiene trabajos para hoy
               </Text>
               <Text className="mt-1 font-sans text-sm text-ink/60">
-                Publicá o activá tus servicios para recibir nuevas reservas.
+                Publique o active sus servicios para recibir nuevas reservas.
               </Text>
               <Button
                 variant="secondary"
@@ -217,6 +341,38 @@ const DashboardView: React.FC = () => {
             </View>
           )}
         </View>
+        ) : null}
+
+        {/* Solicitudes por aceptar (Pro) */}
+        {hasActiveSubscription && pending.length > 0 ? (
+          <View className="rounded-3xl border border-ink/10 bg-white p-5">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center gap-2">
+                <Inbox color="#ff6a4c" size={16} />
+                <Text className="font-display text-lg text-ink">
+                  Solicitudes por aceptar
+                </Text>
+              </View>
+              <View className="h-6 min-w-6 items-center justify-center rounded-full bg-coral px-2">
+                <Text className="font-sans-bold text-xs text-white">
+                  {pending.length}
+                </Text>
+              </View>
+            </View>
+            <View className="mt-4 gap-3">
+              {pending.slice(0, 4).map((b) => (
+                <PendingRequestRow
+                  key={b.uuid}
+                  b={b}
+                  busy={completing}
+                  onPress={() => router.push(`/professional/bookings/${b.uuid}`)}
+                  onAccept={() => acceptBooking(b.uuid)}
+                  onReject={() => rejectBooking(b.uuid)}
+                />
+              ))}
+            </View>
+          </View>
+        ) : null}
 
         {/* Ingresos (Pro) / Mejorar a Pro (Free) */}
         {hasActiveSubscription ? (
@@ -225,7 +381,7 @@ const DashboardView: React.FC = () => {
               <Coins color="#1e1b2e" size={24} />
             </View>
             <Text className="mt-4 font-sans text-sm font-bold uppercase text-coral">
-              Tus ingresos
+              Sus ingresos
             </Text>
             <Text className="mt-3 font-display text-4xl text-coral">
               {formatCordoba(pendingEarnings)}
@@ -242,9 +398,15 @@ const DashboardView: React.FC = () => {
               </View>
               <View className="flex-1">
                 <Text className="font-display text-xl text-white">
-                  {completedThisMonth.length}
+                  {completedThisMonthCount}
                 </Text>
                 <Text className="font-sans text-sm text-white/60">Trabajos del mes</Text>
+              </View>
+              <View className="flex-1">
+                <Text className="font-display text-xl text-white">
+                  {acceptanceRate}%
+                </Text>
+                <Text className="font-sans text-sm text-white/60">Aceptación</Text>
               </View>
             </View>
           </View>
@@ -257,10 +419,10 @@ const DashboardView: React.FC = () => {
               <Text className="font-sans text-xs font-medium text-ink">Plan Pro</Text>
             </View>
             <Text className="mt-2 font-display text-xl text-white">
-              Tu resumen de ingresos
+              Su resumen de ingresos
             </Text>
             <Text className="mt-1 font-sans text-sm text-white/70">
-              Con Pro ves cuánto tenés por cobrar, lo cobrado del mes y tu agenda
+              Con Pro ve cuánto tiene por cobrar, lo cobrado del mes y su agenda
               completa de un vistazo.
             </Text>
             <Button
@@ -273,12 +435,50 @@ const DashboardView: React.FC = () => {
           </View>
         )}
 
+        {/* Reputación (Pro) */}
+        {hasActiveSubscription ? (
+          <View className="rounded-3xl border border-ink/10 bg-white p-5">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center gap-2">
+                <Star color="#ff6a4c" size={16} fill="#ff6a4c" />
+                <Text className="font-display text-lg text-ink">Reputación</Text>
+              </View>
+              {pendingReplyCount > 0 ? (
+                <View className="rounded-full bg-coral/15 px-2.5 py-1">
+                  <Text className="font-sans-bold text-xs text-coral">
+                    {pendingReplyCount} sin responder
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+            <View className="mt-3 flex-row items-end gap-2">
+              <Text className="font-display text-4xl text-ink">
+                {rating ? rating.toFixed(1) : "—"}
+              </Text>
+              <Text className="mb-1 font-sans text-sm text-ink/55">
+                {reviewsCount} reseña{reviewsCount === 1 ? "" : "s"}
+              </Text>
+            </View>
+            {recentReviews.length > 0 ? (
+              <View className="mt-4 gap-3">
+                {recentReviews.map((r) => (
+                  <ReviewItem key={r.uuid} r={r} />
+                ))}
+              </View>
+            ) : (
+              <Text className="mt-2 font-sans text-sm text-ink/55">
+                Aún no tiene reseñas.
+              </Text>
+            )}
+          </View>
+        ) : null}
+
         {/* Agenda (Pro) */}
         {hasActiveSubscription ? (
           <View className="rounded-3xl border border-ink/10 bg-white p-5">
             <View className="flex-row items-center justify-between">
               <View>
-                <Text className="font-display text-lg text-ink">Tu agenda</Text>
+                <Text className="font-display text-lg text-ink">Su agenda</Text>
                 <Text className="font-sans text-sm text-ink/55">
                   Próximos trabajos por atender
                 </Text>
@@ -319,7 +519,7 @@ const DashboardView: React.FC = () => {
               </View>
             ) : (
               <Text className="mt-4 font-sans text-sm text-ink/55">
-                No tenés trabajos agendados por ahora.
+                No tiene trabajos agendados por ahora.
               </Text>
             )}
           </View>
@@ -347,9 +547,9 @@ const DashboardView: React.FC = () => {
             className="flex-row items-center justify-between rounded-3xl border border-ink/10 bg-white p-5 active:opacity-90"
           >
             <View className="flex-1">
-              <Text className="font-sans font-bold text-ink">Gestioná tus reservas</Text>
+              <Text className="font-sans font-bold text-ink">Gestione sus reservas</Text>
               <Text className="mt-1 font-sans text-sm text-ink/65">
-                Aceptá, actualizá y completá tus trabajos.
+                Acepte, actualice y complete sus trabajos.
               </Text>
             </View>
             <View className="h-10 w-10 items-center justify-center rounded-full bg-coral">
@@ -359,20 +559,18 @@ const DashboardView: React.FC = () => {
           <Pressable
             onPress={() =>
               router.push(
-                hasActiveSubscription
-                  ? "/professional/analytics"
-                  : "/professional/profile",
+                hasActiveSubscription ? "/professional/analytics" : "/professional/profile",
               )
             }
             className="flex-row items-center justify-between rounded-3xl border border-ink/10 bg-white p-5 active:opacity-90"
           >
             <View className="flex-1">
               <Text className="font-sans font-bold text-ink">
-                {hasActiveSubscription ? "Revisá tus estadísticas" : "Completá tu perfil"}
+                {hasActiveSubscription ? "Revise sus estadísticas" : "Complete su perfil"}
               </Text>
               <Text className="mt-1 font-sans text-sm text-ink/65">
                 {hasActiveSubscription
-                  ? "Mirá tu tendencia de ingresos y reputación."
+                  ? "Mire su tendencia de ingresos y reputación."
                   : "Un perfil verificado consigue más clientes."}
               </Text>
             </View>

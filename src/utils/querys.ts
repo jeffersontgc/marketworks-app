@@ -47,15 +47,35 @@ export const WORK_ATTRIBUTES = gql`
 // ─── Servicios ────────────────────────────────────────────────────────────────
 
 export const MY_SERVICES = gql`
-  query MyServices($professionalUuid: String!) {
-    services(professionalUuid: $professionalUuid, take: 100) {
+  query MyServices(
+    $professionalUuid: String!
+    $page: Int
+    $take: Int
+    $search: String
+  ) {
+    services(
+      professionalUuid: $professionalUuid
+      page: $page
+      take: $take
+      search: $search
+    ) {
+      total
+      currentPage
+      nextPage
       data {
         uuid
         title
         description
+        photo
         priceType
         basePrice
         currency
+        promoEnabled
+        promoPrice
+        promoStartAt
+        promoEndAt
+        promoActive
+        effectivePrice
         isActive
         schedules {
           dayOfWeek
@@ -79,6 +99,48 @@ export const MY_SERVICES = gql`
           valueNumber
           valueBool
         }
+      }
+    }
+  }
+`;
+
+/** Un servicio por uuid para hidratar el formulario de edición del profesional. */
+export const SERVICE_FOR_EDIT = gql`
+  query ServiceForEdit($uuid: String!) {
+    service(uuid: $uuid) {
+      uuid
+      title
+      description
+      photo
+      priceType
+      basePrice
+      currency
+      promoEnabled
+      promoPrice
+      promoStartAt
+      promoEndAt
+      isActive
+      schedules {
+        dayOfWeek
+        enabled
+        startTime
+        endTime
+      }
+      coverages {
+        uuid
+        label
+        allCoverage
+      }
+      work {
+        uuid
+        name
+      }
+      attributeValues {
+        attributeKey
+        optionValues
+        valueText
+        valueNumber
+        valueBool
       }
     }
   }
@@ -148,6 +210,7 @@ export const EXPLORE_SERVICES = gql`
     $maxPrice: Float
     $onlyActive: Boolean
     $take: Int!
+    $page: Int
   ) {
     services(
       search: $search
@@ -167,16 +230,128 @@ export const EXPLORE_SERVICES = gql`
       maxPrice: $maxPrice
       onlyActive: $onlyActive
       take: $take
+      page: $page
     ) {
       total
+      currentPage
+      nextPage
+      lastPage
       data {
         uuid
         title
         description
+        photo
         priceType
         basePrice
         currency
+        promoActive
         isActive
+        professional {
+          uuid
+          firstname
+          lastname
+          pictureProfile
+          isVerified
+          rating
+          reviewsCount
+          city {
+            name
+          }
+          workType {
+            uuid
+            name
+          }
+        }
+        work {
+          uuid
+          name
+        }
+      }
+    }
+  }
+`;
+
+/** Profesionales mejor calificados (rating + reseñas). Carrusel de confianza. */
+export const TOP_RATED_PROFESSIONALS = gql`
+  query TopRatedProfessionals($limit: Int) {
+    topRatedProfessionals(limit: $limit) {
+      uuid
+      firstname
+      lastname
+      pictureProfile
+      isVerified
+      hasActivePromo
+      rating
+      reviewsCount
+      city {
+        name
+      }
+      workType {
+        name
+      }
+    }
+  }
+`;
+
+/** Oficios más populares (más profesionales). Para las categorías de explorar. */
+export const POPULAR_WORKS = gql`
+  query PopularWorks($limit: Int) {
+    popularWorks(limit: $limit) {
+      uuid
+      name
+      iconUrl
+    }
+  }
+`;
+
+/** Servicios más populares (más reservas). Para la sección "Populares" de explorar. */
+export const POPULAR_SERVICES = gql`
+  query PopularServices($limit: Int) {
+    popularServices(limit: $limit) {
+      uuid
+      title
+      photo
+      basePrice
+      promoActive
+      effectivePrice
+      professional {
+        uuid
+        firstname
+        lastname
+        pictureProfile
+        isVerified
+        rating
+        reviewsCount
+        city {
+          name
+        }
+        workType {
+          name
+        }
+      }
+      work {
+        uuid
+        name
+      }
+    }
+  }
+`;
+
+/** Servicios con promoción vigente (Pro primero + mayor descuento). Tab "Promociones". */
+export const PROMO_SERVICES = gql`
+  query PromoServices($page: Int, $take: Int) {
+    promoServices(page: $page, take: $take) {
+      total
+      currentPage
+      nextPage
+      lastPage
+      data {
+        uuid
+        title
+        photo
+        basePrice
+        promoActive
+        effectivePrice
         professional {
           uuid
           firstname
@@ -212,6 +387,7 @@ export const PROFESSIONAL_PROFILE = gql`
       isVerified
       rating
       reviewsCount
+      followersCount
       description
       isBilingual
       handlesEmergencies
@@ -240,6 +416,8 @@ export const PROFESSIONAL_SERVICES = gql`
         priceType
         basePrice
         currency
+        promoActive
+        effectivePrice
         work {
           name
         }
@@ -260,9 +438,16 @@ export const SERVICE_DETAIL = gql`
       uuid
       title
       description
+      photo
       priceType
       basePrice
       currency
+      promoEnabled
+      promoPrice
+      promoStartAt
+      promoEndAt
+      promoActive
+      effectivePrice
       professional {
         uuid
         firstname
@@ -434,6 +619,37 @@ export const PROFESSIONAL_BOOKINGS = gql`
   }
 `;
 
+/** Agenda del profesional: próximas reservas activas (filtradas/ordenadas en el backend). */
+export const UPCOMING_BOOKINGS = gql`
+  query UpcomingBookings($professionalUuid: String!, $take: Int) {
+    upcomingBookings(professionalUuid: $professionalUuid, take: $take) {
+      uuid
+      title
+      status
+      scheduledAt
+      address
+      totalPrice
+      service {
+        title
+      }
+      client {
+        firstname
+        lastname
+      }
+    }
+  }
+`;
+
+/** Métricas agregadas del dashboard del profesional (server-side, sobre todo el histórico). */
+export const PROFESSIONAL_DASHBOARD_STATS = gql`
+  query ProfessionalDashboardStats($professionalUuid: String!) {
+    professionalDashboardStats(professionalUuid: $professionalUuid) {
+      acceptanceRate
+      pendingReplyCount
+    }
+  }
+`;
+
 /** Detalle de una reserva para el PROFESIONAL (con dirección + cliente). */
 export const PROFESSIONAL_BOOKING_DETAIL = gql`
   query ProfessionalBookingDetail($uuid: String!) {
@@ -491,6 +707,7 @@ export const CLIENT_BOOKINGS = gql`
         address
         service {
           title
+          photo
         }
         professional {
           uuid
@@ -533,6 +750,7 @@ export const CLIENT_BOOKING_DETAIL = gql`
         description
         priceType
         basePrice
+        photo
       }
       professional {
         uuid
@@ -621,6 +839,50 @@ export const REMOVE_SERVICE = gql`
   }
 `;
 
+// ─── Auth: reset de contraseña + Google ─────────────────────────────────────
+
+export const REQUEST_PASSWORD_RESET = gql`
+  mutation RequestPasswordReset($email: String!) {
+    requestPasswordReset(email: $email) {
+      status
+      message
+    }
+  }
+`;
+
+export const RESET_PASSWORD = gql`
+  mutation ResetPassword(
+    $email: String!
+    $code: String!
+    $newPassword: String!
+  ) {
+    resetPassword(email: $email, code: $code, newPassword: $newPassword) {
+      status
+      message
+    }
+  }
+`;
+
+export const LOGIN_WITH_GOOGLE = gql`
+  mutation LoginWithGoogle($idToken: String!) {
+    loginWithGoogle(idToken: $idToken) {
+      accessToken
+      user {
+        uuid
+        email
+        firstname
+        lastname
+        role {
+          uuid
+          value
+          name
+          status
+        }
+      }
+    }
+  }
+`;
+
 // ─── Estadísticas (analytics) ───────────────────────────────────────────────
 
 /** KPIs básicos (disponibles en todos los planes). */
@@ -630,14 +892,181 @@ export const BASIC_ANALYTICS = gql`
       totalEarnedNio
       totalEarnedUsd
       monthlyCompletedJobsCount
+      earnedThisMonthNio
+      pendingEarningsNio
       jobsCompletedCount
       jobsCancelledCount
+      lastWorkCompletedAt
     }
     professionalReputation(professionalUuid: $uuid) {
       avgRating
       totalReviewsCount
       fiveStarCount
       mostProfitableServiceName
+    }
+  }
+`;
+
+// ─── Social: seguir profesionales ───────────────────────────────────────────
+
+export const FOLLOW_PROFESSIONAL = gql`
+  mutation FollowProfessional($followerUuid: String!, $professionalUuid: String!) {
+    followProfessional(followerUuid: $followerUuid, professionalUuid: $professionalUuid) {
+      status
+    }
+  }
+`;
+
+export const UNFOLLOW_PROFESSIONAL = gql`
+  mutation UnfollowProfessional($followerUuid: String!, $professionalUuid: String!) {
+    unfollowProfessional(followerUuid: $followerUuid, professionalUuid: $professionalUuid) {
+      status
+    }
+  }
+`;
+
+export const IS_FOLLOWING = gql`
+  query IsFollowing($followerUuid: String!, $professionalUuid: String!) {
+    isFollowing(followerUuid: $followerUuid, professionalUuid: $professionalUuid)
+  }
+`;
+
+/** Lista paginada de seguidores del profesional (detalle Pro). */
+export const FOLLOWERS = gql`
+  query Followers($professionalUuid: String!, $page: Int, $take: Int) {
+    followers(professionalUuid: $professionalUuid, page: $page, take: $take) {
+      data {
+        uuid
+        firstname
+        lastname
+        pictureProfile
+        cityName
+        followedAt
+      }
+      total
+      nextPage
+    }
+  }
+`;
+
+/** Profesionales que el cliente sigue ("Siguiendo" en su perfil). */
+export const FOLLOWING = gql`
+  query Following($followerUuid: String!, $page: Int, $take: Int) {
+    following(followerUuid: $followerUuid, page: $page, take: $take) {
+      data {
+        uuid
+        professionalUuid
+        firstname
+        lastname
+        pictureProfile
+        isVerified
+        profession
+        cityName
+        followedAt
+      }
+      total
+      nextPage
+    }
+  }
+`;
+
+/** Contador de seguidores del propio profesional (Free y Pro). */
+export const MY_FOLLOWERS_COUNT = gql`
+  query MyFollowersCount($uuid: String!) {
+    user(uuid: $uuid) {
+      uuid
+      followersCount
+    }
+  }
+`;
+
+/** Push real de prueba al dispositivo del usuario (QA visual, con imagen). */
+export const SEND_TEST_PUSH = gql`
+  mutation SendTestPush($userUuid: String!) {
+    sendTestPush(userUuid: $userUuid) {
+      status
+      message
+    }
+  }
+`;
+
+/** Preferencias de notificación del usuario autenticado (crea defaults si faltan). */
+export const MY_NOTIFICATION_SETTINGS = gql`
+  query MyNotificationSettings {
+    myNotificationSettings {
+      uuid
+      allowMessages
+      allowReviews
+      allowServices
+      allowPromos
+      allowFollows
+    }
+  }
+`;
+
+/** Actualización parcial de las preferencias de notificación. */
+export const UPDATE_NOTIFICATION_SETTINGS = gql`
+  mutation UpdateMyNotificationSettings($input: UpdateNotificationSettingsInput!) {
+    updateMyNotificationSettings(input: $input) {
+      status
+    }
+  }
+`;
+
+/** Registra el token de Expo Push del usuario autenticado. */
+export const REGISTER_PUSH_TOKEN = gql`
+  mutation RegisterPushToken($token: String!) {
+    registerPushToken(token: $token) {
+      status
+    }
+  }
+`;
+
+/** Registra una vista de perfil o de servicio (métrica; llamada silenciosa). */
+export const REGISTER_VIEW = gql`
+  mutation RegisterView($input: RegisterViewInput!) {
+    registerView(input: $input) {
+      status
+    }
+  }
+`;
+
+/** Conteos de vistas del profesional (perfil + por servicio). Todos los planes. */
+export const PROFESSIONAL_VIEW_SUMMARY = gql`
+  query ProfessionalViewSummary($professionalUuid: String!) {
+    professionalViewSummary(professionalUuid: $professionalUuid) {
+      profileViewsCount
+      profileViewersCount
+      serviceViews {
+        serviceUuid
+        title
+        viewsCount
+        viewersCount
+      }
+    }
+  }
+`;
+
+/** Listado paginado de "quién vio" (perfil o servicio). Detalle Pro. */
+export const VIEWERS = gql`
+  query Viewers($professionalUuid: String, $serviceUuid: String, $page: Int, $take: Int) {
+    viewers(
+      professionalUuid: $professionalUuid
+      serviceUuid: $serviceUuid
+      page: $page
+      take: $take
+    ) {
+      data {
+        uuid
+        viewerFirstname
+        viewerLastname
+        viewerPictureProfile
+        viewerCityName
+        viewCount
+        updatedAt
+      }
+      total
+      nextPage
     }
   }
 `;
@@ -651,12 +1080,28 @@ export const PRO_ANALYTICS = gql`
       offersAcceptedCount
       offersRejectedCount
       chatToBookingRate
+      lastNegotiationAt
     }
     professionalMonthlyTrend(professionalUuid: $uuid) {
       year
       month
       earnedNio
       jobsCompletedCount
+    }
+    professionalAdvancedStats(professionalUuid: $uuid) {
+      ratingDistribution {
+        stars
+        count
+      }
+      totalClientsCount
+      repeatClientsCount
+      repeatClientRate
+      serviceBreakdown {
+        serviceUuid
+        title
+        bookingsCount
+        revenueNio
+      }
     }
   }
 `;

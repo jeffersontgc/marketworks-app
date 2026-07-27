@@ -1,7 +1,7 @@
 import React from "react";
-import ProfileInfo from "@/components/profile/profile-info";
+import ProfileMenu from "@/components/profile/profile-menu";
 
-/** Ruta del perfil (pestaña Información). Renderiza `ProfileInfo`. */
+/** Perfil del profesional: menú de la cuenta. */
 export default function ProfessionalProfileScreen() {
-  return <ProfileInfo />;
+  return <ProfileMenu />;
 }

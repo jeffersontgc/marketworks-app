@@ -65,9 +65,13 @@ Cuando una vista crece, se divide en un módulo con responsabilidades separadas:
 components/client/explore/
 ├── types.ts               ← interfaces compartidas del módulo
 ├── use-explore-filters.ts ← HOOK con toda la lógica (estado, queries, derivados, debounce)
+├── group.ts               ← helper puro (groupByProfessional) reusado por varias vistas
 ├── explore-filters.tsx    ← presentación (panel de filtros)
-└── professional-card.tsx  ← presentación (card, memoizada para FlatList)
+├── professional-card.tsx  ← presentación (card de resultado, para FlatList)
+└── (secciones home)       ← category-access, top-rated-pros, popular-services, near-you, pro-mini-card…
 ```
+
+> La lógica de filtros la consume `search-view.tsx` (búsqueda avanzada); el descubrimiento (`explore-view.tsx`) solo compone secciones que navegan a la búsqueda. Cada sección se auto-abastece con su propia query.
 
 Reglas:
 - **La lógica vive en un hook `use-*.ts`** que expone una API tipada (estado, setters de alto nivel, datos derivados).

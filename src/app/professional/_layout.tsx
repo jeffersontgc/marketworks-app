@@ -1,10 +1,13 @@
 import { Redirect, Tabs, useSegments } from "expo-router";
+import { Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { House, Briefcase, CalendarCheck, TrendingUp } from "lucide-react-native";
 import { useAuth } from "@/context/auth";
 import ProfessionalProvider from "@/context/professional";
 import { UserRole } from "@/graphql/enums";
 import Loader from "@/components/ui/loader";
+import { usePushToken } from "@/hook/usePushToken";
+import { usePushRedirect } from "@/hook/usePushRedirect";
 
 const CORAL = "#ff6a4c";
 const INACTIVE = "#1e1b2e66";
@@ -12,6 +15,9 @@ const INACTIVE = "#1e1b2e66";
 /** Guard + navegación principal (Tabs) del profesional. */
 export default function ProfessionalLayout() {
   const { user, loading } = useAuth();
+  // Registra el token de push y navega al destino al tocar una notificación.
+  usePushToken();
+  usePushRedirect();
   const segments = useSegments();
   // ¿Estamos dentro del hilo de chat (messages/[uuid])? Ocultamos la tab bar
   // para que no tape el input de escritura.
@@ -39,6 +45,10 @@ export default function ProfessionalLayout() {
           tabBarActiveTintColor: CORAL,
           tabBarInactiveTintColor: INACTIVE,
           tabBarLabelStyle: { fontSize: 11 },
+          // Quita el ripple/sombra de Android al tocar una tab.
+          tabBarButton: (props) => (
+            <Pressable {...(props as any)} android_ripple={null} />
+          ),
         }}
       >
         <Tabs.Screen
@@ -71,7 +81,7 @@ export default function ProfessionalLayout() {
         <Tabs.Screen
           name="analytics"
           options={{
-            title: "Análisis",
+            title: "Estadísticas",
             tabBarIcon: ({ color, size }) => (
               <TrendingUp color={color} size={size} />
             ),
@@ -87,6 +97,8 @@ export default function ProfessionalLayout() {
           }}
         />
         <Tabs.Screen name="profile" options={{ href: null }} />
+        <Tabs.Screen name="viewers" options={{ href: null }} />
+        <Tabs.Screen name="followers" options={{ href: null }} />
         <Tabs.Screen name="notifications" options={{ href: null }} />
         <Tabs.Screen name="subscription" options={{ href: null }} />
       </Tabs>

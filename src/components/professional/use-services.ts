@@ -1,31 +1,82 @@
 import React from "react";
-import { Alert } from "react-native";
 import { useFocusEffect } from "expo-router";
-import { useQuery, useMutation } from "@apollo/client";
+import { useQuery, useMutation, NetworkStatus } from "@apollo/client";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
+import useDebounce from "@/hook/useDebounce";
 import { MY_SERVICES, UPDATE_SERVICE, REMOVE_SERVICE } from "@/utils/querys";
 
 export interface Service {
   uuid: string;
   title: string;
   description: string;
+  photo?: string | null;
   priceType: string;
   basePrice?: number | null;
   currency: string;
+  promoEnabled?: boolean | null;
+  promoPrice?: number | null;
+  promoStartAt?: string | null;
+  promoEndAt?: string | null;
+  promoActive?: boolean | null;
+  effectivePrice?: number | null;
   isActive: boolean;
+  work?: { uuid: string; name: string } | null;
 }
 
-/** Lógica de la lista de servicios: query, activar/desactivar y eliminar. */
+const PAGE_SIZE = 10;
+
+/** Lógica de la lista de servicios: query paginada, activar/desactivar y eliminar. */
 export const useServices = () => {
   const { user } = useAuth();
+  const toast = useToast();
 
   const professionalUuid = user?.uuid ?? "";
-  const { data, loading, refetch } = useQuery(MY_SERVICES, {
-    variables: { professionalUuid },
-    skip: !user?.uuid,
-    fetchPolicy: "cache-and-network",
-  });
+
+  // Buscador: `searchInput` alimenta el campo (responsivo); `search` es el valor
+  // con debounce que viaja al backend tal cual. La normalización de espacios
+  // (trim + colapsar repetidos) la hace el backend en el ILIKE.
+  const [searchInput, setSearchInput] = React.useState("");
+  const search = useDebounce(searchInput, 350);
+
+  const queryVars = {
+    professionalUuid,
+    page: 1,
+    take: PAGE_SIZE,
+    search: search || null,
+  };
+  const { data, loading, refetch, fetchMore, networkStatus } = useQuery(
+    MY_SERVICES,
+    {
+      variables: queryVars,
+      skip: !user?.uuid,
+      fetchPolicy: "cache-and-network",
+      notifyOnNetworkStatusChange: true,
+    },
+  );
   const services: Service[] = data?.services?.data ?? [];
+  const nextPage: number | null = data?.services?.nextPage ?? null;
+  const refreshing = networkStatus === NetworkStatus.refetch;
+  const loadingMore = networkStatus === NetworkStatus.fetchMore;
+
+  const loadMore = React.useCallback(() => {
+    if (nextPage == null || loadingMore) return;
+    void fetchMore({
+      variables: { page: nextPage },
+      updateQuery: (prev, { fetchMoreResult }) => {
+        if (!fetchMoreResult) return prev;
+        return {
+          services: {
+            ...fetchMoreResult.services,
+            data: [
+              ...(prev.services?.data ?? []),
+              ...(fetchMoreResult.services?.data ?? []),
+            ],
+          },
+        };
+      },
+    });
+  }, [nextPage, loadingMore, fetchMore]);
 
   const [updateService] = useMutation(UPDATE_SERVICE);
   const [removeService] = useMutation(REMOVE_SERVICE);
@@ -51,7 +102,7 @@ export const useServices = () => {
         },
         update: (cache) => {
           cache.updateQuery(
-            { query: MY_SERVICES, variables: { professionalUuid } },
+            { query: MY_SERVICES, variables: queryVars },
             (prev) =>
               prev
                 ? {
@@ -67,8 +118,9 @@ export const useServices = () => {
           );
         },
       });
+      toast.success("Disponibilidad actualizada");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo actualizar.");
+      toast.error(err.message || "No se pudo actualizar la disponibilidad.");
     }
   };
 
@@ -78,10 +130,26 @@ export const useServices = () => {
       await removeService({ variables: { uuid: deleteTarget.uuid } });
       await refetch();
       setDeleteTarget(null);
+      toast.success("Servicio eliminado");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo eliminar.");
+      toast.error(err.message || "No se pudo eliminar el servicio.");
     }
   };
 
-  return { loading, services, toggleActive, deleteTarget, setDeleteTarget, confirmDelete };
+  return {
+    loading,
+    services,
+    toggleActive,
+    deleteTarget,
+    setDeleteTarget,
+    confirmDelete,
+    refetch,
+    refreshing,
+    loadMore,
+    loadingMore,
+    nextPage,
+    searchInput,
+    setSearchInput,
+    search,
+  };
 };

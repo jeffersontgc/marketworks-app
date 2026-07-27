@@ -1,4 +1,5 @@
 import { useQuery } from "@apollo/client";
+import { useCallback } from "react";
 import { useAuth } from "@/context/auth";
 import { BookingStatus, NotificationType } from "@/graphql/enums";
 import { CLIENT_BOOKINGS, RECENT_NOTIFICATIONS } from "@/utils/querys";
@@ -41,16 +42,31 @@ export interface ClientNotification {
 export const useClientDashboard = () => {
   const { user } = useAuth();
 
-  const { data, loading } = useQuery(CLIENT_BOOKINGS, {
-    variables: { clientUuid: user?.uuid ?? "" },
-    skip: !user?.uuid,
-    fetchPolicy: "cache-and-network",
-  });
-  const { data: notifData } = useQuery(RECENT_NOTIFICATIONS, {
-    variables: { userUuid: user?.uuid ?? "", take: 5 },
-    skip: !user?.uuid,
-    fetchPolicy: "cache-and-network",
-  });
+  const { data, loading, refetch: refetchBookings } = useQuery(
+    CLIENT_BOOKINGS,
+    {
+      variables: { clientUuid: user?.uuid ?? "" },
+      skip: !user?.uuid,
+      fetchPolicy: "cache-and-network",
+    },
+  );
+  const { data: notifData, refetch: refetchNotifications } = useQuery(
+    RECENT_NOTIFICATIONS,
+    {
+      variables: { userUuid: user?.uuid ?? "", take: 5 },
+      skip: !user?.uuid,
+      fetchPolicy: "cache-and-network",
+    },
+  );
+
+  const refresh = useCallback(async () => {
+    if (!user?.uuid) return;
+
+    await Promise.all([
+      refetchBookings({ clientUuid: user.uuid }),
+      refetchNotifications({ userUuid: user.uuid, take: 5 }),
+    ]);
+  }, [refetchBookings, refetchNotifications, user?.uuid]);
 
   const bookings: ClientBooking[] = data?.bookings?.data ?? [];
   const notifications: ClientNotification[] =
@@ -109,6 +125,7 @@ export const useClientDashboard = () => {
     hero,
     activeList,
     todayBookings,
+    refresh,
     unreadMessages: user?.unreadMessages ?? 0,
     unreadNotifications: user?.unreadNotifications ?? 0,
   };

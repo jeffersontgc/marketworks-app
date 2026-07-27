@@ -1,14 +1,19 @@
 import React from "react";
-import { Alert } from "react-native";
 import * as Location from "expo-location";
+import * as ImagePicker from "expo-image-picker";
 import { useQuery, useMutation } from "@apollo/client";
 import { useAuth } from "@/context/auth";
+import { useToast } from "@/context/toast";
+import { uploadFile } from "@/lib/upload";
+import { getInitials } from "@/utils/utils";
 import {
   UPDATE_MY_PROFILE,
   MY_ADDRESSES,
   CREATE_ADDRESS,
   UPDATE_ADDRESS,
   REMOVE_ADDRESS,
+  CITIES,
+  MUNICIPALITIES,
 } from "@/utils/querys";
 import type { LatLng } from "@/graphql/types";
 
@@ -27,11 +32,16 @@ export interface Address {
  */
 export const useClientProfile = () => {
   const { user, updateSession, signOut } = useAuth();
+  const toast = useToast();
 
   // ── Información personal ──
   const [firstname, setFirstname] = React.useState("");
   const [lastname, setLastname] = React.useState("");
   const [phone, setPhone] = React.useState("");
+  const [cityUuid, setCityUuid] = React.useState("");
+  const [municipalityUuid, setMunicipalityUuid] = React.useState("");
+  const [photoUrl, setPhotoUrl] = React.useState("");
+  const [uploadingPhoto, setUploadingPhoto] = React.useState(false);
   const [savingInfo, setSavingInfo] = React.useState(false);
 
   React.useEffect(() => {
@@ -39,13 +49,64 @@ export const useClientProfile = () => {
     setFirstname(user.firstname ?? "");
     setLastname(user.lastname ?? "");
     setPhone(user.phone ?? "");
+    setCityUuid(user.city?.uuid ?? "");
+    setMunicipalityUuid(user.municipality?.uuid ?? "");
+    setPhotoUrl(user.pictureProfile ?? "");
   }, [user]);
+
+  const handlePhoto = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      toast.warning("Necesitamos acceso a sus fotos.");
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      quality: 0.8,
+      allowsEditing: true,
+      aspect: [1, 1],
+    });
+    if (result.canceled || !result.assets?.[0]) return;
+    const asset = result.assets[0];
+    setUploadingPhoto(true);
+    try {
+      const url = await uploadFile({
+        uri: asset.uri,
+        name: asset.fileName ?? `photo-${Date.now()}.jpg`,
+        type: asset.mimeType ?? "image/jpeg",
+      });
+      setPhotoUrl(url);
+    } catch (err: any) {
+      toast.error(err.message || "No se pudo subir la foto.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  // Catálogos de departamento/municipio (municipio depende de la ciudad).
+  const { data: citiesData } = useQuery(CITIES, { fetchPolicy: "cache-first" });
+  const cityOptions = (citiesData?.cities ?? []).map(
+    (c: { uuid: string; name: string }) => ({ value: c.uuid, label: c.name }),
+  );
+  const { data: muniData } = useQuery(MUNICIPALITIES, {
+    variables: { cityUuid },
+    skip: !cityUuid,
+    fetchPolicy: "cache-first",
+  });
+  const muniOptions = (muniData?.municipalities ?? []).map(
+    (m: { uuid: string; name: string }) => ({ value: m.uuid, label: m.name }),
+  );
+
+  const onCityChange = (uuid: string) => {
+    setCityUuid(uuid);
+    setMunicipalityUuid(""); // el municipio depende de la ciudad
+  };
 
   const [updateProfile] = useMutation(UPDATE_MY_PROFILE);
 
   const saveInfo = async () => {
     if (!firstname.trim() || !lastname.trim()) {
-      Alert.alert("Faltan datos", "Nombre y apellido son obligatorios.");
+      toast.warning("Nombre y apellido son obligatorios.");
       return;
     }
     setSavingInfo(true);
@@ -56,13 +117,16 @@ export const useClientProfile = () => {
             firstname: firstname.trim(),
             lastname: lastname.trim(),
             phone: phone.trim() || null,
+            cityUuid: cityUuid || null,
+            municipalityUuid: municipalityUuid || null,
+            profilePhoto: photoUrl || null,
           },
         },
       });
       await updateSession();
-      Alert.alert("Perfil actualizado");
+      toast.success("Perfil actualizado");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo guardar.");
+      toast.error(err.message || "No se pudo guardar el perfil.");
     } finally {
       setSavingInfo(false);
     }
@@ -94,10 +158,7 @@ export const useClientProfile = () => {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert(
-          "Permiso denegado",
-          "Necesitamos el permiso de ubicación. Activalo en Ajustes.",
-        );
+        toast.warning("Active el permiso de ubicación en Ajustes.");
         return;
       }
       const pos = await Location.getCurrentPositionAsync({
@@ -108,7 +169,7 @@ export const useClientProfile = () => {
         longitude: pos.coords.longitude,
       });
     } catch {
-      Alert.alert("Error", "No pudimos obtener tu ubicación. Revisá los permisos.");
+      toast.error("No pudimos obtener su ubicación. Revise los permisos.");
     } finally {
       setLocating(false);
     }
@@ -134,7 +195,7 @@ export const useClientProfile = () => {
 
   const saveAddress = async () => {
     if (!loc) {
-      Alert.alert("Falta la ubicación", "Capturá la ubicación de la dirección.");
+      toast.warning("Capture la ubicación de la dirección.");
       return;
     }
     setSavingAddr(true);
@@ -167,8 +228,9 @@ export const useClientProfile = () => {
       }
       await refetch();
       setOpen(false);
+      toast.success("Dirección guardada");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo guardar la dirección.");
+      toast.error(err.message || "No se pudo guardar la dirección.");
     } finally {
       setSavingAddr(false);
     }
@@ -180,8 +242,9 @@ export const useClientProfile = () => {
         variables: { input: { uuid: a.uuid, isDefault: true } },
       });
       await refetch();
+      toast.success("Dirección actualizada");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo actualizar.");
+      toast.error(err.message || "No se pudo actualizar la dirección.");
     }
   };
 
@@ -191,8 +254,9 @@ export const useClientProfile = () => {
       await removeAddress({ variables: { uuid: deleteTarget.uuid } });
       await refetch();
       setDeleteTarget(null);
+      toast.success("Dirección eliminada");
     } catch (err: any) {
-      Alert.alert("Error", err.message || "No se pudo eliminar.");
+      toast.error(err.message || "No se pudo eliminar la dirección.");
     }
   };
 
@@ -205,6 +269,16 @@ export const useClientProfile = () => {
     setLastname,
     phone,
     setPhone,
+    cityUuid,
+    onCityChange,
+    municipalityUuid,
+    setMunicipalityUuid,
+    cityOptions,
+    muniOptions,
+    photoUrl,
+    uploadingPhoto,
+    handlePhoto,
+    initials: getInitials(user?.firstname, user?.lastname),
     savingInfo,
     saveInfo,
     addresses,

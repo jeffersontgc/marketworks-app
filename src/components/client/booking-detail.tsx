@@ -1,6 +1,15 @@
 import React from "react";
 import { Linking } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+import Svg, {
+  Defs,
+  LinearGradient as SvgLinearGradient,
+  Stop,
+  Rect,
+} from "react-native-svg";
 import { useRouter } from "expo-router";
 import {
   ArrowLeft,
@@ -32,6 +41,7 @@ import {
 } from "@/utils/utils";
 import StatusBadge from "@/components/ui/status-badge";
 import Check from "@/components/ui/check";
+import ServicePhoto from "@/components/ui/service-photo";
 import Loader from "@/components/ui/loader";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
@@ -41,6 +51,7 @@ import { useClientBookingDetail } from "@/components/client/use-client-booking-d
 /** Detalle de reserva del cliente (port de `components/client/client-booking-detail.tsx`). */
 const BookingDetail: React.FC = () => {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const {
     loading,
     booking,
@@ -94,16 +105,41 @@ const BookingDetail: React.FC = () => {
     .join(", ");
 
   return (
-    <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
-      <ScrollView className="flex-1" contentContainerClassName="p-5 gap-4">
-        <Pressable
-          onPress={() => router.back()}
-          className="flex-row items-center gap-1 self-start py-1 active:opacity-70"
-        >
-          <ArrowLeft color="#1e1b2e" size={18} />
-          <Text className="font-sans text-sm font-bold text-ink">Mis reservas</Text>
-        </Pressable>
+    <View className="flex-1 bg-cloud" style={{ flex: 1 }}>
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="pb-6"
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Hero: foto del servicio con desvanecido hacia el fondo */}
+        <View className="relative w-full" style={{ height: 260 }}>
+          <ServicePhoto uri={svc?.photo} fill />
+          <Svg
+            pointerEvents="none"
+            width="100%"
+            height="100%"
+            style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
+          >
+            <Defs>
+              <SvgLinearGradient id="heroFade" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor="#f4f2f7" stopOpacity="0" />
+                <Stop offset="0.45" stopColor="#f4f2f7" stopOpacity="0" />
+                <Stop offset="1" stopColor="#f4f2f7" stopOpacity="1" />
+              </SvgLinearGradient>
+            </Defs>
+            <Rect x="0" y="0" width="100%" height="100%" fill="url(#heroFade)" />
+          </Svg>
+          <Pressable
+            onPress={() => router.back()}
+            style={{ top: insets.top + 8 }}
+            className="absolute left-4 h-10 w-10 items-center justify-center rounded-full bg-white/90 active:opacity-80"
+          >
+            <ArrowLeft color="#1e1b2e" size={20} />
+          </Pressable>
+        </View>
 
+        {/* Contenido (se solapa levemente con el desvanecido) */}
+        <View className="-mt-10 gap-4 px-5">
         {/* Profesional */}
         <View className="rounded-3xl border border-ink/10 bg-white p-5">
           <View className="flex-row items-center gap-3">
@@ -229,7 +265,7 @@ const BookingDetail: React.FC = () => {
                   ))}
               </View>
               <Text className="mt-4 text-center font-sans text-sm text-ink/60">
-                Dale este PIN al profesional cuando llegue para iniciar el trabajo.
+                Déle este PIN al profesional cuando llegue para iniciar el trabajo.
               </Text>
             </View>
           </View>
@@ -300,7 +336,7 @@ const BookingDetail: React.FC = () => {
         {/* Reseña existente */}
         {booking.review ? (
           <View className="rounded-3xl border border-ink/10 bg-white p-5">
-            <Text className="font-sans text-sm font-bold text-ink">Tu reseña</Text>
+            <Text className="font-sans text-sm font-bold text-ink">Su reseña</Text>
             <View className="mt-2 flex-row gap-0.5">
               {[1, 2, 3, 4, 5].map((i) => (
                 <Star
@@ -362,10 +398,10 @@ const BookingDetail: React.FC = () => {
             </View>
             <View className="flex-1">
               <Text className="font-sans text-sm font-bold text-ink">
-                ¿Tuviste un problema?
+                ¿Tuvo un problema?
               </Text>
               <Text className="font-sans text-xs text-ink/55">
-                Reportá al profesional y lo revisamos de forma confidencial.
+                Reporte al profesional y lo revisamos de forma confidencial.
               </Text>
             </View>
           </View>
@@ -376,12 +412,13 @@ const BookingDetail: React.FC = () => {
             <Text className="font-sans text-sm font-bold text-destructive">Reportar</Text>
           </Pressable>
         </View>
+        </View>
       </ScrollView>
 
       {/* Modal cancelar */}
       <Modal open={cancelOpen} onClose={() => setCancelOpen(false)} title="Cancelar reserva">
         <Text className="font-sans text-sm text-ink/70">
-          ¿Seguro que querés cancelar esta reserva? No se puede deshacer.
+          ¿Seguro que quiere cancelar esta reserva? No se puede deshacer.
         </Text>
         <View className="mt-5 gap-3">
           <Button fullWidth loading={cancelling} loadingText="Cancelando…" onPress={handleCancel}>
@@ -395,7 +432,7 @@ const BookingDetail: React.FC = () => {
 
       {/* Modal reseña */}
       <Modal open={reviewOpen} onClose={() => setReviewOpen(false)} title="Calificar al profesional">
-        <Text className="font-sans text-sm text-ink/70">¿Cómo fue tu experiencia?</Text>
+        <Text className="font-sans text-sm text-ink/70">¿Cómo fue su experiencia?</Text>
         <View className="mt-3 flex-row gap-1.5">
           {[1, 2, 3, 4, 5].map((i) => (
             <Pressable key={i} onPress={() => setRating(i)}>
@@ -409,7 +446,7 @@ const BookingDetail: React.FC = () => {
         </View>
         <TextInput
           multiline
-          placeholder="Contá cómo te fue (opcional)"
+          placeholder="Cuente cómo le fue (opcional)"
           placeholderTextColor="#1e1b2e66"
           value={comment}
           onChangeText={setComment}
@@ -434,7 +471,7 @@ const BookingDetail: React.FC = () => {
           options={REPORT_REASONS}
           value={reportReason}
           onChange={(v) => setReportReason(v as string)}
-          placeholder="Elegí un motivo"
+          placeholder="Elija un motivo"
         />
         <TextInput
           multiline
@@ -455,7 +492,7 @@ const BookingDetail: React.FC = () => {
           Enviar reporte
         </Button>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 };
 

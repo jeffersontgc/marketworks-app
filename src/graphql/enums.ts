@@ -19,6 +19,9 @@ export enum NotificationType {
   Review = "REVIEW",
   ServiceNew = "SERVICE_NEW",
   Booking = "BOOKING",
+  Follow = "FOLLOW",
+  Promo = "PROMO",
+  System = "SYSTEM",
 }
 
 export enum UserRole {

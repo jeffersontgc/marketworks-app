@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "778933236955",
+    "project_id": "marketworks-a30ba",
+    "storage_bucket": "marketworks-a30ba.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:778933236955:android:87888a9aecc8d97d1f08fe",
+        "android_client_info": {
+          "package_name": "com.marketworks.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAv5sztzlDUg2gvugBTTBAWpxHbf2uXRJE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

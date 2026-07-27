@@ -25,6 +25,16 @@ Reglas funcionales que el código y la UI deben respetar. Son **idénticas a la 
 - El mapa (`react-native-maps`) aparece en el detalle del **profesional** (`components/professional/booking-detail.tsx`) y en la gestión de cobertura (`components/profile/coverage-map.tsx`). **Requiere dev build / APK** (no corre en Expo Go).
 - La **captura de ubicación GPS** (registro y perfil) sí usa `expo-location` y funciona en Expo Go.
 
+## Ciudad / municipio del usuario
+
+- **Departamento (ciudad) + municipio son obligatorios al registrarse** (cliente y profesional), junto con la ubicación GPS. Quedan guardados en el usuario (`user.city` / `user.municipality`).
+- El **cliente** puede editar su ciudad, municipio y foto en "Mi perfil" (`client-profile-info.tsx`); el **profesional** en su perfil (`info-form.tsx`).
+- **"Cerca de usted"** (Explorar home) filtra por la **ciudad** del cliente (`user.city.uuid`), no por distancia GPS.
+
+## Foto de servicio
+
+- Un servicio tiene un banner **opcional** (`photo`, subido con `expo-image-picker` + `uploadFile`). Cuando falta, la UI muestra un **placeholder** con la marca "MarketWorks" (`components/ui/service-photo.tsx`), nunca un espacio vacío.
+
 ## Reportar
 
 - **Reportar** al profesional está disponible desde el detalle de reserva (mutación `CREATE_USER_REPORT`; motivos en `REPORT_REASONS` de `utils/data.ts`: estafa, no se presentó, mal comportamiento, trabajo deficiente, otro).
@@ -41,12 +51,12 @@ Reglas funcionales que el código y la UI deben respetar. Son **idénticas a la 
 
 ## Suscripción (plan Pro)
 
-- `hasActiveSubscription` es `true` si `subscription.status ∈ {ACTIVE, TRIALING}` (`useAuth`).
+- `hasActiveSubscription` es `true` si `subscription.status ∈ {ACTIVE, TRIALING}` (`useProfessional()` — antes en `useAuth`).
 - Free: tope de 3 trabajos/mes, posicionamiento normal, 0% comisión. Pro: trabajos ilimitados, aparece primero, estadísticas, soporte prioritario (`PRO_HIGHLIGHTS`, `PLAN_COMPARISON` en `utils/data.ts`).
 - El checkout/portal de Stripe se abre con `expo-web-browser` (`CREATE_CHECKOUT_SESSION` / `CREATE_CUSTOMER_PORTAL`).
 
 ## Copy y moneda
 
-- Tratamiento de **"tú/vos"** (voseo) en la interfaz general; **3ª persona** solo en los labels de atributos.
+- Tratamiento formal de **"usted"** en toda la interfaz (se migró el voseo); los labels de atributos van en **3ª persona / usted**.
 - Sin cifras inventadas de usuarios/ventas; diferenciadores verificables ("0 comisiones", "trabajos ilimitados").
 - Precios en córdobas: `formatPrice` / `formatCordoba` (`utils/utils.ts`) formatean `NIO` como `C$`; "A convenir" (`NEGOTIABLE_PRICE`) o sin precio base se muestra como texto.
