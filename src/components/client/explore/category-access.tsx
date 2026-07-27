@@ -1,10 +1,9 @@
 import React from "react";
 import { ScrollView } from "react-native";
 import { useQuery } from "@apollo/client";
-import { Wrench } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
-import { Image } from "@/tw/image";
 import { POPULAR_WORKS } from "@/utils/querys";
+import { getWorkIcon } from "./work-icons";
 
 interface Work {
   uuid: string;
@@ -34,28 +33,28 @@ const CategoryAccess: React.FC<Props> = ({ onSelect }) => {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: 14, paddingRight: 4, paddingVertical: 2 }}
       >
-        {works.map((w) => (
-          <Pressable
-            key={w.uuid}
-            onPress={() => onSelect(w.uuid)}
-            style={{ width: 76 }}
-            className="items-center gap-1.5 active:opacity-70"
-          >
-            <View className="h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-coral/10">
-              {w.iconUrl && /^https?:\/\//.test(w.iconUrl) ? (
-                <Image source={w.iconUrl} style={{ width: 64, height: 64 }} />
-              ) : (
-                <Wrench color="#ff6a4c" size={26} />
-              )}
-            </View>
-            <Text
-              className="text-center font-sans-medium text-xs text-ink/70"
-              numberOfLines={2}
+        {works.map((w) => {
+          const Icon = getWorkIcon(w.iconUrl);
+
+          return (
+            <Pressable
+              key={w.uuid}
+              onPress={() => onSelect(w.uuid)}
+              style={{ width: 76 }}
+              className="items-center gap-1.5 active:opacity-70"
             >
-              {w.name}
-            </Text>
-          </Pressable>
-        ))}
+              <View className="h-16 w-16 items-center justify-center rounded-2xl bg-coral/10">
+                <Icon color="#ff6a4c" size={26} />
+              </View>
+              <Text
+                className="text-center font-sans-medium text-xs text-ink/70"
+                numberOfLines={2}
+              >
+                {w.name}
+              </Text>
+            </Pressable>
+          );
+        })}
       </ScrollView>
     </View>
   );
