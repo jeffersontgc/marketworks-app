@@ -1,5 +1,5 @@
 import React from "react";
-import { FlatList } from "react-native";
+import { FlatList, RefreshControl } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import {
@@ -43,9 +43,20 @@ const ClientDashboard: React.FC = () => {
     hero,
     activeList,
     todayBookings,
+    refresh,
   } = useClientDashboard();
   const toast = useToast();
   const [sendTestPush] = useMutation(SEND_TEST_PUSH);
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const handleRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await refresh();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refresh]);
 
   /**
    * Dispara una push REAL desde el backend (Expo Push API) al propio
@@ -89,7 +100,18 @@ const ClientDashboard: React.FC = () => {
       edges={["top"]}
     >
       <AppHeader basePath="/client" />
-      <ScrollView className="flex-1" contentContainerClassName="p-5 gap-5">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="p-5 gap-5"
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            colors={["#ff6a4c"]}
+            tintColor="#ff6a4c"
+          />
+        }
+      >
         {/* Encabezado */}
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1">
