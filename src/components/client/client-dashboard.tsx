@@ -6,11 +6,9 @@ import {
   CalendarCheck,
   CheckCircle2,
   Star,
-  Search,
   Wallet,
   ChevronRight,
   Bell,
-  MessageSquare,
 } from "lucide-react-native";
 import { useMutation } from "@apollo/client";
 import { ScrollView, View, Text, Pressable } from "@/tw";
@@ -25,11 +23,10 @@ import Avatar from "@/components/client/dashboard/avatar";
 import StatCard from "@/components/client/dashboard/stat-card";
 import BookingRow from "@/components/client/dashboard/booking-row";
 import TodayCard from "@/components/client/dashboard/today-card";
-import QuickLink from "@/components/client/dashboard/quick-link";
 import HeroCard from "@/components/client/dashboard/hero-card";
 import { useClientDashboard } from "@/components/client/use-client-dashboard";
 
-/** Panel del cliente: hero, reservas de hoy, KPIs, actividad y accesos rápidos. */
+/** Panel del cliente: hero, reservas de hoy, KPIs y actividad. */
 const ClientDashboard: React.FC = () => {
   const router = useRouter();
   const {
@@ -46,8 +43,6 @@ const ClientDashboard: React.FC = () => {
     hero,
     activeList,
     todayBookings,
-    unreadMessages,
-    unreadNotifications,
   } = useClientDashboard();
   const toast = useToast();
   const [sendTestPush] = useMutation(SEND_TEST_PUSH);
@@ -353,40 +348,6 @@ const ClientDashboard: React.FC = () => {
               Sin actividad por ahora.
             </Text>
           )}
-        </View>
-
-        {/* Accesos rápidos */}
-        <View className="gap-3">
-          <View className="flex-row gap-3">
-            <QuickLink
-              icon={Search}
-              label="Explorar"
-              desc="Busque profesionales"
-              onPress={() => router.push("/client/explore")}
-            />
-            <QuickLink
-              icon={CalendarCheck}
-              label="Mis reservas"
-              desc="Historial y estado"
-              onPress={() => router.push("/client/bookings")}
-            />
-          </View>
-          <View className="flex-row gap-3">
-            <QuickLink
-              icon={MessageSquare}
-              label="Mensajes"
-              desc="Sus conversaciones"
-              badge={unreadMessages}
-              onPress={() => router.push("/client/messages")}
-            />
-            <QuickLink
-              icon={Bell}
-              label="Notificaciones"
-              desc="Novedades"
-              badge={unreadNotifications}
-              onPress={() => router.push("/client/notifications")}
-            />
-          </View>
         </View>
 
         {/* Prueba de notificación (temporal, para QA visual del push) */}
