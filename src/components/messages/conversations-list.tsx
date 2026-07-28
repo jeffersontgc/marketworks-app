@@ -17,6 +17,7 @@ interface Participant {
 }
 interface ConversationListItem {
   uuid: string;
+  type?: string | null;
   booking?: { title: string } | null;
   lastMessagePreview?: string | null;
   lastMessageAt?: string | null;
@@ -32,6 +33,7 @@ const CONVERSATIONS = gql`
     conversations(userUuid: $userUuid, take: 50) {
       data {
         uuid
+        type
         lastMessagePreview
         lastMessageAt
         lastMessageMine
@@ -121,9 +123,17 @@ const ConversationsList: React.FC<Props> = ({ basePath }) => {
               </View>
               <View className="min-w-0 flex-1">
                 <View className="flex-row items-center gap-2">
-                  <Text className="flex-1 font-sans font-bold text-ink" numberOfLines={1}>
+                  <Text className="shrink font-sans font-bold text-ink" numberOfLines={1}>
                     {o.firstname} {o.lastname}
                   </Text>
+                  {item.type === "SUPPORT" ? (
+                    <View className="rounded-full bg-ink px-2 py-0.5">
+                      <Text className="font-sans-bold text-[10px] text-coral">
+                        Soporte
+                      </Text>
+                    </View>
+                  ) : null}
+                  <View className="flex-1" />
                   {item.lastMessageAt ? (
                     <Text
                       className={`font-sans text-[11px] ${

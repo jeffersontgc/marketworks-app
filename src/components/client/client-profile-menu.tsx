@@ -10,6 +10,7 @@ import {
   Users,
   Bell,
   Heart,
+  LifeBuoy,
   type LucideIcon,
 } from "lucide-react-native";
 import { ScrollView, View, Text, Pressable } from "@/tw";
@@ -93,6 +94,11 @@ const ClientProfileMenu: React.FC = () => {
       icon: Bell,
       label: "Notificaciones",
       onPress: () => router.push("/client/profile/notification-settings"),
+    },
+    {
+      icon: LifeBuoy,
+      label: "Soporte",
+      onPress: () => router.push("/client/profile/support"),
     },
   ];
 

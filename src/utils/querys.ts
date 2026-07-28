@@ -907,6 +907,57 @@ export const BASIC_ANALYTICS = gql`
   }
 `;
 
+// ─── Soporte al cliente ──────────────────────────────────────────────────────
+
+/** FAQs activas para la audiencia (pantalla Soporte). */
+export const SUPPORT_FAQS = gql`
+  query SupportFaqs($audience: FaqAudience) {
+    supportFaqs(audience: $audience) {
+      uuid
+      question
+      answer
+    }
+  }
+`;
+
+export const CREATE_SUPPORT_TICKET = gql`
+  mutation CreateSupportTicket($input: CreateSupportTicketInput!) {
+    createSupportTicket(input: $input) {
+      status
+      uuid
+    }
+  }
+`;
+
+/** Mis solicitudes de soporte (estado + chat + rating). */
+export const MY_SUPPORT_TICKETS = gql`
+  query MySupportTickets($page: Int, $take: Int) {
+    mySupportTickets(page: $page, take: $take) {
+      data {
+        uuid
+        title
+        category
+        status
+        rating
+        createdAt
+        conversation {
+          uuid
+        }
+      }
+      total
+      nextPage
+    }
+  }
+`;
+
+export const RATE_SUPPORT_TICKET = gql`
+  mutation RateSupportTicket($input: RateSupportTicketInput!) {
+    rateSupportTicket(input: $input) {
+      status
+    }
+  }
+`;
+
 // ─── Favoritos ───────────────────────────────────────────────────────────────
 
 export const TOGGLE_SERVICE_FAVORITE = gql`

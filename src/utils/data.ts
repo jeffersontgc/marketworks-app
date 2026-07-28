@@ -311,3 +311,22 @@ export const SUBSCRIPTION_STATUS_LABEL: Record<string, string> = {
   INCOMPLETE: "Incompleta",
   INCOMPLETE_EXPIRED: "Expirada",
 };
+
+// ─── Soporte al cliente ──────────────────────────────────────────────────────
+
+/** Categorías del ticket de soporte (valor = enum del backend). */
+export const SUPPORT_CATEGORIES: { value: string; label: string }[] = [
+  { value: "PAYMENTS", label: "Pagos y suscripción" },
+  { value: "ACCOUNT", label: "Mi cuenta" },
+  { value: "BOOKINGS", label: "Reservas y servicios" },
+  { value: "VERIFICATION", label: "Verificación" },
+  { value: "OTHER", label: "Otro" },
+];
+
+/** Etiqueta y color de cada estado de ticket de soporte. */
+export const SUPPORT_STATUS: Record<string, { label: string; className: string }> = {
+  OPEN: { label: "Abierto", className: "bg-coral/15 text-ink" },
+  IN_PROGRESS: { label: "En atención", className: "bg-ink text-white" },
+  RESOLVED: { label: "Resuelto", className: "bg-coral text-white" },
+  CLOSED: { label: "Cerrado", className: "bg-mist text-ink/60" },
+};
