@@ -7,7 +7,6 @@ import {
   Star,
   Tag,
   Sparkles,
-  UserPlus,
   type LucideIcon,
 } from "lucide-react-native";
 import { useQuery, useMutation } from "@apollo/client";
@@ -26,8 +25,7 @@ type SettingKey =
   | "allowMessages"
   | "allowReviews"
   | "allowServices"
-  | "allowPromos"
-  | "allowFollows";
+  | "allowPromos";
 
 interface SettingRow {
   key: SettingKey;
@@ -69,12 +67,6 @@ const PRO_ROWS: SettingRow[] = [
     icon: Star,
     label: "Reseñas",
     desc: "Cuando recibe una reseña nueva.",
-  },
-  {
-    key: "allowFollows",
-    icon: UserPlus,
-    label: "Nuevos seguidores",
-    desc: "Cuando un cliente comienza a seguirlo.",
   },
 ];
 

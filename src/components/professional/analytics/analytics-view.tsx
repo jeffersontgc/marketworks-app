@@ -85,7 +85,6 @@ const AnalyticsView: React.FC = () => {
     viewSummary,
     profileViewers,
     favoritesCount,
-    advFollowersCount,
     refreshing,
     onRefresh,
   } = useAnalytics();
@@ -401,17 +400,12 @@ const AnalyticsView: React.FC = () => {
                 value={`${acceptanceRate}%`}
               />
             </View>
-            {/* Señales de demanda: guardados en favoritos + seguidores */}
+            {/* Señal de demanda: guardados en favoritos */}
             <View className="flex-row gap-3">
               <Kpi
                 icon={Heart}
                 label="Guardaron sus servicios"
                 value={String(favoritesCount)}
-              />
-              <Kpi
-                icon={Users}
-                label="Seguidores"
-                value={String(advFollowersCount)}
               />
             </View>
 

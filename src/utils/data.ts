@@ -18,6 +18,7 @@ import {
   Bell,
   Eye,
   Users,
+  Tag,
 } from "lucide-react-native";
 import { BookingStatus, NotificationType } from "@/graphql/enums";
 
@@ -226,6 +227,8 @@ export const NOTIFICATION_ICONS: Record<NotificationType, LucideIcon> = {
   [NotificationType.Review]: Star,
   [NotificationType.ServiceNew]: Sparkles,
   [NotificationType.Booking]: CalendarCheck,
+  [NotificationType.Promo]: Tag,
+  [NotificationType.System]: Bell,
 };
 
 /** Ícono por defecto de una notificación sin tipo reconocido. */
@@ -272,8 +275,8 @@ export const PRO_HIGHLIGHTS: { icon: LucideIcon; title: string; desc: string }[]
   },
   {
     icon: Users,
-    title: "Seguidores y demanda",
-    desc: "Vea quiénes lo siguen y quiénes guardaron sus servicios en favoritos.",
+    title: "Señales de demanda",
+    desc: "Vea cuántos clientes guardaron sus servicios en favoritos.",
   },
   {
     icon: TrendingUp,
@@ -294,7 +297,6 @@ export const PLAN_COMPARISON: { feature: string; free: PlanCellValue; pro: PlanC
   { feature: "Posicionamiento en búsquedas", free: "Normal", pro: "Destacado" },
   { feature: "Promociones destacadas", free: "Normal", pro: "Aparecen primero" },
   { feature: "Vistas de perfil y servicios", free: "Solo conteos", pro: "Quién lo vio" },
-  { feature: "Seguidores", free: "Solo contador", pro: "Lista completa" },
   { feature: "Guardados en favoritos", free: false, pro: true },
   { feature: "Estadísticas de su negocio", free: false, pro: true },
   { feature: "Soporte", free: "Estándar", pro: "Prioritario" },

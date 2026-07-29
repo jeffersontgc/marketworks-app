@@ -25,8 +25,7 @@ export const useProfessionalProfile = () => {
     fetchPolicy: "cache-and-network",
   });
 
-  // Al volver a la pantalla (p. ej. después de dejar de seguir desde
-  // "Siguiendo") refresca el perfil para reflejar el contador de seguidores.
+  // Al volver a la pantalla refresca el perfil (rating, reseñas, favoritos).
   useFocusEffect(
     React.useCallback(() => {
       if (uuid) refetch();

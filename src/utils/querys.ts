@@ -387,7 +387,6 @@ export const PROFESSIONAL_PROFILE = gql`
       isVerified
       rating
       reviewsCount
-      followersCount
       description
       isBilingual
       handlesEmergencies
@@ -1039,79 +1038,6 @@ export const MY_FAVORITE_PROFESSIONALS = gql`
   }
 `;
 
-// ─── Social: seguir profesionales ───────────────────────────────────────────
-
-export const FOLLOW_PROFESSIONAL = gql`
-  mutation FollowProfessional($followerUuid: String!, $professionalUuid: String!) {
-    followProfessional(followerUuid: $followerUuid, professionalUuid: $professionalUuid) {
-      status
-    }
-  }
-`;
-
-export const UNFOLLOW_PROFESSIONAL = gql`
-  mutation UnfollowProfessional($followerUuid: String!, $professionalUuid: String!) {
-    unfollowProfessional(followerUuid: $followerUuid, professionalUuid: $professionalUuid) {
-      status
-    }
-  }
-`;
-
-export const IS_FOLLOWING = gql`
-  query IsFollowing($followerUuid: String!, $professionalUuid: String!) {
-    isFollowing(followerUuid: $followerUuid, professionalUuid: $professionalUuid)
-  }
-`;
-
-/** Lista paginada de seguidores del profesional (detalle Pro). */
-export const FOLLOWERS = gql`
-  query Followers($professionalUuid: String!, $page: Int, $take: Int) {
-    followers(professionalUuid: $professionalUuid, page: $page, take: $take) {
-      data {
-        uuid
-        firstname
-        lastname
-        pictureProfile
-        cityName
-        followedAt
-      }
-      total
-      nextPage
-    }
-  }
-`;
-
-/** Profesionales que el cliente sigue ("Siguiendo" en su perfil). */
-export const FOLLOWING = gql`
-  query Following($followerUuid: String!, $page: Int, $take: Int) {
-    following(followerUuid: $followerUuid, page: $page, take: $take) {
-      data {
-        uuid
-        professionalUuid
-        firstname
-        lastname
-        pictureProfile
-        isVerified
-        profession
-        cityName
-        followedAt
-      }
-      total
-      nextPage
-    }
-  }
-`;
-
-/** Contador de seguidores del propio profesional (Free y Pro). */
-export const MY_FOLLOWERS_COUNT = gql`
-  query MyFollowersCount($uuid: String!) {
-    user(uuid: $uuid) {
-      uuid
-      followersCount
-    }
-  }
-`;
-
 /** Push real de prueba al dispositivo del usuario (QA visual, con imagen). */
 export const SEND_TEST_PUSH = gql`
   mutation SendTestPush($userUuid: String!) {
@@ -1131,7 +1057,6 @@ export const MY_NOTIFICATION_SETTINGS = gql`
       allowReviews
       allowServices
       allowPromos
-      allowFollows
     }
   }
 `;
@@ -1235,7 +1160,6 @@ export const PRO_ANALYTICS = gql`
         revenueNio
       }
       favoritesCount
-      followersCount
     }
   }
 `;

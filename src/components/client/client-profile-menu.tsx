@@ -7,7 +7,6 @@ import {
   ChevronRight,
   User as UserIcon,
   MapPin,
-  Users,
   Bell,
   Heart,
   LifeBuoy,
@@ -84,11 +83,6 @@ const ClientProfileMenu: React.FC = () => {
       icon: Heart,
       label: "Mis favoritos",
       onPress: () => router.push("/client/profile/favorites"),
-    },
-    {
-      icon: Users,
-      label: "Siguiendo",
-      onPress: () => router.push("/client/profile/following"),
     },
     {
       icon: Bell,

@@ -35,7 +35,7 @@ Guard + navegación en `app/client/_layout.tsx`: `loading` → `Loader`; sin `us
 | `promotions` (Promos) | `client/promotions.tsx` (servicios con descuento vigente, Pro primero, 10/pág) | ✅ |
 | `bookings` (Reservas) | `client/bookings/index.tsx` · `[uuid].tsx` (detalle, sin mapa) + `_layout.tsx` | ✅ |
 | `messages` (Mensajes) | `client/messages/index.tsx` · `[uuid].tsx` (chat) + `_layout.tsx` | ❌ `href: null` (desde header; barra oculta en el hilo de chat) |
-| `profile` (Perfil) | `client/profile/index.tsx` (menú) · `info.tsx` (editar datos: nombre, teléfono, **departamento, municipio, foto**) · `addresses.tsx` (direcciones) · `favorites.tsx` (**Mis favoritos**: tabs Servicios/Profesionales) · `following.tsx` (**Siguiendo**) · `notification-settings.tsx` (preferencias de notificación) + `_layout.tsx` | ❌ `href: null` (desde header) |
+| `profile` (Perfil) | `client/profile/index.tsx` (menú) · `info.tsx` (editar datos: nombre, teléfono, **departamento, municipio, foto**) · `addresses.tsx` (direcciones) · `favorites.tsx` (**Mis favoritos**: tabs Servicios/Profesionales) · `notification-settings.tsx` (preferencias de notificación) · `support.tsx` (**Soporte**: FAQs + contactar + mis solicitudes) + `_layout.tsx` | ❌ `href: null` (desde header) |
 | `notifications` | `client/notifications.tsx` | ❌ `href: null` (desde header) |
 | `professional/[uuid]` | `client/professional/[uuid].tsx` (perfil público del profesional) + `_layout.tsx` | ❌ `href: null` |
 
@@ -50,9 +50,8 @@ Guard en `app/professional/_layout.tsx`: `loading` → `Loader`; sin `user` → 
 | `bookings` (Reservas) | `professional/bookings/index.tsx` · `[uuid].tsx` (con mapa) + `_layout.tsx` | ✅ |
 | `analytics` (Estadísticas) | `professional/analytics.tsx` → `components/professional/analytics/` | ✅ |
 | `messages` (Mensajes) | `professional/messages/index.tsx` · `[uuid].tsx` (chat) + `_layout.tsx` | ❌ `href: null` (desde header; barra oculta en el hilo de chat) |
-| `profile` (Perfil) | `professional/profile/index.tsx` · `info.tsx` (editar perfil) · `coverage.tsx` (mapa) · `documents.tsx` · `verification.tsx` · `notification-settings.tsx` (preferencias) + `_layout.tsx` | ❌ `href: null` (desde header) |
+| `profile` (Perfil) | `professional/profile/index.tsx` · `info.tsx` (editar perfil) · `coverage.tsx` (mapa) · `documents.tsx` · `verification.tsx` · `notification-settings.tsx` (preferencias) · `support.tsx` (**Soporte**: FAQs + contactar + mis solicitudes) + `_layout.tsx` | ❌ `href: null` (desde header) |
 | `viewers` | `professional/viewers.tsx` (**Quién te vio** — Pro; acepta `serviceUuid` para vistas por servicio) | ❌ `href: null` |
-| `followers` | `professional/followers.tsx` (**Tus seguidores** — Pro) | ❌ `href: null` |
 | `notifications` | `professional/notifications.tsx` | ❌ `href: null` (desde header) |
 | `subscription` | `professional/subscription/index.tsx` · `success.tsx` · `cancel.tsx` + `_layout.tsx` | ❌ `href: null` |
 

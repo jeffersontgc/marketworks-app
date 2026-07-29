@@ -56,14 +56,12 @@ backend).
 | Dashboard de gestión | Reducido | Completo | ✅ Live (solo UI) |
 | **Posicionamiento destacado** (búsqueda) | Normal | Aparece primero | ✅ Live (Pro rankea primero en búsqueda) |
 | Notificaciones in-app + push (reservas, mensajes, reseñas, recordatorios) | ✅ | ✅ | ✅ Live |
-| Seguidores: **contador** | ✅ | ✅ | ✅ Live |
-| Seguidores: **lista de quiénes lo siguen** | ❌ | ✅ | ✅ Live (guard Pro en backend) |
 | Vistas de perfil/servicios: **conteos** | ✅ | ✅ | ✅ Live |
 | Vistas: **"quién te vio"** (nombre, foto, ciudad, por servicio) | ❌ | ✅ | ✅ Live (guard Pro en backend) |
 | Estadísticas / Analytics (completas, ver §4) | ❌ | ✅ | ✅ Live (guard Pro en backend) |
 | Métrica **"Guardaron sus servicios"** (favoritos) | ❌ | ✅ | ✅ Live (dentro de Estadísticas Pro, con guard) |
 | Trabajos (volumen) | Ilimitados | Ilimitados | ✅ Sin tope (decidido: no limitar volumen) |
-| Soporte | Estándar | Prioritario | ⏳ No verificable en código |
+| Soporte | Estándar | **Prioritario** (primero en la cola) | ✅ Live (cola Pro-first en backend + panel de agentes) |
 
 ## 4. Detalle por estado
 
@@ -80,18 +78,15 @@ backend).
 - **Promociones**: cualquier profesional crea descuentos temporales por servicio
   (precio promo < base, vigencia server-side — la hora la valida el servidor,
   no el dispositivo). Al **activar una promo se notifica automáticamente** (por
-  lotes, in-app + push) a **seguidores** del profesional y a los clientes que
-  **guardaron ese servicio en favoritos** — motor de demanda recurrente. En la
+  lotes, in-app + push) a los clientes que **guardaron ese servicio en
+  favoritos** — motor de demanda recurrente. En la
   tab **Promociones** del cliente, las promos de **Pro aparecen primero**
   (`promoServices`: Pro primero, luego mayor % de descuento).
 - **Motor social (engagement del marketplace, gratis para clientes)**:
-  - **Seguir profesionales**: el cliente sigue a un pro y recibe sus promos y
-    servicios nuevos; el pro recibe "X comenzó a seguirlo". Contador de
-    seguidores visible para todos los planes.
   - **Favoritos**: el cliente guarda servicios/profesionales (corazón), tiene
     su pantalla "Mis favoritos" y un carrusel en su dashboard. Los favoritos
     **pesan en el ranking de "Populares"** (reservas ×1 + favoritos ×0.5) y
-    disparan la notificación de promo aunque el cliente no siga al pro.
+    disparan la notificación de promo.
   - **Vistas**: cada vista de perfil/servicio se registra (excluye auto-vistas);
     los **conteos** los ve todo profesional (gancho para Pro).
 - **Sistema de notificaciones completo** (in-app + push Expo/FCM, con
@@ -119,7 +114,7 @@ el solicitante consulte **sus propios datos** y (2) **suscripción activa**
 (`active`/`trialing`); si no, `ForbiddenException` — aunque se llame a la API
 directamente sin pasar por la app. Guard: `auth/guards/pro-subscription.guard.ts`,
 aplicado a `professionalConversions`, `professionalMonthlyTrend`,
-`professionalAdvancedStats`, `viewers` y `followers` (con tests).
+`professionalAdvancedStats` y `viewers` (con tests).
 
 - **Estadísticas Pro** (`use-analytics.ts` hace `skip` para Free): ingresos
   acumulados/mes y desglose mensual, embudo de negociación (chats → ofertas →
@@ -130,25 +125,33 @@ aplicado a `professionalConversions`, `professionalMonthlyTrend`,
 - **"Quién te vio"** (`viewers`): lista con nombre/foto/ciudad/fecha de quienes
   vieron el perfil y **cada servicio** (pantalla dedicada con paginación).
   Free ve solo los conteos + banner de upsell. Patrón "LinkedIn".
-- **Lista de seguidores** (`followers`): quiénes lo siguen (pantalla dedicada).
-  Free ve solo el contador.
 - **"Guardaron sus servicios"**: clientes distintos que guardaron sus servicios
-  en favoritos + seguidores (KPIs de demanda latente, en Estadísticas Pro).
+  en favoritos (KPI de demanda latente, en Estadísticas Pro).
 - **Visitas** en el menú del perfil (acceso directo a "quién te vio"): solo Pro.
+- **Soporte al cliente completo, con prioridad Pro real**: pantalla "Soporte"
+  en el perfil (ambos roles) con FAQs editables desde el console + "Contactar a
+  soporte" (título, categoría, motivo) → ticket. La cola de agentes ordena
+  **Pro primero, luego el caso más antiguo** (`listTickets`: `isPro DESC,
+  createdAt ASC` — el `isPro` se congela al crear el ticket, no se puede
+  falsear después). El agente responde por un **chat de soporte** (conversación
+  tipo SUPPORT, sin necesidad de reserva), mueve el ticket por un timeline de
+  estados y al resolver el usuario **califica la atención (1–5)**. Las
+  conversaciones quedan como **respaldo permanente**. Herramientas: panel de
+  agentes (`apps/support`, puerto 3003, rol SUPPORT) y administración en el
+  console (tickets globales + métricas, CRUD de agentes, CRUD de FAQs).
 
 ### ⏳ Pendiente — NO usar en la landing hasta implementar
 
-- **Soporte prioritario** (no verificable en código).
+- *(Nada — todos los beneficios ofrecidos están Live y con enforcement real.)*
 
 ## 5. Recomendación (acción)
 
 1. **Vender todo lo ✅ Live**: 0% comisión, verificación, cobertura ampliada,
    aparece primero (búsqueda **y** promociones), notificaciones automáticas a
-   seguidores/favoritos al lanzar promos, y el paquete de inteligencia Pro con
-   llave real en el servidor (quién te vio, seguidores, estadísticas completas,
-   demanda guardada).
-2. Único mensaje a evitar: **soporte prioritario** (aún sin implementación
-   verificable).
+   los favoritos al lanzar promos, **soporte prioritario** y el paquete de
+   inteligencia Pro con llave real en el servidor (quién te vio, estadísticas
+   completas, demanda guardada).
+2. Ya no hay mensajes a evitar: todo lo que se ofrece está implementado.
 
 > Mantener `PLAN_COMPARISON` y `PRO_HIGHLIGHTS` (`src/utils/data.ts`) alineados
 > con esta tabla y con la pantalla de suscripción.
@@ -161,14 +164,16 @@ Ordenados; **marcados por lo que hoy es cierto**:
 2. **Aparezca primero** — "En búsquedas y en promociones, los clientes lo ven a
    usted antes que a la competencia." ✅
 3. **Sus promos se venden solas** — "Lance una promoción y avisamos al instante
-   a sus seguidores y a quienes guardaron su servicio." ✅
+   a quienes guardaron su servicio." ✅
 4. **Genere confianza** — "Perfil verificado: los clientes contratan a quien
    inspira seguridad." ✅
 5. **Cubra toda su zona** — "Con Pro, cobertura ilimitada y nacional." ✅
-6. **Sepa quién lo busca** — "Vea quién visitó su perfil, quién lo sigue y
-   quién guardó sus servicios." ✅
+6. **Sepa quién lo busca** — "Vea quién visitó su perfil y quién guardó sus
+   servicios." ✅
 7. **Conozca su negocio** — "Estadísticas de ingresos, conversión, reputación y
    clientes que repiten." ✅
+8. **Lo atendemos primero** — "Con Pro, sus solicitudes de soporte pasan al
+   frente de la cola." ✅
 
 Objeciones:
 - *"¿Me cobran por trabajo?"* → **No**, 0% de comisión siempre. ✅
@@ -178,8 +183,8 @@ Objeciones:
 ## 7. Cliente (landing lado cliente)
 
 Enfatizar: **gratis**, **profesionales verificados**, **cerca de usted** (por
-ciudad), **negocie por chat**, **sin sorpresas**, **siga a sus profesionales y
-entérese de sus promos**, **guarde favoritos**. Todo esto ✅ Live.
+ciudad), **negocie por chat**, **sin sorpresas**, **guarde favoritos y entérese de
+sus promos**. Todo esto ✅ Live.
 
 ## 8. Mantenimiento
 
@@ -188,5 +193,5 @@ Si cambian precios o features, actualizar **en conjunto**:
 - `src/utils/data.ts` → `PLAN_COMPARISON` y `PRO_HIGHLIGHTS`.
 - `components/professional/subscription-manager.tsx` (precio y highlights).
 - Backend: donde vive el enforcement real (cobertura, ranking de búsqueda y
-  promos, y `ProSubscriptionGuard` para analytics/viewers/followers).
+  promos, y `ProSubscriptionGuard` para analytics/viewers).
 - La landing (repo web) — **solo lo ✅ Live**.

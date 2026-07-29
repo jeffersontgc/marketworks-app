@@ -10,8 +10,6 @@ import {
   Siren,
   Briefcase,
   ArrowRight,
-  UserPlus,
-  UserCheck,
   type LucideIcon,
 } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
@@ -20,7 +18,6 @@ import { formatPrice, formatCordoba, getInitials } from "@/utils/utils";
 import Check from "@/components/ui/check";
 import Loader from "@/components/ui/loader";
 import { useRegisterView } from "@/hook/useRegisterView";
-import { useFollow } from "@/components/client/use-follow";
 import FavoriteHeart from "@/components/client/favorite-heart";
 import { useFavorites } from "@/components/client/use-favorites";
 import {
@@ -47,11 +44,6 @@ const ProfessionalProfileView: React.FC = () => {
   // Métrica: registra la vista del perfil (una vez, silenciosa).
   useRegisterView({ type: "PROFILE", professionalUuid: pro?.uuid });
 
-  // Seguir / dejar de seguir (UI optimista + contador).
-  const { isFollowing, followersCount, toggle } = useFollow(
-    pro?.uuid,
-    pro?.followersCount ?? 0,
-  );
   const { isProfessionalFavorite, toggleProfessional } = useFavorites();
 
   if (loading && !pro) {
@@ -121,38 +113,13 @@ const ProfessionalProfileView: React.FC = () => {
           </View>
         </View>
 
-        {/* Seguir + contador de seguidores */}
-        <View className="mt-4 flex-row items-center gap-3">
-          <Pressable
-            onPress={toggle}
-            className={`flex-row items-center gap-1.5 rounded-full px-4 py-2 active:opacity-85 ${
-              isFollowing ? "border border-ink/15 bg-white" : "bg-ink"
-            }`}
-          >
-            {isFollowing ? (
-              <UserCheck color="#1e1b2e" size={16} />
-            ) : (
-              <UserPlus color="#ffffff" size={16} />
-            )}
-            <Text
-              className={`font-sans text-sm font-bold ${
-                isFollowing ? "text-ink" : "text-white"
-              }`}
-            >
-              {isFollowing ? "Siguiendo" : "Seguir"}
-            </Text>
-          </Pressable>
-          <Text className="font-sans text-sm text-ink/60">
-            {followersCount}{" "}
-            {followersCount === 1 ? "seguidor" : "seguidores"}
-          </Text>
-          <View className="ml-auto">
-            <FavoriteHeart
-              size={22}
-              active={isProfessionalFavorite(pro.uuid)}
-              onPress={() => toggleProfessional(pro.uuid)}
-            />
-          </View>
+        {/* Guardar como favorito */}
+        <View className="mt-4 flex-row items-center justify-end">
+          <FavoriteHeart
+            size={22}
+            active={isProfessionalFavorite(pro.uuid)}
+            onPress={() => toggleProfessional(pro.uuid)}
+          />
         </View>
 
         <View className="mt-5 flex-row flex-wrap gap-2">

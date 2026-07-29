@@ -98,7 +98,6 @@ export default function ProfessionalLayout() {
         />
         <Tabs.Screen name="profile" options={{ href: null }} />
         <Tabs.Screen name="viewers" options={{ href: null }} />
-        <Tabs.Screen name="followers" options={{ href: null }} />
         <Tabs.Screen name="notifications" options={{ href: null }} />
         <Tabs.Screen name="subscription" options={{ href: null }} />
       </Tabs>

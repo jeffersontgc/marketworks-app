@@ -48,16 +48,9 @@ Reglas funcionales que el código y la UI deben respetar. Son **idénticas a la 
 ## Promociones (descuento temporal por servicio)
 
 - El profesional habilita una promo en su servicio: `promoEnabled` + `promoPrice` (< precio base) + `promoStartAt`/`promoEndAt`. **La vigencia la decide el servidor** (`promoActive`/`effectivePrice` son ResolveFields con hora del server) — nunca el reloj del dispositivo.
-- Al **activar** una promo se dispara un fan-out por lotes (BullMQ) que notifica (in-app + push) a los **seguidores** del profesional y a quienes **guardaron ese servicio en favoritos** (sin duplicar; respeta `allow_promos`). Idempotente por promo: `promo_notified_at` evita reenvíos al apagar/encender la misma promo.
+- Al **activar** una promo se dispara un fan-out por lotes (BullMQ) que notifica (in-app + push) a quienes **guardaron ese servicio en favoritos** (respeta `allow_promos`). Idempotente por promo: `promo_notified_at` evita reenvíos al apagar/encender la misma promo.
 - Tab **Promociones** del cliente: `promoServices` paginado — **Pro primero**, luego mayor % de descuento.
 - El badge `-X%` y el precio tachado se muestran solo si `promoActive` (server).
-
-## Social: seguir profesionales
-
-- El cliente **sigue** a un profesional (`followProfessional`/`unfollowProfessional`, idempotentes). El contador `followersCount` es desnormalizado pero **auto-curativo** (se recalcula con `COUNT(*)` en cada follow/unfollow).
-- El profesional recibe notificación "X comenzó a seguirlo" (respeta `allow_follows`).
-- Seguidores reciben notificaciones de **promos** y **servicios nuevos** del profesional.
-- Cliente: pantalla **"Siguiendo"** (perfil) con dejar-de-seguir (con modal de confirmación). Profesional: **contador** para todos; **lista de seguidores** solo Pro.
 
 ## Favoritos
 
@@ -74,11 +67,19 @@ Reglas funcionales que el código y la UI deben respetar. Son **idénticas a la 
 
 ## Notificaciones (in-app + push)
 
-- Canal unificado `notifyUser` (backend): guarda la notificación in-app **y** envía push Expo en la misma llamada, respetando las **preferencias** del usuario (`user_notification_settings`: mensajes, reseñas, servicios, promos, seguidores — pantalla "Notificaciones" en el perfil de ambos roles).
+- Canal unificado `notifyUser` (backend): guarda la notificación in-app **y** envía push Expo en la misma llamada, respetando las **preferencias** del usuario (`user_notification_settings`: mensajes, reseñas, servicios, promos — pantalla "Notificaciones" en el perfil de ambos roles).
 - Eventos cubiertos: ciclo de reserva (solicitud→pro, aceptada/en camino/finalizada→cliente, cancelada→**contraparte** vía `actorUuid`), mensajes y ofertas del chat, respuesta a oferta, reseñas, verificación, hitos de trabajos (1/5/10/25/50/100…), y suscripción (pago fallido / vencida / **por vencer**).
 - **Jobs diferidos** (BullMQ + Redis, sobreviven reinicios, `jobId` idempotente, re-verifican estado al ejecutarse): recordatorio de cita (24h antes, a ambos, TZ `America/Managua`), nudge de solicitud pendiente (3h), recordatorio de calificar (24h), recordatorio de renovación Pro (3 días antes).
 - Push: token Expo por usuario (`registerPushToken`, requiere build con `expo-notifications` + FCM/`google-services.json`). **Tocar la push navega** al destino (reserva/chat/servicio) — `usePushRedirect`.
-- Fan-outs masivos (promos/servicio nuevo) van **por lotes** (500/lote BD, 100/lote push) en la cola `notifications` — nunca en el request.
+- Fan-outs masivos (promos a favoritos) van **por lotes** (500/lote BD, 100/lote push) en la cola `notifications` — nunca en el request.
+
+## Soporte al cliente
+
+- Pantalla **"Soporte"** en el perfil de **ambos roles** (`components/profile/support-view.tsx`, compartida): FAQs en acordeón (vienen de la BD, filtradas por audiencia ALL/CLIENT/PROFESSIONAL y editables desde el console), botón **"Contactar a soporte"** (título + categoría + motivo → `createSupportTicket`) y **"Mis solicitudes"** con chips de estado.
+- Cada ticket abre (con la primera respuesta del agente) una **conversación tipo SUPPORT**: chat normal del app **sin reserva asociada** (`conversations.bookingId` es nullable; `type` distingue SERVICE/SUPPORT). En la lista de mensajes se marca con el badge "Soporte".
+- **Prioridad Pro real**: la cola de agentes ordena `isPro DESC, createdAt ASC`. El `isPro` se **congela al crear el ticket** (consulta SQL a suscripciones), no depende del estado posterior.
+- Estados del ticket: OPEN → IN_PROGRESS → RESOLVED → CLOSED (timeline movible por el agente; RESOLVED notifica al usuario y le pide **calificar 1–5**; la calificación cierra el ticket). Las conversaciones de soporte quedan como **respaldo permanente** (no se borran).
+- Herramientas del equipo: **panel de agentes** `marketworks-fe/apps/support` (puerto 3003, login solo rol SUPPORT/ADMIN: cola con filtros, detalle con timeline + chat con poll, asignarse, resolver) y **console** (puerto 3002, solo ADMIN: tickets globales + métricas — incluida primera respuesta promedio —, CRUD de agentes con suspensión, CRUD de FAQs).
 
 ## Atributos especializados por oficio
 
@@ -88,7 +89,7 @@ Reglas funcionales que el código y la UI deben respetar. Son **idénticas a la 
 ## Suscripción (plan Pro)
 
 - `hasActiveSubscription` es `true` si `subscription.status ∈ {ACTIVE, TRIALING}` (`useProfessional()` — antes en `useAuth`).
-- **Sin tope de trabajos en ningún plan** (decisión de producto). Pro agrega: **aparece primero** (búsqueda y tab Promociones), **cobertura ilimitada + nacional** (enforced en backend), **verificación**, **estadísticas completas**, **"quién te vio"**, **lista de seguidores** y **"guardaron sus servicios"**. Ver `docs/modelo-de-negocio.md` (fuente de verdad, con estado Live/Parcial por feature).
+- **Sin tope de trabajos en ningún plan** (decisión de producto). Pro agrega: **aparece primero** (búsqueda y tab Promociones), **cobertura ilimitada + nacional** (enforced en backend), **verificación**, **estadísticas completas**, **"quién te vio"** y **"guardaron sus servicios"**. Ver `docs/modelo-de-negocio.md` (fuente de verdad, con estado Live/Parcial por feature).
 - El checkout/portal de Stripe se abre con `expo-web-browser` (`CREATE_CHECKOUT_SESSION` / `CREATE_CUSTOMER_PORTAL`). Dunning por notificación: pago fallido, vencida y recordatorio **antes** de renovar.
 
 ## Copy y moneda

@@ -11,7 +11,6 @@ import {
   Sparkles,
   CalendarCheck,
   CheckCheck,
-  UserPlus,
   Tag,
   type LucideIcon,
 } from "lucide-react-native";
@@ -67,7 +66,6 @@ const ICON: Record<NotificationType, LucideIcon> = {
   [NotificationType.Review]: Star,
   [NotificationType.ServiceNew]: Sparkles,
   [NotificationType.Booking]: CalendarCheck,
-  [NotificationType.Follow]: UserPlus,
   [NotificationType.Promo]: Tag,
   [NotificationType.System]: Bell,
 };

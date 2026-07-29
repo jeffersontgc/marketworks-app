@@ -59,7 +59,6 @@ export interface AdvancedStats {
   repeatClientRate: number;
   serviceBreakdown: ServicePerformance[];
   favoritesCount: number;
-  followersCount: number;
 }
 
 export interface ServiceViewCount {
@@ -184,7 +183,6 @@ export const useAnalytics = () => {
     repeatClientRate: 0,
     serviceBreakdown: [] as ServicePerformance[],
     favoritesCount: 0,
-    followersCount: 0,
   };
   const rep = data?.professionalReputation?.[0] ?? {
     avgRating: 0,
@@ -326,7 +324,6 @@ export const useAnalytics = () => {
     totalClientsCount: adv.totalClientsCount,
     serviceBreakdown: adv.serviceBreakdown,
     favoritesCount: adv.favoritesCount,
-    advFollowersCount: adv.followersCount,
     lastWorkCompletedAt: fin.lastWorkCompletedAt ?? null,
     lastNegotiationAt: conv.lastNegotiationAt ?? null,
     // Vistas (perfil/servicios)
