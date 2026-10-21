@@ -233,6 +233,7 @@ export const EXPLORE_SERVICES = gql`
       page: $page
     ) {
       total
+      professionalsTotal
       currentPage
       nextPage
       lastPage
@@ -514,6 +515,7 @@ export const CONTACT_PROFESSIONAL = gql`
     ) {
       status
       uuid
+      isExistingConversation
     }
   }
 `;

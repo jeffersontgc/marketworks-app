@@ -1,10 +1,11 @@
 import React from "react";
-import { ScrollView } from "react-native";
 import { useQuery } from "@apollo/client";
-import { View, Text } from "@/tw";
 import { POPULAR_SERVICES } from "@/utils/querys";
 import PopularServiceCard from "@/components/client/explore/popular-service-card";
+import ExploreSection from "./explore-section";
 import type { PopularService } from "./types";
+
+const POPULAR_SERVICES_LIMIT = 8;
 
 interface Props {
   onPress: (serviceUuid: string) => void;
@@ -12,27 +13,21 @@ interface Props {
 
 /** Sección "Populares": servicios con más reservas (query del backend). */
 const PopularServices: React.FC<Props> = ({ onPress }) => {
-  const { data } = useQuery(POPULAR_SERVICES, {
-    variables: { limit: 8 },
-    fetchPolicy: "cache-and-network",
-  });
-  const services: PopularService[] = data?.popularServices ?? [];
+  const { data, error, refetch } = useQuery<{ popularServices: PopularService[] }>(
+    POPULAR_SERVICES,
+    { variables: { limit: POPULAR_SERVICES_LIMIT }, fetchPolicy: "cache-and-network" },
+  );
+  const services = data?.popularServices ?? [];
+  const hasError = !!error && services.length === 0;
 
-  if (services.length === 0) return null;
+  if (!hasError && services.length === 0) return null;
 
   return (
-    <View className="gap-2.5">
-      <Text className="font-display text-lg text-ink">Populares</Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 12, paddingRight: 4, paddingVertical: 2 }}
-      >
-        {services.map((s) => (
-          <PopularServiceCard key={s.uuid} service={s} onPress={onPress} />
-        ))}
-      </ScrollView>
-    </View>
+    <ExploreSection title="Populares" hasError={hasError} onRetry={() => refetch()}>
+      {services.map((service) => (
+        <PopularServiceCard key={service.uuid} service={service} onPress={onPress} />
+      ))}
+    </ExploreSection>
   );
 };
 

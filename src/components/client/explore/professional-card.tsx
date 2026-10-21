@@ -3,13 +3,11 @@ import { useRouter } from "expo-router";
 import { Star, MapPin, Briefcase, ArrowRight, Tag } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
 import { Image } from "@/tw/image";
+import { getInitials } from "@/utils/utils";
 import Check from "@/components/ui/check";
 import FavoriteHeart from "@/components/client/favorite-heart";
 import { useFavorites } from "@/components/client/use-favorites";
 import type { ProGroup } from "./types";
-
-const initials = (f: string, l: string) =>
-  `${f?.[0] ?? ""}${l?.[0] ?? ""}`.toUpperCase();
 
 const ProfessionalCard: React.FC<{ pro: ProGroup }> = ({ pro }) => {
   const router = useRouter();
@@ -26,7 +24,7 @@ const ProfessionalCard: React.FC<{ pro: ProGroup }> = ({ pro }) => {
             <Image source={pro.pictureProfile} style={{ width: 64, height: 64 }} />
           ) : (
             <Text className="font-display text-lg text-white">
-              {initials(pro.firstname, pro.lastname) || "?"}
+              {getInitials(pro.firstname, pro.lastname) || "?"}
             </Text>
           )}
         </View>

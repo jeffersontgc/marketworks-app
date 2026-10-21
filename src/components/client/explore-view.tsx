@@ -2,8 +2,8 @@ import React from "react";
 import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { Search, SlidersHorizontal } from "lucide-react-native";
-import { View, Text, Pressable, TextInput } from "@/tw";
+import { View, Text } from "@/tw";
+import SearchBar from "@/components/client/explore/search-bar";
 import CategoryAccess from "@/components/client/explore/category-access";
 import ExploreBanner from "@/components/client/explore/explore-banner";
 import TopRatedPros from "@/components/client/explore/top-rated-pros";
@@ -47,26 +47,12 @@ const ExploreView: React.FC = () => {
         </View>
 
         {/* Buscador (navega a búsqueda avanzada) + acceso a filtros */}
-        <View className="flex-row items-center gap-2">
-          <View className="flex-1 flex-row items-center gap-2 rounded-2xl border border-ink/15 bg-white px-3">
-            <Search color="#1e1b2e66" size={18} />
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              onSubmitEditing={() => goSearch({ q: query.trim() || undefined })}
-              returnKeyType="search"
-              placeholder="Buscar servicio…"
-              placeholderTextColor="#1e1b2e66"
-              className="min-h-[46px] flex-1 font-sans text-base text-ink"
-            />
-          </View>
-          <Pressable
-            onPress={() => goSearch()}
-            className="h-[46px] items-center justify-center rounded-2xl border border-ink/15 bg-white px-3"
-          >
-            <SlidersHorizontal color="#1e1b2e" size={18} />
-          </Pressable>
-        </View>
+        <SearchBar
+          value={query}
+          onChangeText={setQuery}
+          onSubmit={() => goSearch({ q: query.trim() || undefined })}
+          onOpenFilters={() => goSearch()}
+        />
 
         <ExploreBanner />
 

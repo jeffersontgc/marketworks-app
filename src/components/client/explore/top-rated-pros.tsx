@@ -1,11 +1,12 @@
 import React from "react";
-import { ScrollView } from "react-native";
 import { useQuery } from "@apollo/client";
-import { View, Text } from "@/tw";
 import { TOP_RATED_PROFESSIONALS } from "@/utils/querys";
 import ProMiniCard, { type MiniPro } from "@/components/client/explore/pro-mini-card";
+import ExploreSection from "./explore-section";
 
-interface RawPro {
+const TOP_RATED_LIMIT = 8;
+
+interface TopRatedProfessional {
   uuid: string;
   firstname: string;
   lastname: string;
@@ -18,46 +19,43 @@ interface RawPro {
   workType?: { name: string } | null;
 }
 
+const toMiniPro = (professional: TopRatedProfessional): MiniPro => ({
+  uuid: professional.uuid,
+  firstname: professional.firstname,
+  lastname: professional.lastname,
+  pictureProfile: professional.pictureProfile,
+  isVerified: professional.isVerified,
+  rating: professional.rating,
+  reviewsCount: professional.reviewsCount,
+  cityName: professional.city?.name ?? null,
+  profession: professional.workType?.name ?? null,
+  hasPromo: professional.hasActivePromo,
+});
+
 interface Props {
   onPress: (uuid: string) => void;
 }
 
 /** Sección "Mejor calificados": profesionales ordenados por rating + reseñas. */
 const TopRatedPros: React.FC<Props> = ({ onPress }) => {
-  const { data } = useQuery(TOP_RATED_PROFESSIONALS, {
-    variables: { limit: 8 },
-    fetchPolicy: "cache-and-network",
-  });
-  const pros: MiniPro[] = ((data?.topRatedProfessionals as RawPro[]) ?? []).map(
-    (p) => ({
-      uuid: p.uuid,
-      firstname: p.firstname,
-      lastname: p.lastname,
-      pictureProfile: p.pictureProfile,
-      isVerified: p.isVerified,
-      rating: p.rating,
-      reviewsCount: p.reviewsCount,
-      cityName: p.city?.name ?? null,
-      profession: p.workType?.name ?? null,
-      hasPromo: p.hasActivePromo,
-    }),
+  const { data, error, refetch } = useQuery<{ topRatedProfessionals: TopRatedProfessional[] }>(
+    TOP_RATED_PROFESSIONALS,
+    { variables: { limit: TOP_RATED_LIMIT }, fetchPolicy: "cache-and-network" },
   );
+  const professionals = React.useMemo(
+    () => (data?.topRatedProfessionals ?? []).map(toMiniPro),
+    [data],
+  );
+  const hasError = !!error && professionals.length === 0;
 
-  if (pros.length === 0) return null;
+  if (!hasError && professionals.length === 0) return null;
 
   return (
-    <View className="gap-2.5">
-      <Text className="font-display text-lg text-ink">Mejor calificados</Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 12, paddingRight: 4, paddingVertical: 2 }}
-      >
-        {pros.map((p) => (
-          <ProMiniCard key={p.uuid} pro={p} onPress={onPress} />
-        ))}
-      </ScrollView>
-    </View>
+    <ExploreSection title="Mejor calificados" hasError={hasError} onRetry={() => refetch()}>
+      {professionals.map((professional) => (
+        <ProMiniCard key={professional.uuid} pro={professional} onPress={onPress} />
+      ))}
+    </ExploreSection>
   );
 };
 

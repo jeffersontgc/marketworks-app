@@ -1,12 +1,26 @@
 import React from "react";
-import { ScrollView } from "react-native";
 import { useQuery } from "@apollo/client";
-import { View, Text } from "@/tw";
 import { useAuth } from "@/context/auth";
 import { EXPLORE_SERVICES } from "@/utils/querys";
 import { groupByProfessional } from "@/components/client/explore/group";
 import ProMiniCard, { type MiniPro } from "@/components/client/explore/pro-mini-card";
-import type { ServiceResult } from "./types";
+import ExploreSection from "./explore-section";
+import type { ProGroup, ServiceResult } from "./types";
+
+const NEAR_YOU_SERVICES_LIMIT = 30;
+
+// Sin chip de promo en "Cerca de usted": el foco es la cercanía.
+const toMiniPro = (group: ProGroup): MiniPro => ({
+  uuid: group.uuid,
+  firstname: group.firstname,
+  lastname: group.lastname,
+  pictureProfile: group.pictureProfile,
+  isVerified: group.isVerified,
+  rating: group.rating,
+  reviewsCount: group.reviewsCount,
+  cityName: group.cityName,
+  profession: group.profession,
+});
 
 interface Props {
   onPress: (uuid: string) => void;
@@ -18,45 +32,33 @@ const NearYou: React.FC<Props> = ({ onPress }) => {
   const cityUuid = user?.city?.uuid;
   const cityName = user?.city?.name;
 
-  const { data } = useQuery(EXPLORE_SERVICES, {
-    variables: { cityUuid, onlyActive: true, take: 30 },
-    skip: !cityUuid,
-    fetchPolicy: "cache-and-network",
-  });
+  const { data, error, refetch } = useQuery<{ services: { data: ServiceResult[] } }>(
+    EXPLORE_SERVICES,
+    {
+      variables: { cityUuid, onlyActive: true, take: NEAR_YOU_SERVICES_LIMIT },
+      skip: !cityUuid,
+      fetchPolicy: "cache-and-network",
+    },
+  );
 
-  const pros: MiniPro[] = React.useMemo(() => {
-    const results: ServiceResult[] = data?.services?.data ?? [];
-    return groupByProfessional(results).map((g) => ({
-      uuid: g.uuid,
-      firstname: g.firstname,
-      lastname: g.lastname,
-      pictureProfile: g.pictureProfile,
-      isVerified: g.isVerified,
-      rating: g.rating,
-      reviewsCount: g.reviewsCount,
-      cityName: g.cityName,
-      profession: g.profession,
-      // Sin chip de promo en "Cerca de usted": el foco es la cercanía.
-    }));
-  }, [data]);
+  const professionals = React.useMemo(
+    () => groupByProfessional(data?.services?.data ?? []).map(toMiniPro),
+    [data],
+  );
+  const hasError = !!error && professionals.length === 0;
 
-  if (!cityUuid || pros.length === 0) return null;
+  if (!cityUuid || (!hasError && professionals.length === 0)) return null;
 
   return (
-    <View className="gap-2.5">
-      <Text className="font-display text-lg text-ink">
-        {cityName ? `Cerca de usted · ${cityName}` : "Cerca de usted"}
-      </Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 12, paddingRight: 4, paddingVertical: 2 }}
-      >
-        {pros.map((p) => (
-          <ProMiniCard key={p.uuid} pro={p} onPress={onPress} />
-        ))}
-      </ScrollView>
-    </View>
+    <ExploreSection
+      title={cityName ? `Cerca de usted · ${cityName}` : "Cerca de usted"}
+      hasError={hasError}
+      onRetry={() => refetch()}
+    >
+      {professionals.map((professional) => (
+        <ProMiniCard key={professional.uuid} pro={professional} onPress={onPress} />
+      ))}
+    </ExploreSection>
   );
 };
 

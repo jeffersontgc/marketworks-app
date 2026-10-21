@@ -1,7 +1,7 @@
 import React from "react";
 import { Star, MapPin } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
-import { formatCordoba } from "@/utils/utils";
+import { formatCordoba, getDiscountPercent } from "@/utils/utils";
 import ServicePhoto from "@/components/ui/service-photo";
 import Check from "@/components/ui/check";
 import FavoriteHeart from "@/components/client/favorite-heart";
@@ -17,10 +17,7 @@ interface Props {
 const PromoCard: React.FC<Props> = ({ service, onPress }) => {
   const pro = service.professional;
   const { isServiceFavorite, toggleService } = useFavorites();
-  const discount =
-    service.basePrice != null && service.effectivePrice != null
-      ? Math.round((1 - service.effectivePrice / service.basePrice) * 100)
-      : 0;
+  const discount = getDiscountPercent(service.basePrice, service.effectivePrice);
 
   return (
     <Pressable

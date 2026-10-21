@@ -19,6 +19,8 @@ Sistema de diseño. **Reutilizarlos siempre; no crear equivalentes ad-hoc.** Mis
 | `ServicePhoto`| `service-photo.tsx`| `uri?`, `height?`, `fill?`, `className?`. Banner de servicio; si no hay `uri` muestra placeholder gris con la marca "MarketWorks". `fill` ocupa todo el contenedor padre. |
 | `CenterModal` | `center-modal.tsx` | `open`, `onClose`, `children`. Modal centrado con backdrop oscuro y scroll interno (para contenido que no debe mover la página). |
 | `FormSection` | `form-section.tsx` | `icon` (Lucide), `title`, `children`. Tarjeta de sección con chip de ícono coral (agrupa campos de formularios). |
+| `ErrorState`  | `error-state.tsx`  | `message`, `onRetry?`, `compact?`, `className?`. Estado de error de carga de datos (contraparte de `Loader`): ícono + mensaje + "Reintentar". El feedback de acciones sigue siendo `useToast`. |
+| `ListFooter`  | `list-footer.tsx`  | `loadingMore?`, `end?`, `endLabel?`. Pie de listas con scroll infinito. |
 
 > No existe `Scroller` (era OverlayScrollbars en la web); en RN se usa `ScrollView`/`FlatList` directo.
 
@@ -44,11 +46,11 @@ No son componentes de UI de negocio, pero **todo `className` pasa por acá**: `V
 - **Explorar (2 vistas separadas):**
   - `explore-view.tsx` — **descubrimiento** (`explore/index.tsx`). Sin estado de filtros: buscador, banner y secciones que navegan a la búsqueda. Monta `ExploreBanner`, `CategoryAccess`, `TopRatedPros`, `PopularServices`, `NearYou`.
   - `search-view.tsx` — **búsqueda avanzada** (`explore/search.tsx`). Recibe params `q`/`work`, usa `useExploreFilters`, muestra filtros + chips + lista de resultados (`ProfessionalCard`).
-- `service-detail-view.tsx` + `use-service-detail.ts` — detalle de un servicio (banner `ServicePhoto`, tabs info/reseñas, contratar).
+- `service-detail-view.tsx` — orquestador del detalle de un servicio. Su módulo vive en `service-detail/`: `use-service-detail.ts` (datos + derivados), `use-contact-professional.ts` (modal, dirección, fecha **y hora**, mutación), `service-detail.helpers.ts` (helpers puros), `types.ts` y la presentación (`service-hero`, `professional-summary-card`, `service-detail-tabs`, `service-info-tab`, `service-reviews-tab`, `service-cta-bar`, `contact-request-modal`). "Volver" usa `useGoBack` (historial real, con respaldo a Explorar).
 - `professional-profile-view.tsx` + `use-professional-profile.ts` — perfil público del profesional.
 - `bookings-manager.tsx` + `use-client-bookings.ts`, `booking-detail.tsx` + `use-client-booking-detail.ts` — reservas del cliente (detalle sin mapa).
 - **Perfil:** `client-profile-menu.tsx` (menú: Mi perfil / Mis direcciones / Cerrar sesión), `client-profile-info.tsx` (edita nombre, teléfono, **departamento, municipio, foto**), `client-addresses.tsx` (CRUD de direcciones con GPS) — todos sobre `use-client-profile.ts`.
-- `explore/` (submódulo): `use-explore-filters.ts` (lógica + filtros + debounce), `explore-filters.tsx` (panel), `professional-card.tsx` (card de resultado), `types.ts`, `group.ts` (`groupByProfessional`), `category-chips.tsx`. **Secciones de descubrimiento:** `category-access.tsx` (oficios populares → `POPULAR_WORKS`), `top-rated-pros.tsx` (`TOP_RATED_PROFESSIONALS`), `popular-services.tsx` + `popular-service-card.tsx` (`POPULAR_SERVICES`), `near-you.tsx` (por `user.city`), `pro-mini-card.tsx` (card compacta reusada por mejor-calificados/cerca), `explore-banner.tsx`.
+- `explore/` (submódulo): `use-explore-filters.ts` (estado único de filtros; compone `use-filter-catalogs.ts` y `use-explore-results.ts`), `explore-filters.helpers.ts` (variables de la query + chips), `search-bar.tsx` (buscador compartido), `explore-section.tsx` (título + carrusel + error de cada sección), `explore-filters.tsx` (panel), `professional-card.tsx` (card de resultado), `types.ts`, `group.ts` (`groupByProfessional`), `category-chips.tsx`. **Secciones de descubrimiento:** `category-access.tsx` (oficios populares → `POPULAR_WORKS`), `top-rated-pros.tsx` (`TOP_RATED_PROFESSIONALS`), `popular-services.tsx` + `popular-service-card.tsx` (`POPULAR_SERVICES`), `near-you.tsx` (por `user.city`), `pro-mini-card.tsx` (card compacta reusada por mejor-calificados/cerca), `explore-banner.tsx`.
 
 ## Profesional — `components/professional/`
 

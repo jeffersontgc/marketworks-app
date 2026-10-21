@@ -36,6 +36,15 @@ export const formatPrice = (s: PriceInfo): string => {
 export const formatCordoba = (n: number): string =>
   `C$${Math.round(n).toLocaleString("es-NI")}`;
 
+/** Porcentaje de descuento redondeado entre el precio base y el efectivo (0 si no aplica). */
+export const getDiscountPercent = (
+  basePrice?: number | null,
+  effectivePrice?: number | null,
+): number => {
+  if (basePrice == null || effectivePrice == null || basePrice <= 0) return 0;
+  return Math.round((1 - effectivePrice / basePrice) * 100);
+};
+
 
 /** Iniciales en mayúscula a partir de nombre y apellido. */
 export const getInitials = (f?: string | null, l?: string | null): string =>

@@ -1,6 +1,7 @@
 import React from "react";
 import { Star, MapPin } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
+import { getDiscountPercent } from "@/utils/utils";
 import ServicePhoto from "@/components/ui/service-photo";
 import Check from "@/components/ui/check";
 import FavoriteHeart from "@/components/client/favorite-heart";
@@ -17,6 +18,7 @@ const PopularServiceCard: React.FC<Props> = ({ service, onPress }) => {
   const pro = service.professional;
   const rating = pro.rating;
   const { isServiceFavorite, toggleService } = useFavorites();
+  const discount = getDiscountPercent(service.basePrice, service.effectivePrice);
 
   return (
     <Pressable
@@ -38,13 +40,9 @@ const PopularServiceCard: React.FC<Props> = ({ service, onPress }) => {
             </Text>
           </View>
         ) : null}
-        {service.promoActive &&
-        service.basePrice != null &&
-        service.effectivePrice != null ? (
+        {service.promoActive && discount > 0 ? (
           <View className="absolute bottom-2 left-3 rounded-full bg-coral px-2.5 py-1">
-            <Text className="font-sans-bold text-xs text-white">
-              -{Math.round((1 - service.effectivePrice / service.basePrice) * 100)}%
-            </Text>
+            <Text className="font-sans-bold text-xs text-white">-{discount}%</Text>
           </View>
         ) : null}
         <View className="absolute right-3 top-3">

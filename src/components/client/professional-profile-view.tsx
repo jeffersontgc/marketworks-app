@@ -18,6 +18,7 @@ import { formatPrice, formatCordoba, getInitials } from "@/utils/utils";
 import Check from "@/components/ui/check";
 import Loader from "@/components/ui/loader";
 import { useRegisterView } from "@/hook/useRegisterView";
+import { useGoBack } from "@/hook/useGoBack";
 import FavoriteHeart from "@/components/client/favorite-heart";
 import { useFavorites } from "@/components/client/use-favorites";
 import {
@@ -38,6 +39,7 @@ const StatBadge: React.FC<{ icon: LucideIcon; children: React.ReactNode }> = ({
 /** Perfil público del profesional (port de `components/client/professional-profile-view.tsx`). */
 const ProfessionalProfileView: React.FC = () => {
   const router = useRouter();
+  const handleBack = useGoBack("/client/explore");
   const { loading, pro, services, svcLoading, location, languages } =
     useProfessionalProfile();
 
@@ -73,11 +75,13 @@ const ProfessionalProfileView: React.FC = () => {
   const Header = (
     <View className="gap-4 pb-2">
       <Pressable
-        onPress={() => router.push("/client/explore")}
+        onPress={handleBack}
+        accessibilityRole="button"
+        accessibilityLabel="Volver"
         className="flex-row items-center gap-1 self-start py-2 active:opacity-70"
       >
         <ArrowLeft color="#1e1b2e" size={18} />
-        <Text className="font-sans text-sm font-bold text-ink">Volver a explorar</Text>
+        <Text className="font-sans-bold text-sm text-ink">Volver</Text>
       </Pressable>
 
       <View className="rounded-3xl border border-ink/10 bg-white p-6">
