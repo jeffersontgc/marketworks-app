@@ -13,22 +13,14 @@ import { useAuth } from "@/context/auth";
 import { useToast } from "@/context/toast";
 import { getToken } from "@/lib/auth-token";
 import { uploadFile } from "@/lib/upload";
+import { friendlyError } from "@/lib/errors";
 import { API_URL } from "@/lib/config";
 import { MessageType, OfferStatus } from "@/graphql/enums";
 import Loader from "@/components/ui/loader";
 import Check2 from "@/components/ui/check";
+import { mergeChatMessages, type ChatMessage } from "./chat-thread.helpers";
 
-interface ChatMessage {
-  uuid: string;
-  type: MessageType;
-  messageText?: string | null;
-  offerAmount?: number | null;
-  offerStatus?: OfferStatus | null;
-  isRead?: boolean | null;
-  createdAt: string;
-  sender?: { uuid: string; firstname?: string } | null;
-  files?: { uuid: string; fileUrl: string; fileType: string }[] | null;
-}
+const EMPTY_MESSAGES: ChatMessage[] = [];
 
 const CONVERSATION_DETAIL = gql`
   query ConversationDetail($uuid: String!) {
@@ -74,14 +66,16 @@ const ChatThread: React.FC = () => {
   const toast = useToast();
   const myUuid = user?.uuid;
 
-  const [messages, setMessages] = React.useState<ChatMessage[]>([]);
-  const [text, setText] = React.useState("");
-  const [offerMode, setOfferMode] = React.useState(false);
-  const [offerValue, setOfferValue] = React.useState("");
-  const [uploading, setUploading] = React.useState(false);
+  // Lo llegado por socket; la lista visible se deriva junto con lo del servidor.
+  const [liveMessages, setLiveMessages] = React.useState<ChatMessage[]>([]);
+  const [isReadByOther, setIsReadByOther] = React.useState<boolean>(false);
+  const [text, setText] = React.useState<string>("");
+  const [offerMode, setOfferMode] = React.useState<boolean>(false);
+  const [offerValue, setOfferValue] = React.useState<string>("");
+  const [uploading, setUploading] = React.useState<boolean>(false);
   const socketRef = React.useRef<Socket | null>(null);
   const listRef = React.useRef<FlatList<ChatMessage>>(null);
-  const [kbHeight, setKbHeight] = React.useState(0);
+  const [kbHeight, setKbHeight] = React.useState<number>(0);
 
   // Manejo manual del teclado: subimos el input solo mientras el teclado está
   // visible y volvemos a 0 al ocultarlo (evita el hueco residual del
@@ -115,9 +109,11 @@ const ChatThread: React.FC = () => {
       ? conversation?.professional
       : conversation?.client;
 
-  React.useEffect(() => {
-    if (data?.conversation?.messages) setMessages(data.conversation.messages);
-  }, [data]);
+  const serverMessages: ChatMessage[] = conversation?.messages ?? EMPTY_MESSAGES;
+  const messages = React.useMemo(
+    () => mergeChatMessages({ serverMessages, liveMessages, isReadByOther, myUuid }),
+    [serverMessages, liveMessages, isReadByOther, myUuid],
+  );
 
   React.useEffect(() => {
     if (!uuid || !myUuid) return;
@@ -138,7 +134,7 @@ const ChatThread: React.FC = () => {
       socket.on("connect", join);
 
       socket.on("new_message", (msg: ChatMessage) => {
-        setMessages((prev) =>
+        setLiveMessages((prev) =>
           prev.some((m) => m.uuid === msg.uuid) ? prev : [...prev, msg],
         );
         apollo.refetchQueries({ include: ["MyConversations"] });
@@ -151,11 +147,7 @@ const ChatThread: React.FC = () => {
       });
 
       socket.on("messages_read", (payload: { readerUuid?: string }) => {
-        if (payload?.readerUuid && payload.readerUuid !== myUuid) {
-          setMessages((prev) =>
-            prev.map((m) => (m.sender?.uuid === myUuid ? { ...m, isRead: true } : m)),
-          );
-        }
+        if (payload?.readerUuid && payload.readerUuid !== myUuid) setIsReadByOther(true);
       });
 
       markRead({ variables: { conversationUuid: uuid, userUuid: myUuid } })
@@ -221,8 +213,8 @@ const ChatThread: React.FC = () => {
         messageType: MessageType.Text,
         files: [{ url, type: a.mimeType ?? "application/octet-stream" }],
       });
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo subir el archivo.");
+    } catch (err) {
+      toast.error(friendlyError(err, "No se pudo subir el archivo."));
     } finally {
       setUploading(false);
     }
@@ -235,8 +227,8 @@ const ChatThread: React.FC = () => {
       await refetch();
       await updateSession();
       toast.success(accept ? "Oferta aceptada" : "Oferta rechazada");
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo responder a la oferta.");
+    } catch (err) {
+      toast.error(friendlyError(err, "No se pudo responder a la oferta."));
     }
   };
 
