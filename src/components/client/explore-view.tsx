@@ -18,7 +18,7 @@ import AppHeader from "@/components/layout/app-header";
  */
 const ExploreView: React.FC = () => {
   const router = useRouter();
-  const [query, setQuery] = React.useState("");
+  const [query, setQuery] = React.useState<string>("");
 
   const goSearch = (params?: { q?: string; work?: string }) => {
     const parts: string[] = [];

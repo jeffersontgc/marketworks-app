@@ -7,10 +7,10 @@ import { CLIENT_BOOKING_QUERIES_TO_REFRESH, CREATE_REVIEW } from "@/utils/querys
 /** Reseña del cliente a una reserva completada (cliente y profesional los pone el backend). */
 export const useReviewBooking = (bookingUuid?: string) => {
   const toast = useToast();
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [isOpen, setIsOpen] = React.useState<boolean>(false);
   // Sin estrellas preseleccionadas: que la calificación sea una elección real.
-  const [rating, setRating] = React.useState(0);
-  const [comment, setComment] = React.useState("");
+  const [rating, setRating] = React.useState<number>(0);
+  const [comment, setComment] = React.useState<string>("");
 
   const [createReview, { loading: isSubmitting }] = useMutation(CREATE_REVIEW, {
     refetchQueries: CLIENT_BOOKING_QUERIES_TO_REFRESH,

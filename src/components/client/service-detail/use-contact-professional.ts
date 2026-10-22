@@ -24,10 +24,10 @@ export const useContactProfessional = (serviceUuid?: string) => {
   const { user } = useAuth();
   const toast = useToast();
 
-  const [isContactOpen, setIsContactOpen] = React.useState(false);
+  const [isContactOpen, setIsContactOpen] = React.useState<boolean>(false);
   const [date, setDate] = React.useState<Date>(getDefaultContactDate);
   const [pickerMode, setPickerMode] = React.useState<ContactPickerMode | null>(null);
-  const [chosenAddressUuid, setChosenAddressUuid] = React.useState("");
+  const [chosenAddressUuid, setChosenAddressUuid] = React.useState<string>("");
 
   const { data: addressesData } = useQuery<{ myAddresses: SavedAddress[] }>(MY_ADDRESSES, {
     skip: !user?.uuid,

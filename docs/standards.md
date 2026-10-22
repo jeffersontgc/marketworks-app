@@ -8,6 +8,7 @@ Reglas de codificación de la app móvil. Mantienen las mismas convenciones que 
 
 - **Declaración:** función (arrow o `default function`) tipada. `import React` explícito cuando se usen hooks de React.
 - **Orden de hooks:** `useState → useEffect → useMemo → useCallback → useRef`.
+- **Estado tipado explícito:** siempre `React.useState<Tipo>(inicial)` y `React.useRef<Tipo>(inicial)` — nunca `import { useState }` ni el tipo inferido (`const [x, setX] = useState(9)` ❌ → `React.useState<number>(9)` ✅). Se corrige al tocar cada archivo.
 - **Regla de ruta delgada:** un archivo en `app/**` debe **solo importar y renderizar** un componente de `components/<módulo>/` (más, a lo sumo, el `SafeAreaView`/guard). **Cero lógica de negocio, cero `gql`, cero helpers en `app/`.**
 
 ```tsx
@@ -115,8 +116,9 @@ Reglas:
 Desde `marketworks-app/`:
 
 ```bash
+yarn install            # gestor del proyecto: yarn (único lockfile: yarn.lock; EAS también lo usa)
 npx tsc --noEmit        # debe quedar limpio (usa tsconfig.check.json si aplica)
-npx expo lint           # lint en verde
+yarn lint               # = expo lint (config en eslint.config.js, eslint-config-expo)
 npx expo start -c       # corre en Expo Go / dev build sin warnings de RN
 ```
 

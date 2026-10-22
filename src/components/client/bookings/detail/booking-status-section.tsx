@@ -30,7 +30,7 @@ const BookingStatusSection: React.FC<Props> = ({ isCancelled, currentStep, cance
           </Text>
         ) : null}
         {cancellation.note ? (
-          <Text className="font-sans text-sm italic text-ink/65">"{cancellation.note}"</Text>
+          <Text className="font-sans text-sm italic text-ink/65">“{cancellation.note}”</Text>
         ) : null}
         {cancellation.cancelledAt ? (
           <Text className="font-sans text-xs text-ink/50">

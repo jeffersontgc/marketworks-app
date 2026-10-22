@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import React from "react";
 import { Platform } from "react-native";
 import * as Calendar from "expo-calendar";
 import { useToast } from "@/context/toast";
-import React from "react";
 
 export interface CalendarEventInput {
   title: string;
@@ -39,16 +38,16 @@ const findWritableCalendar =
 export const useAddToCalendar = () => {
   const toast = useToast();
   const [isAdding, setIsAdding] = React.useState<boolean>(false);
-  const isMountedRef = React.useRef(true);
+  const isMountedRef = React.useRef<boolean>(true);
 
-  useEffect(
+  React.useEffect(
     () => () => {
       isMountedRef.current = false;
     },
     [],
   );
 
-  const addToCalendar = useCallback(
+  const addToCalendar = React.useCallback(
     async (event: CalendarEventInput) => {
       setIsAdding(true);
       try {

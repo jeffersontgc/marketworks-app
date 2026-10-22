@@ -8,9 +8,9 @@ import { CLIENT_BOOKING_QUERIES_TO_REFRESH, UPDATE_BOOKING_STATUS } from "@/util
 /** Cancelación de la reserva por el cliente, con motivo obligatorio y nota opcional. */
 export const useCancelBooking = (bookingUuid?: string) => {
   const toast = useToast();
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [isOpen, setIsOpen] = React.useState<boolean>(false);
   const [reason, setReason] = React.useState<BookingCancellationReason | "">("");
-  const [note, setNote] = React.useState("");
+  const [note, setNote] = React.useState<string>("");
 
   const [updateBooking, { loading: isCancelling }] = useMutation(UPDATE_BOOKING_STATUS, {
     refetchQueries: CLIENT_BOOKING_QUERIES_TO_REFRESH,

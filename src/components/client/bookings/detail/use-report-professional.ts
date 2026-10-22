@@ -7,9 +7,9 @@ import { CREATE_USER_REPORT } from "@/utils/querys";
 /** Reporte del profesional de una reserva (quien reporta sale del token). */
 export const useReportProfessional = (bookingUuid?: string, professionalUuid?: string) => {
   const toast = useToast();
-  const [isOpen, setIsOpen] = React.useState(false);
-  const [reason, setReason] = React.useState("");
-  const [description, setDescription] = React.useState("");
+  const [isOpen, setIsOpen] = React.useState<boolean>(false);
+  const [reason, setReason] = React.useState<string>("");
+  const [description, setDescription] = React.useState<string>("");
 
   const [createReport, { loading: isSubmitting }] = useMutation(CREATE_USER_REPORT);
 

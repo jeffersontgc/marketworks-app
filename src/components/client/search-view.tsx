@@ -124,7 +124,7 @@ interface Props {
 const SearchView: React.FC<Props> = ({ initialSearch, initialWorkUuid }) => {
   const handleBack = useGoBack(EXPLORE_HREF);
   const filters = useExploreFilters({ search: initialSearch, workUuid: initialWorkUuid });
-  const [isFiltersOpen, setIsFiltersOpen] = React.useState(false);
+  const [isFiltersOpen, setIsFiltersOpen] = React.useState<boolean>(false);
   const shouldAutoFocus = !initialWorkUuid && !initialSearch;
   const hasReachedEnd =
     !filters.isLoadingMore && !filters.hasMore && filters.professionals.length > 0;

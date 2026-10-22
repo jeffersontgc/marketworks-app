@@ -5,6 +5,7 @@ import { useQuery, useMutation } from "@apollo/client";
 import { useAuth } from "@/context/auth";
 import { useToast } from "@/context/toast";
 import { uploadFile } from "@/lib/upload";
+import { friendlyError } from "@/lib/errors";
 import { getInitials } from "@/utils/utils";
 import {
   UPDATE_MY_PROFILE,
@@ -16,6 +17,7 @@ import {
   MUNICIPALITIES,
 } from "@/utils/querys";
 import type { LatLng } from "@/graphql/types";
+import { buildProfileDraft, type ProfileDraft } from "./use-client-profile.helpers";
 
 export interface Address {
   uuid: string;
@@ -35,24 +37,22 @@ export const useClientProfile = () => {
   const toast = useToast();
 
   // ── Información personal ──
-  const [firstname, setFirstname] = React.useState("");
-  const [lastname, setLastname] = React.useState("");
-  const [phone, setPhone] = React.useState("");
-  const [cityUuid, setCityUuid] = React.useState("");
-  const [municipalityUuid, setMunicipalityUuid] = React.useState("");
-  const [photoUrl, setPhotoUrl] = React.useState("");
-  const [uploadingPhoto, setUploadingPhoto] = React.useState(false);
-  const [savingInfo, setSavingInfo] = React.useState(false);
+  const [draft, setDraft] = React.useState<ProfileDraft>(() => buildProfileDraft(user));
+  const [draftUserUuid, setDraftUserUuid] = React.useState<string | null>(user?.uuid ?? null);
+  const [uploadingPhoto, setUploadingPhoto] = React.useState<boolean>(false);
+  const [savingInfo, setSavingInfo] = React.useState<boolean>(false);
 
-  React.useEffect(() => {
-    if (!user) return;
-    setFirstname(user.firstname ?? "");
-    setLastname(user.lastname ?? "");
-    setPhone(user.phone ?? "");
-    setCityUuid(user.city?.uuid ?? "");
-    setMunicipalityUuid(user.municipality?.uuid ?? "");
-    setPhotoUrl(user.pictureProfile ?? "");
-  }, [user]);
+  // Reinicia el borrador solo si cambia QUIÉN es el usuario (o llega tarde).
+  // Ajuste durante el render (patrón de React) en vez de un efecto atado al
+  // objeto `user`, que cambiaba en cada refetch y pisaba lo que se escribía.
+  if (user && user.uuid !== draftUserUuid) {
+    setDraftUserUuid(user.uuid);
+    setDraft(buildProfileDraft(user));
+  }
+
+  const updateDraft = (patch: Partial<ProfileDraft>) =>
+    setDraft((previous) => ({ ...previous, ...patch }));
+  const { firstname, lastname, phone, cityUuid, municipalityUuid, photoUrl } = draft;
 
   const handlePhoto = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -75,9 +75,9 @@ export const useClientProfile = () => {
         name: asset.fileName ?? `photo-${Date.now()}.jpg`,
         type: asset.mimeType ?? "image/jpeg",
       });
-      setPhotoUrl(url);
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo subir la foto.");
+      updateDraft({ photoUrl: url });
+    } catch (err) {
+      toast.error(friendlyError(err, "No se pudo subir la foto."));
     } finally {
       setUploadingPhoto(false);
     }
@@ -97,10 +97,8 @@ export const useClientProfile = () => {
     (m: { uuid: string; name: string }) => ({ value: m.uuid, label: m.name }),
   );
 
-  const onCityChange = (uuid: string) => {
-    setCityUuid(uuid);
-    setMunicipalityUuid(""); // el municipio depende de la ciudad
-  };
+  // El municipio depende de la ciudad: cambiarla lo limpia.
+  const onCityChange = (uuid: string) => updateDraft({ cityUuid: uuid, municipalityUuid: "" });
 
   const [updateProfile] = useMutation(UPDATE_MY_PROFILE);
 
@@ -125,8 +123,8 @@ export const useClientProfile = () => {
       });
       await updateSession();
       toast.success("Perfil actualizado");
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo guardar el perfil.");
+    } catch (err) {
+      toast.error(friendlyError(err, "No se pudo guardar el perfil."));
     } finally {
       setSavingInfo(false);
     }
@@ -142,15 +140,15 @@ export const useClientProfile = () => {
   const [updateAddress] = useMutation(UPDATE_ADDRESS);
   const [removeAddress] = useMutation(REMOVE_ADDRESS);
 
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = React.useState<boolean>(false);
   const [editing, setEditing] = React.useState<Address | null>(null);
-  const [label, setLabel] = React.useState("");
-  const [reference, setReference] = React.useState("");
+  const [label, setLabel] = React.useState<string>("");
+  const [reference, setReference] = React.useState<string>("");
   const [loc, setLoc] = React.useState<LatLng | null>(null);
-  const [isDefault, setIsDefault] = React.useState(false);
-  const [savingAddr, setSavingAddr] = React.useState(false);
+  const [isDefault, setIsDefault] = React.useState<boolean>(false);
+  const [savingAddr, setSavingAddr] = React.useState<boolean>(false);
   const [deleteTarget, setDeleteTarget] = React.useState<Address | null>(null);
-  const [locating, setLocating] = React.useState(false);
+  const [locating, setLocating] = React.useState<boolean>(false);
 
   // Captura de ubicación GPS inline (expo-location) para la dirección.
   const captureLocation = async () => {
@@ -229,8 +227,8 @@ export const useClientProfile = () => {
       await refetch();
       setOpen(false);
       toast.success("Dirección guardada");
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo guardar la dirección.");
+    } catch (err) {
+      toast.error(friendlyError(err, "No se pudo guardar la dirección."));
     } finally {
       setSavingAddr(false);
     }
@@ -243,8 +241,8 @@ export const useClientProfile = () => {
       });
       await refetch();
       toast.success("Dirección actualizada");
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo actualizar la dirección.");
+    } catch (err) {
+      toast.error(friendlyError(err, "No se pudo actualizar la dirección."));
     }
   };
 
@@ -255,8 +253,8 @@ export const useClientProfile = () => {
       await refetch();
       setDeleteTarget(null);
       toast.success("Dirección eliminada");
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo eliminar la dirección.");
+    } catch (err) {
+      toast.error(friendlyError(err, "No se pudo eliminar la dirección."));
     }
   };
 
@@ -264,15 +262,15 @@ export const useClientProfile = () => {
     user,
     signOut,
     firstname,
-    setFirstname,
+    setFirstname: (value: string) => updateDraft({ firstname: value }),
     lastname,
-    setLastname,
+    setLastname: (value: string) => updateDraft({ lastname: value }),
     phone,
-    setPhone,
+    setPhone: (value: string) => updateDraft({ phone: value }),
     cityUuid,
     onCityChange,
     municipalityUuid,
-    setMunicipalityUuid,
+    setMunicipalityUuid: (value: string) => updateDraft({ municipalityUuid: value }),
     cityOptions,
     muniOptions,
     photoUrl,
