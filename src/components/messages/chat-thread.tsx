@@ -9,6 +9,7 @@ import { MessageType, OfferStatus } from "@/graphql/enums";
 import { friendlyError } from "@/lib/errors";
 import { useGoBack } from "@/hook/useGoBack";
 import Loader from "@/components/ui/loader";
+import Button from "@/components/ui/button";
 import ErrorState from "@/components/ui/error-state";
 import { useChatThread } from "@/components/messages/chat/use-chat-thread";
 import ChatHeader from "@/components/messages/chat/chat-header";
@@ -32,6 +33,7 @@ const ChatThread: React.FC = () => {
   const router = useRouter();
   const chat = useChatThread();
   const listRef = React.useRef<FlatList<ChatListItem>>(null);
+  const lastAutoScrollKeyRef = React.useRef<string | null>(null);
   const [keyboardHeight, setKeyboardHeight] = React.useState<number>(0);
   const [viewerImageUrl, setViewerImageUrl] = React.useState<string | null>(null);
   const [offerDraftRequest, setOfferDraftRequest] = React.useState<OfferDraftRequest | null>(
@@ -59,6 +61,16 @@ const ChatThread: React.FC = () => {
       hideSubscription.remove();
     };
   }, []);
+
+  // Baja al final solo si cambió lo último (mensaje nuevo o "escribiendo"):
+  // al cargar mensajes anteriores arriba, el contenido crece y no debe saltar.
+  const newestItemKey = chat.listItems[chat.listItems.length - 1]?.key;
+  const autoScrollKey = `${newestItemKey}:${chat.isOtherTyping}`;
+  const handleContentSizeChange = () => {
+    if (lastAutoScrollKeyRef.current === autoScrollKey) return;
+    lastAutoScrollKeyRef.current = autoScrollKey;
+    listRef.current?.scrollToEnd({ animated: true });
+  };
 
   const openFile = (url: string) => void WebBrowser.openBrowserAsync(url);
   const requestCounterOffer = (amount: number) =>
@@ -148,9 +160,24 @@ const ChatThread: React.FC = () => {
           keyExtractor={extractItemKey}
           renderItem={renderItem}
           contentContainerStyle={{ padding: 16, gap: 8 }}
-          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+          onContentSizeChange={handleContentSizeChange}
+          // Al anteponer mensajes viejos, mantiene a la vista lo que se leía.
+          maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          ListHeaderComponent={
+            chat.hasOlderMessages ? (
+              <Button
+                variant="secondary"
+                loading={chat.isLoadingOlder}
+                loadingText="Cargando…"
+                onPress={() => void chat.loadOlderMessages()}
+                className="self-center"
+              >
+                Ver mensajes anteriores
+              </Button>
+            ) : null
+          }
           ListFooterComponent={
             chat.isOtherTyping ? (
               <TypingIndicator name={chat.counterpart?.firstname} />

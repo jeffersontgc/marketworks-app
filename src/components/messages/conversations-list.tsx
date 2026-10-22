@@ -1,7 +1,7 @@
 import React from "react";
 import { FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { gql, useQuery } from "@apollo/client";
 import { MessageCircle, Check, CheckCheck, Lock } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
@@ -12,6 +12,7 @@ import { friendlyError } from "@/lib/errors";
 import Loader from "@/components/ui/loader";
 import ErrorState from "@/components/ui/error-state";
 import { getConversationTimeLabel } from "@/components/messages/chat/chat.helpers";
+import { useConversationsLiveRefresh } from "@/components/messages/use-conversations-live-refresh";
 
 interface Participant {
   uuid: string;
@@ -53,7 +54,6 @@ const CONVERSATIONS = gql`
   }
 `;
 
-const CONVERSATIONS_POLL_MS = 15000;
 const MAX_BADGE_COUNT = 99;
 
 interface RowProps {
@@ -162,9 +162,21 @@ const ConversationsList: React.FC<Props> = ({ basePath }) => {
     variables: { userUuid: user?.uuid ?? "" },
     skip: !user?.uuid,
     fetchPolicy: "cache-and-network",
-    pollInterval: CONVERSATIONS_POLL_MS,
   });
   const conversations = data?.conversations?.data ?? [];
+
+  const refreshConversations = React.useCallback(() => void refetch(), [refetch]);
+  useConversationsLiveRefresh(user?.uuid, refreshConversations);
+
+  // Al volver de un chat (leyó mensajes) se actualizan no-leídos y checks.
+  // El primer foco coincide con la carga inicial: no se repite.
+  const hasFocusedRef = React.useRef<boolean>(false);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (hasFocusedRef.current && user?.uuid) refreshConversations();
+      hasFocusedRef.current = true;
+    }, [user?.uuid, refreshConversations]),
+  );
 
   const openConversation = React.useCallback(
     (uuid: string) => router.push(`${basePath}/${uuid}` as never),
