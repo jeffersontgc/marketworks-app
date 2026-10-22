@@ -12,9 +12,12 @@ import {
   MARK_CONVERSATION_READ,
   RESPOND_TO_OFFER,
 } from "@/utils/querys";
+import { CHAT_MESSAGES_PAGE_SIZE } from "@/utils/data";
 import { useChatSocket, type SendMessagePayload } from "./use-chat-socket";
+import { useChatHistory } from "./use-chat-history";
 import {
   buildChatListItems,
+  combineMessagePages,
   createTempId,
   findAcceptedOffer,
   mergeChatMessages,
@@ -45,7 +48,11 @@ export const useChatThread = () => {
 
   const { data, loading, error, refetch } = useQuery<{ conversation: ChatConversation | null }>(
     CONVERSATION_DETAIL,
-    { variables: { uuid: uuid ?? "" }, skip: !uuid, fetchPolicy: "network-only" },
+    {
+      variables: { uuid: uuid ?? "", take: CHAT_MESSAGES_PAGE_SIZE },
+      skip: !uuid,
+      fetchPolicy: "network-only",
+    },
   );
   const [markRead] = useMutation(MARK_CONVERSATION_READ);
   const [respondToOffer] = useMutation(RESPOND_TO_OFFER);
@@ -74,10 +81,16 @@ export const useChatThread = () => {
     onResync: () => void refetch(),
     onIncomingMessage: scheduleMarkRead,
     onOfferAccepted: () => void refetch(),
+    onSessionExpired: () => void refetch(),
   });
 
   const conversation = data?.conversation ?? null;
-  const serverMessages = conversation?.messages ?? EMPTY_MESSAGES;
+  const history = useChatHistory(uuid, conversation?.messagePage);
+  const latestMessages = conversation?.messagePage.data ?? EMPTY_MESSAGES;
+  const serverMessages = React.useMemo(
+    () => combineMessagePages(history.olderMessages, latestMessages),
+    [history.olderMessages, latestMessages],
+  );
   const messages = React.useMemo(
     () =>
       mergeChatMessages({
@@ -223,6 +236,9 @@ export const useChatThread = () => {
     canMakeOffer,
     isUploading,
     respondingOfferUuid,
+    hasOlderMessages: history.hasOlderMessages,
+    isLoadingOlder: history.isLoadingOlder,
+    loadOlderMessages: history.loadOlderMessages,
     isOtherTyping: socket.isOtherTyping,
     isConnected: socket.isConnected,
     notifyTyping: socket.notifyTyping,
