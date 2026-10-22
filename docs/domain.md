@@ -36,7 +36,7 @@ Reglas funcionales que el código y la UI deben respetar. Son **idénticas a la 
 
 - **Departamento (ciudad) + municipio son obligatorios al registrarse** (cliente y profesional), junto con la ubicación GPS. Quedan guardados en el usuario (`user.city` / `user.municipality`).
 - El **cliente** puede editar su ciudad, municipio y foto en "Mi perfil" (`client-profile-info.tsx`); el **profesional** en su perfil (`info-form.tsx`).
-- **"Cerca de usted"** (Explorar home) filtra por la **ciudad** del cliente (`user.city.uuid`), no por distancia GPS.
+- **"Cerca de usted"** (Explorar home) es un mapa por **distancia** desde el GPS del cliente (si no da permiso: su dirección predeterminada; si no tiene: el centro de su ciudad). Los pines usan una ubicación aproximada (~550 m) del profesional, nunca la exacta.
 
 ## Foto de servicio
 

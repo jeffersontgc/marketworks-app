@@ -1291,6 +1291,62 @@ export const CREATE_CUSTOMER_PORTAL = gql`
   }
 `;
 
+// ─── Explorar: cerca de usted ──────────────────────────────────────────────
+/** Profesionales dentro del radio, ordenados por distancia (ubicación aproximada). */
+export const NEARBY_PROFESSIONALS = gql`
+  query NearbyProfessionals(
+    $latitude: Float!
+    $longitude: Float!
+    $radiusKm: Float!
+    $availableToday: Boolean
+    $verifiedOnly: Boolean
+    $handlesEmergencies: Boolean
+    $minRating: Float
+  ) {
+    nearbyProfessionals(
+      latitude: $latitude
+      longitude: $longitude
+      radiusKm: $radiusKm
+      availableToday: $availableToday
+      verifiedOnly: $verifiedOnly
+      handlesEmergencies: $handlesEmergencies
+      minRating: $minRating
+    ) {
+      distanceKm
+      approxLatitude
+      approxLongitude
+      fromPrice
+      isAvailableToday
+      professional {
+        uuid
+        firstname
+        lastname
+        pictureProfile
+        isVerified
+        handlesEmergencies
+        rating
+        reviewsCount
+        workType {
+          name
+        }
+      }
+    }
+  }
+`;
+
+/** Oficios que más crecen esta semana en la ciudad del cliente. */
+export const TRENDING_WORKS = gql`
+  query TrendingWorks($cityUuid: String) {
+    trendingWorks(cityUuid: $cityUuid) {
+      growthPercent
+      work {
+        uuid
+        name
+      }
+    }
+  }
+`;
+
 // ─── Chat ──────────────────────────────────────────────────────────────────
 const CHAT_MESSAGE_FIELDS = gql`
   fragment ChatMessageFields on Message {

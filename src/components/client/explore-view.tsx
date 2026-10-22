@@ -8,13 +8,14 @@ import CategoryAccess from "@/components/client/explore/category-access";
 import ExploreBanner from "@/components/client/explore/explore-banner";
 import TopRatedPros from "@/components/client/explore/top-rated-pros";
 import PopularServices from "@/components/client/explore/popular-services";
-import NearYou from "@/components/client/explore/near-you";
+import NearbySection from "@/components/client/explore/nearby/nearby-section";
 import AppHeader from "@/components/layout/app-header";
 
 /**
- * Explorar (descubrimiento): buscador, categorías, mejor calificados, servicios
- * populares y cerca de usted. No filtra aquí: toda acción navega a la página de
- * búsqueda avanzada (`/client/explore/search`), que mantiene su propia lógica.
+ * Explorar (descubrimiento): buscador, mapa "cerca de usted" (con filtros
+ * rápidos y tendencias), categorías, mejor calificados y servicios populares.
+ * La búsqueda avanzada vive en `/client/explore/search` y el mapa completo en
+ * `/client/explore/map`.
  */
 const ExploreView: React.FC = () => {
   const router = useRouter();
@@ -54,6 +55,9 @@ const ExploreView: React.FC = () => {
           onOpenFilters={() => goSearch()}
         />
 
+        {/* Mapa "cerca de usted" + filtros rápidos + tendencias de su zona */}
+        <NearbySection onOpenProfessional={goPro} onOpenWork={(work) => goSearch({ work })} />
+
         <ExploreBanner />
 
         {/* Categorías (oficios más populares) */}
@@ -64,9 +68,6 @@ const ExploreView: React.FC = () => {
 
         {/* Servicios más populares */}
         <PopularServices onPress={goService} />
-
-        {/* Cerca de usted (ciudad del cliente) */}
-        <NearYou onPress={goPro} />
       </ScrollView>
     </SafeAreaView>
   );

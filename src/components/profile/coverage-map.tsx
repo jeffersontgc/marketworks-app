@@ -1,35 +1,25 @@
 import React from "react";
+import type { NativeSyntheticEvent } from "react-native";
 import { Minus, Plus } from "lucide-react-native";
 import {
-  MapView,
   Camera,
-  PointAnnotation,
-  ShapeSource,
-  FillLayer,
-  LineLayer,
+  GeoJSONSource,
+  Layer,
+  Map,
+  ViewAnnotation,
+  type PressEvent,
 } from "@maplibre/maplibre-react-native";
 import { View, Text, Pressable } from "@/tw";
+import MapAttribution from "@/components/ui/map-attribution";
+import { DEFAULT_MAP_CENTER, MAP_RASTER_STYLE } from "@/utils/data";
+import { buildCirclePolygon } from "@/utils/utils";
 
-// Centro por defecto: Managua, Nicaragua.
-const DEFAULT_CENTER = { latitude: 12.1149, longitude: -86.2362 };
 const INK = "#1e1b2e";
 const CORAL = "#ff6a4c";
 const MIN_RADIUS = 1;
 const MAX_RADIUS = 100;
-
-// Estilo raster con tiles de OpenStreetMap (libre, sin API key / sin tarjeta).
-const OSM_STYLE = JSON.stringify({
-  version: 8,
-  sources: {
-    osm: {
-      type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      tileSize: 256,
-      attribution: "© OpenStreetMap",
-    },
-  },
-  layers: [{ id: "osm", type: "raster", source: "osm" }],
-});
+/** Radio mínimo dibujable: con 0 km el círculo desaparece. */
+const MIN_DRAWN_RADIUS_KM = 0.1;
 
 interface ExistingZone {
   latitude: number;
@@ -51,30 +41,16 @@ interface Props {
   existingZones?: ExistingZone[];
 }
 
-/** GeoJSON Polygon que aproxima un círculo geográfico (radio en km). */
-const circlePolygon = (lng: number, lat: number, radiusKm: number, steps = 64) => {
-  const dLat = radiusKm / 110.574;
-  const dLng = radiusKm / (111.32 * Math.cos((lat * Math.PI) / 180));
-  const coords: [number, number][] = [];
-  for (let i = 0; i <= steps; i++) {
-    const t = (i / steps) * 2 * Math.PI;
-    coords.push([lng + dLng * Math.cos(t), lat + dLat * Math.sin(t)]);
-  }
-  return {
-    type: "Feature" as const,
-    geometry: { type: "Polygon" as const, coordinates: [coords] },
-    properties: {},
-  };
-};
-
 // Zoom aproximado según el radio a mostrar.
 const zoomForRadius = (km: number) =>
   Math.max(4, Math.min(15, Math.round(13 - Math.log2(Math.max(km, 1)))));
 
+const clampRadius = (km: number) => Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, km));
+
 /**
- * Selector de zona de cobertura con MapLibre (tiles OSM, sin Google Maps). El
- * profesional toca el mapa para fijar el centro (marker), y ajusta el radio
- * (círculo) con los controles flotantes.
+ * Selector de zona de cobertura con MapLibre v11 (tiles OSM, sin Google Maps).
+ * El profesional toca el mapa (o arrastra el marcador) para fijar el centro y
+ * ajusta el radio con los controles flotantes.
  */
 const CoverageMap: React.FC<Props> = ({
   latitude,
@@ -86,81 +62,75 @@ const CoverageMap: React.FC<Props> = ({
   existingZones = [],
 }) => {
   const hasPoint = latitude != null && longitude != null;
-  const center = hasPoint
-    ? { latitude: latitude as number, longitude: longitude as number }
-    : (initialCenter ?? DEFAULT_CENTER);
+  const center = hasPoint ? { latitude, longitude } : (initialCenter ?? DEFAULT_MAP_CENTER);
 
-  const clampRadius = (km: number) =>
-    Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, km));
+  // v11 entrega el punto como [longitud, latitud] en `nativeEvent.lngLat`.
+  const handlePickEvent = (event: NativeSyntheticEvent<PressEvent>) => {
+    const [pickedLongitude, pickedLatitude] = event.nativeEvent.lngLat;
+    onPick(pickedLatitude, pickedLongitude);
+  };
 
   return (
     <View className="relative h-full w-full">
-      <MapView
+      <Map
         style={{ flex: 1 }}
-        mapStyle={OSM_STYLE}
-        logoEnabled={false}
-        attributionEnabled={false}
-        onPress={(feature: any) => {
-          const c = feature?.geometry?.coordinates;
-          if (Array.isArray(c)) onPick(c[1], c[0]);
-        }}
+        mapStyle={MAP_RASTER_STYLE}
+        logo={false}
+        // El crédito de OSM va visible en <MapAttribution />, no tras el botón "i".
+        attribution={false}
+        onPress={handlePickEvent}
       >
+        {/* Solo el encuadre inicial: después el profesional mueve el mapa libremente. */}
         <Camera
-          defaultSettings={{
-            centerCoordinate: [center.longitude, center.latitude],
-            zoomLevel: zoomForRadius(radiusKm),
+          initialViewState={{
+            center: [center.longitude, center.latitude],
+            zoom: zoomForRadius(radiusKm),
           }}
         />
 
         {/* Zonas ya guardadas (referencia, gris) */}
-        {existingZones.map((z, i) => (
-          <ShapeSource
-            key={`zone-${i}`}
-            id={`zone-${i}`}
-            shape={circlePolygon(z.longitude, z.latitude, Math.max(z.radiusKm, 0.1))}
-          >
-            <FillLayer
-              id={`zone-fill-${i}`}
-              style={{ fillColor: "rgba(30,27,46,0.06)" }}
-            />
-            <LineLayer
-              id={`zone-line-${i}`}
-              style={{ lineColor: "rgba(30,27,46,0.35)", lineWidth: 1 }}
-            />
-          </ShapeSource>
-        ))}
-
-        {/* Zona activa + marker */}
-        {hasPoint ? (
-          <>
-            <ShapeSource
-              id="active-zone"
-              shape={circlePolygon(
-                longitude as number,
-                latitude as number,
-                Math.max(radiusKm, 0.1),
+        {existingZones.map((zone) => {
+          const zoneKey = `zone-${zone.latitude}-${zone.longitude}-${zone.radiusKm}`;
+          return (
+            <GeoJSONSource
+              key={zoneKey}
+              id={zoneKey}
+              data={buildCirclePolygon(
+                zone.longitude,
+                zone.latitude,
+                Math.max(zone.radiusKm, MIN_DRAWN_RADIUS_KM),
               )}
             >
-              <FillLayer
-                id="active-fill"
-                style={{ fillColor: "rgba(255,106,76,0.25)" }}
+              <Layer type="fill" id={`${zoneKey}-fill`} style={{ fillColor: "rgba(30,27,46,0.06)" }} />
+              <Layer
+                type="line"
+                id={`${zoneKey}-line`}
+                style={{ lineColor: "rgba(30,27,46,0.35)", lineWidth: 1 }}
               />
-              <LineLayer
-                id="active-line"
-                style={{ lineColor: INK, lineWidth: 2 }}
-              />
-            </ShapeSource>
+            </GeoJSONSource>
+          );
+        })}
 
-            <PointAnnotation
+        {/* Zona activa + marcador arrastrable */}
+        {hasPoint ? (
+          <>
+            <GeoJSONSource
+              id="active-zone"
+              data={buildCirclePolygon(longitude, latitude, Math.max(radiusKm, MIN_DRAWN_RADIUS_KM))}
+            >
+              <Layer type="fill" id="active-fill" style={{ fillColor: "rgba(255,106,76,0.25)" }} />
+              <Layer type="line" id="active-line" style={{ lineColor: INK, lineWidth: 2 }} />
+            </GeoJSONSource>
+
+            <ViewAnnotation
               id="center"
               draggable
-              coordinate={[longitude as number, latitude as number]}
-              onDragEnd={(e: any) => {
-                const c = e?.geometry?.coordinates;
-                if (Array.isArray(c)) onPick(c[1], c[0]);
-              }}
+              lngLat={[longitude, latitude]}
+              onDragEnd={handlePickEvent}
             >
               <View
+                accessible
+                accessibilityLabel="Centro de la zona de cobertura"
                 style={{
                   width: 18,
                   height: 18,
@@ -170,10 +140,11 @@ const CoverageMap: React.FC<Props> = ({
                   borderColor: "#ffffff",
                 }}
               />
-            </PointAnnotation>
+            </ViewAnnotation>
           </>
         ) : null}
-      </MapView>
+      </Map>
+      <MapAttribution />
 
       {/* Control flotante de radio */}
       <View className="absolute left-3 top-3 flex-row items-center gap-1 rounded-full border border-ink/10 bg-white p-1">

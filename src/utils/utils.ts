@@ -234,3 +234,25 @@ export const buildScheduleFromService = (
       endTime: saved?.endTime || fallback.endTime,
     };
   });
+
+const KM_PER_DEGREE_LATITUDE = 111.32;
+const CIRCLE_POLYGON_STEPS = 64;
+
+/** Grados de longitud por km a esa latitud (los meridianos se juntan hacia los polos). */
+export const getLongitudeDegreesPerKm = (latitude: number): number =>
+  1 / (KM_PER_DEGREE_LATITUDE * Math.max(Math.cos((latitude * Math.PI) / 180), 0.01));
+
+/** Círculo geográfico (radio en km) como polígono GeoJSON, para pintarlo en un mapa. */
+export const buildCirclePolygon = (
+  longitude: number,
+  latitude: number,
+  radiusKm: number,
+): GeoJSON.Feature<GeoJSON.Polygon> => {
+  const latitudeRadius = radiusKm / KM_PER_DEGREE_LATITUDE;
+  const longitudeRadius = radiusKm * getLongitudeDegreesPerKm(latitude);
+  const ring = Array.from({ length: CIRCLE_POLYGON_STEPS + 1 }, (_, step) => {
+    const angle = (step / CIRCLE_POLYGON_STEPS) * 2 * Math.PI;
+    return [longitude + longitudeRadius * Math.cos(angle), latitude + latitudeRadius * Math.sin(angle)];
+  });
+  return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [ring] } };
+};

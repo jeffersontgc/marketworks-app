@@ -69,7 +69,7 @@ components/client/explore/
 ├── group.ts               ← helper puro (groupByProfessional) reusado por varias vistas
 ├── explore-filters.tsx    ← presentación (panel de filtros)
 ├── professional-card.tsx  ← presentación (card de resultado, para FlatList)
-└── (secciones home)       ← category-access, top-rated-pros, popular-services, near-you, pro-mini-card…
+└── (secciones home)       ← category-access, top-rated-pros, popular-services, pro-mini-card, nearby/ (mapa)…
 ```
 
 > La lógica de filtros la consume `search-view.tsx` (búsqueda avanzada); el descubrimiento (`explore-view.tsx`) solo compone secciones que navegan a la búsqueda. Cada sección se auto-abastece con su propia query.

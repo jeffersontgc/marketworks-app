@@ -65,7 +65,7 @@ Los contextos guardan **identidad y estado de UI transversal**; **nunca** data d
 | `global.tsx` | `useGlobal()` | raíz (dentro de `AuthProvider`) | UI transversal a ambos roles: `unreadNotifications`, `unreadMessages`, `refreshSession()` |
 | `toast.tsx` | `useToast()` | raíz (dentro de `GlobalProvider`) | Notificaciones estandarizadas: `success`, `error`, `warning`, `info` (ver [`standar_ui.md`](./standar_ui.md)) |
 | `professional.tsx` | `useProfessional()` | `app/professional/_layout.tsx` | Transversal del profesional: `hasActiveSubscription`, `userDocs`, `refetchDocs` |
-| `client.tsx` | `useClient()` | `app/client/_layout.tsx` | Transversal del cliente: `location` (lat/long sembrada del perfil), `setLocation`. **Nota:** el descubrimiento por ubicación ("Cerca de usted") filtra por **ciudad** del cliente (`user.city`), no por este `location` GPS. |
+| `client.tsx` | `useClient()` | `app/client/_layout.tsx` | Transversal del cliente: `location` (lat/long sembrada del perfil), `setLocation`. **Nota:** "Cerca de usted" no usa este `location`: lee el GPS con `lib/location.ts` (ver `explore/nearby/use-explore-origin.ts`). |
 
 Ver el detalle de cada API en [`auth.md`](./auth.md).
 

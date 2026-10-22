@@ -19,12 +19,16 @@ import {
   Eye,
   Users,
   Tag,
+  Clock3,
+  BadgeCheck,
+  Siren,
 } from "lucide-react-native";
 import {
   BookingCancellationReason,
   BookingStatus,
   NotificationType,
 } from "@/graphql/enums";
+import type { NearbyFilterKey } from "@/components/client/explore/nearby/nearby.types";
 
 export interface SelectOption {
   value: string;
@@ -404,3 +408,68 @@ export const CHAT_SEND_TIMEOUT_MS = 10000;
 export const CHAT_MESSAGES_PAGE_SIZE = 30;
 /** Agrupa la recarga de la lista de chats ante una ráfaga de mensajes (ms). */
 export const CONVERSATIONS_REFRESH_DEBOUNCE_MS = 800;
+
+// ─── Explorar: mapa "cerca de usted" ────────────────────────────────────────
+
+/** Mapa base raster de OpenStreetMap (sin API key). */
+export const MAP_RASTER_STYLE = JSON.stringify({
+  version: 8,
+  sources: {
+    osm: {
+      type: "raster",
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      attribution: "© OpenStreetMap",
+    },
+  },
+  layers: [{ id: "osm", type: "raster", source: "osm" }],
+});
+
+/** Crédito obligatorio de los tiles de OSM (licencia ODbL): visible y enlazado. */
+export const OSM_ATTRIBUTION_LABEL = "© OpenStreetMap";
+export const OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright";
+
+/** Punto por defecto cuando no hay GPS, dirección ni ciudad conocida. */
+export const DEFAULT_MAP_CENTER = { latitude: 12.1149, longitude: -86.2362, label: "Managua" };
+
+/** Cabecera de cada departamento / región: respaldo de "cerca de usted" sin GPS ni dirección. */
+export const NICARAGUA_CITY_CENTERS: Record<string, { latitude: number; longitude: number }> = {
+  Boaco: { latitude: 12.4722, longitude: -85.6586 },
+  Carazo: { latitude: 11.8486, longitude: -86.1997 },
+  Chinandega: { latitude: 12.6294, longitude: -87.1311 },
+  Chontales: { latitude: 12.1056, longitude: -85.3653 },
+  Estelí: { latitude: 13.0919, longitude: -86.3539 },
+  Granada: { latitude: 11.9344, longitude: -85.956 },
+  Jinotega: { latitude: 13.091, longitude: -85.9999 },
+  León: { latitude: 12.4344, longitude: -86.8783 },
+  Madriz: { latitude: 13.4806, longitude: -86.5831 },
+  Managua: { latitude: 12.1149, longitude: -86.2362 },
+  Masaya: { latitude: 11.9744, longitude: -86.0942 },
+  Matagalpa: { latitude: 12.9256, longitude: -85.9175 },
+  "Nueva Segovia": { latitude: 13.6317, longitude: -86.4756 },
+  RACCN: { latitude: 14.0333, longitude: -83.3833 },
+  RACCS: { latitude: 12.0137, longitude: -83.7634 },
+  "Río San Juan": { latitude: 11.1236, longitude: -84.7783 },
+  Rivas: { latitude: 11.4372, longitude: -85.8264 },
+};
+
+/** Colores de las capas del mapa (las capas nativas no leen las clases de Tailwind). */
+export const NEARBY_MAP_COLORS = {
+  radiusFill: "rgba(255,106,76,0.10)",
+  radiusLine: "rgba(255,106,76,0.65)",
+};
+
+/** Radios que el cliente puede elegir (km). */
+export const NEARBY_RADIUS_OPTIONS_KM = [2, 5, 10, 20];
+export const DEFAULT_NEARBY_RADIUS_KM = 10;
+/** Calificación mínima del filtro "Mejor calificados". */
+export const NEARBY_TOP_RATED_MIN = 4.5;
+/** Filas de la lista bajo el mapa en Explorar (el resto, en "Ver todos"). */
+export const NEARBY_LIST_PREVIEW_COUNT = 5;
+
+export const NEARBY_FILTER_OPTIONS: { key: NearbyFilterKey; label: string; icon: LucideIcon }[] = [
+  { key: "availableToday", label: "Disponible hoy", icon: Clock3 },
+  { key: "verifiedOnly", label: "Verificados", icon: BadgeCheck },
+  { key: "handlesEmergencies", label: "Emergencias", icon: Siren },
+  { key: "topRated", label: `${NEARBY_TOP_RATED_MIN}★ o más`, icon: Star },
+];
