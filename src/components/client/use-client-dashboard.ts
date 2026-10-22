@@ -2,7 +2,7 @@ import { useQuery } from "@apollo/client";
 import { useAuth } from "@/context/auth";
 import { BookingStatus, NotificationType } from "@/graphql/enums";
 import {
-  CLIENT_BOOKINGS,
+  CLIENT_DASHBOARD_BOOKINGS,
   RECENT_NOTIFICATIONS,
   MY_FAVORITE_SERVICES,
 } from "@/utils/querys";
@@ -16,7 +16,6 @@ export interface ClientBooking {
   startedAt?: string | null;
   totalPrice?: number | null;
   startPin?: string | null;
-  address?: string | null;
   service?: { title: string } | null;
   professional: {
     firstname: string;
@@ -45,7 +44,7 @@ export interface ClientNotification {
 export const useClientDashboard = () => {
   const { user } = useAuth();
 
-  const { data, loading } = useQuery(CLIENT_BOOKINGS, {
+  const { data, loading } = useQuery(CLIENT_DASHBOARD_BOOKINGS, {
     variables: { clientUuid: user?.uuid ?? "" },
     skip: !user?.uuid,
     fetchPolicy: "cache-and-network",

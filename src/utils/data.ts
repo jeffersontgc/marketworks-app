@@ -20,7 +20,11 @@ import {
   Users,
   Tag,
 } from "lucide-react-native";
-import { BookingStatus, NotificationType } from "@/graphql/enums";
+import {
+  BookingCancellationReason,
+  BookingStatus,
+  NotificationType,
+} from "@/graphql/enums";
 
 export interface SelectOption {
   value: string;
@@ -208,18 +212,58 @@ export const CONTACTABLE_BOOKING_STATUSES = new Set<BookingStatus>([
   BookingStatus.InProgress,
 ]);
 
+/** Estados en los que el cliente puede volver a contratar el mismo servicio. */
+export const REBOOKABLE_BOOKING_STATUSES = new Set<BookingStatus>([
+  BookingStatus.Completed,
+  BookingStatus.Cancelled,
+]);
+
 /** Filtros de la lista de reservas del cliente. */
 export type ClientBookingFilter = "all" | "active" | "completed" | "cancelled";
 
+/**
+ * Filtros de "Mis reservas": cada uno se traduce a estados que filtra el
+ * backend (`null` = todos) y a la clave de `myBookingCounts`.
+ */
 export const CLIENT_BOOKING_FILTERS: {
   key: ClientBookingFilter;
   label: string;
+  statuses: BookingStatus[] | null;
 }[] = [
-  { key: "all", label: "Todas" },
-  { key: "active", label: "Activas" },
-  { key: "completed", label: "Completadas" },
-  { key: "cancelled", label: "Canceladas" },
+  { key: "all", label: "Todas", statuses: null },
+  { key: "active", label: "Activas", statuses: [...ACTIVE_BOOKING_STATUSES] },
+  { key: "completed", label: "Completadas", statuses: [BookingStatus.Completed] },
+  { key: "cancelled", label: "Canceladas", statuses: [BookingStatus.Cancelled] },
 ];
+
+/** Motivos de cancelación que elige el cliente (los ve el profesional). */
+export const CANCELLATION_REASONS: SelectOption[] = [
+  { value: BookingCancellationReason.ScheduleConflict, label: "No puedo en esa fecha" },
+  {
+    value: BookingCancellationReason.FoundAnotherProfessional,
+    label: "Encontré otro profesional",
+  },
+  { value: BookingCancellationReason.NoLongerNeeded, label: "Ya no necesito el servicio" },
+  {
+    value: BookingCancellationReason.PriceDisagreement,
+    label: "No llegamos a un acuerdo de precio",
+  },
+  { value: BookingCancellationReason.NoResponse, label: "El profesional no respondió" },
+  { value: BookingCancellationReason.Other, label: "Otro motivo" },
+];
+
+/** Texto del motivo en 3ª persona para mostrárselo a quien NO canceló. */
+export const CANCELLATION_REASON_LABELS: Record<BookingCancellationReason, string> = {
+  [BookingCancellationReason.ScheduleConflict]: "No puede en esa fecha",
+  [BookingCancellationReason.FoundAnotherProfessional]: "Encontró otro profesional",
+  [BookingCancellationReason.NoLongerNeeded]: "Ya no necesita el servicio",
+  [BookingCancellationReason.PriceDisagreement]: "No hubo acuerdo en el precio",
+  [BookingCancellationReason.NoResponse]: "No hubo respuesta",
+  [BookingCancellationReason.Other]: "Otro motivo",
+};
+
+/** Duración por defecto del evento que se agrega al calendario del teléfono. */
+export const CALENDAR_EVENT_DURATION_MINUTES = 60;
 
 /** Ícono por tipo de notificación (actividad reciente del cliente). */
 export const NOTIFICATION_ICONS: Record<NotificationType, LucideIcon> = {

@@ -1,29 +1,9 @@
 import React from "react";
-import { Star } from "lucide-react-native";
 import { View, Text } from "@/tw";
 import { Image } from "@/tw/image";
 import { dayMonthYear, getInitials } from "@/utils/utils";
+import StarRating from "@/components/ui/star-rating";
 import type { ServiceReview } from "./types";
-
-const STAR_POSITIONS = [1, 2, 3, 4, 5];
-const CORAL = "#ff6a4c";
-
-const Stars: React.FC<{ rating: number }> = ({ rating }) => (
-  <View
-    className="flex-row gap-0.5"
-    accessible
-    accessibilityLabel={`${rating} de 5 estrellas`}
-  >
-    {STAR_POSITIONS.map((position) => (
-      <Star
-        key={position}
-        color={CORAL}
-        fill={position <= rating ? CORAL : "transparent"}
-        size={13}
-      />
-    ))}
-  </View>
-);
 
 const ReviewCard: React.FC<{ review: ServiceReview }> = ({ review }) => (
   <View className="rounded-3xl border border-ink/10 bg-white p-5">
@@ -42,7 +22,7 @@ const ReviewCard: React.FC<{ review: ServiceReview }> = ({ review }) => (
           {review.client.firstname} {review.client.lastname}
         </Text>
         <View className="mt-0.5 flex-row items-center gap-2">
-          <Stars rating={review.rating} />
+          <StarRating rating={review.rating} />
           <Text className="font-sans text-xs text-ink/45">
             {dayMonthYear(review.createdAt)}
           </Text>

@@ -2,7 +2,6 @@ import React from "react";
 import {
   PlayCircle,
   Clock,
-  MapPin,
   KeyRound,
   MessageSquare,
   ArrowRight,
@@ -82,18 +81,6 @@ const HeroCard: React.FC<Props> = ({
           <PlayCircle color="#ff6a4c" size={16} />
           <Text className="font-sans text-sm font-medium text-coral">
             Iniciado {timeLabel(hero.startedAt)}
-          </Text>
-        </View>
-      ) : null}
-      {hero.address ? (
-        <View className="flex-row items-center gap-1.5">
-          <MapPin color="#1e1b2e66" size={16} />
-          <Text
-            className="font-sans text-sm text-ink/70"
-            numberOfLines={1}
-            style={{ maxWidth: 220 }}
-          >
-            {hero.address}
           </Text>
         </View>
       ) : null}

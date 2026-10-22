@@ -95,6 +95,7 @@ Ver el mapa completo en [`PROJECT_STRUCTURE_CONTEXT.md`](./PROJECT_STRUCTURE_CON
 | `expo-image-picker`, `expo-document-picker`, `expo-secure-store`, `@react-native-community/datetimepicker` | ✅ Sí | módulos incluidos en Expo Go |
 | `expo-image-manipulator` (resize 16:9 de banners de servicio) | ✅ Sí | incluido en Expo Go |
 | **`@maplibre/maplibre-react-native`** (mapa de cobertura/detalle) | ❌ No | Requiere **dev build** o APK. |
+| **`expo-calendar`** ("Agregar al calendario" en el detalle de reserva) | ❌ No | Requiere **dev build** o APK. Usa `calendar.addEventWithForm()` (formulario nativo; iOS con acceso de solo escritura). Plugin configurado en `app.json`. |
 | **`expo-notifications`** (push) | ❌ No | Requiere **dev build** + Firebase: `google-services.json` en la raíz + clave FCM V1 subida a EAS (`eas credentials`). El envío lo hace el backend vía Expo Push API. |
 | **`react-native-gifted-charts` con degradado** + `react-native-linear-gradient` | ⚠️ Parcial | La librería `react-native-linear-gradient` es nativa → **dev build**. Sin dev build, evitar degradados en las gráficas. |
 

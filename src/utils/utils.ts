@@ -36,6 +36,13 @@ export const formatPrice = (s: PriceInfo): string => {
 export const formatCordoba = (n: number): string =>
   `C$${Math.round(n).toLocaleString("es-NI")}`;
 
+/**
+ * Precio de una reserva: el monto acordado, o "A convenir" si todavía no hay
+ * (nulo o 0 — las reservas viejas sin precio base se guardaban en 0).
+ */
+export const formatBookingPrice = (totalPrice?: number | null): string =>
+  totalPrice != null && totalPrice > 0 ? formatCordoba(totalPrice) : NEGOTIABLE_PRICE;
+
 /** Porcentaje de descuento redondeado entre el precio base y el efectivo (0 si no aplica). */
 export const getDiscountPercent = (
   basePrice?: number | null,

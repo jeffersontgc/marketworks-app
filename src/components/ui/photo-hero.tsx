@@ -4,25 +4,22 @@ import Svg, { Defs, LinearGradient, Stop, Rect } from "react-native-svg";
 import { ArrowLeft } from "lucide-react-native";
 import { View, Pressable } from "@/tw";
 import ServicePhoto from "@/components/ui/service-photo";
-import FavoriteHeart from "@/components/client/favorite-heart";
 
 const HERO_HEIGHT = 260;
 const CLOUD = "#f4f2f7";
 
-interface ServiceHeroProps {
+interface Props {
   photo?: string | null;
-  isFavorite: boolean;
-  onToggleFavorite: () => void;
   onBack: () => void;
+  /** Acción opcional arriba a la derecha (p. ej. el corazón de favoritos). */
+  rightAction?: React.ReactNode;
 }
 
-/** Foto del servicio con desvanecido hacia el fondo + volver y favorito. */
-const ServiceHero: React.FC<ServiceHeroProps> = ({
-  photo,
-  isFavorite,
-  onToggleFavorite,
-  onBack,
-}) => {
+/**
+ * Cabecera de detalle con la foto del servicio (o su placeholder) que se
+ * desvanece hacia el fondo `cloud`, botón volver y una acción opcional.
+ */
+const PhotoHero: React.FC<Props> = ({ photo, onBack, rightAction }) => {
   const insets = useSafeAreaInsets();
 
   return (
@@ -35,13 +32,13 @@ const ServiceHero: React.FC<ServiceHeroProps> = ({
         style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
       >
         <Defs>
-          <LinearGradient id="serviceHeroFade" x1="0" y1="0" x2="0" y2="1">
+          <LinearGradient id="photoHeroFade" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={CLOUD} stopOpacity="0" />
             <Stop offset="0.45" stopColor={CLOUD} stopOpacity="0" />
             <Stop offset="1" stopColor={CLOUD} stopOpacity="1" />
           </LinearGradient>
         </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#serviceHeroFade)" />
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#photoHeroFade)" />
       </Svg>
       <Pressable
         onPress={onBack}
@@ -52,11 +49,13 @@ const ServiceHero: React.FC<ServiceHeroProps> = ({
       >
         <ArrowLeft color="#1e1b2e" size={20} />
       </Pressable>
-      <View className="absolute right-4" style={{ top: insets.top + 8 }}>
-        <FavoriteHeart overlay size={20} active={isFavorite} onPress={onToggleFavorite} />
-      </View>
+      {rightAction ? (
+        <View className="absolute right-4" style={{ top: insets.top + 8 }}>
+          {rightAction}
+        </View>
+      ) : null}
     </View>
   );
 };
 
-export default ServiceHero;
+export default PhotoHero;

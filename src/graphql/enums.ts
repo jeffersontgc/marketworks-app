@@ -14,6 +14,24 @@ export enum BookingStatus {
   Completed = "COMPLETED",
 }
 
+/** Motivo de cancelación de una reserva (espejo de `BookingCancellationReason`). */
+export enum BookingCancellationReason {
+  ScheduleConflict = "SCHEDULE_CONFLICT",
+  FoundAnotherProfessional = "FOUND_ANOTHER_PROFESSIONAL",
+  NoLongerNeeded = "NO_LONGER_NEEDED",
+  PriceDisagreement = "PRICE_DISAGREEMENT",
+  NoResponse = "NO_RESPONSE",
+  Other = "OTHER",
+}
+
+/** Orden del listado de reservas (espejo de `BookingSort`). */
+export enum BookingSort {
+  CreatedDesc = "CREATED_DESC",
+  ActiveFirst = "ACTIVE_FIRST",
+  ScheduledAsc = "SCHEDULED_ASC",
+  ScheduledDesc = "SCHEDULED_DESC",
+}
+
 export enum NotificationType {
   Message = "MESSAGE",
   Review = "REVIEW",

@@ -21,6 +21,10 @@ Sistema de diseño. **Reutilizarlos siempre; no crear equivalentes ad-hoc.** Mis
 | `FormSection` | `form-section.tsx` | `icon` (Lucide), `title`, `children`. Tarjeta de sección con chip de ícono coral (agrupa campos de formularios). |
 | `ErrorState`  | `error-state.tsx`  | `message`, `onRetry?`, `compact?`, `className?`. Estado de error de carga de datos (contraparte de `Loader`): ícono + mensaje + "Reintentar". El feedback de acciones sigue siendo `useToast`. |
 | `ListFooter`  | `list-footer.tsx`  | `loadingMore?`, `end?`, `endLabel?`. Pie de listas con scroll infinito. |
+| `StarRating`  | `star-rating.tsx`  | `rating`, `size?`, `onChange?`. Estrellas coral de solo lectura; con `onChange` es el selector de calificación (accesible como radios). |
+| `PhotoHero`   | `photo-hero.tsx`   | `photo?`, `onBack`, `rightAction?`. Cabecera de detalle: foto (o placeholder) con desvanecido + volver + acción opcional (p. ej. favorito). |
+
+> `Button` suma la variante **`destructive`** (rojo) para confirmar acciones irreversibles; la CTA segura ("Mantener…") va como `primary`.
 
 > No existe `Scroller` (era OverlayScrollbars en la web); en RN se usa `ScrollView`/`FlatList` directo.
 
@@ -48,7 +52,10 @@ No son componentes de UI de negocio, pero **todo `className` pasa por acá**: `V
   - `search-view.tsx` — **búsqueda avanzada** (`explore/search.tsx`). Recibe params `q`/`work`, usa `useExploreFilters`, muestra filtros + chips + lista de resultados (`ProfessionalCard`).
 - `service-detail-view.tsx` — orquestador del detalle de un servicio. Su módulo vive en `service-detail/`: `use-service-detail.ts` (datos + derivados), `use-contact-professional.ts` (modal, dirección, fecha **y hora**, mutación), `service-detail.helpers.ts` (helpers puros), `types.ts` y la presentación (`service-hero`, `professional-summary-card`, `service-detail-tabs`, `service-info-tab`, `service-reviews-tab`, `service-cta-bar`, `contact-request-modal`). "Volver" usa `useGoBack` (historial real, con respaldo a Explorar).
 - `professional-profile-view.tsx` + `use-professional-profile.ts` — perfil público del profesional.
-- `bookings-manager.tsx` + `use-client-bookings.ts`, `booking-detail.tsx` + `use-client-booking-detail.ts` — reservas del cliente (detalle sin mapa).
+- **Reservas:** `bookings-manager.tsx` (lista) y `booking-detail.tsx` (detalle, sin mapa ni dirección) son orquestadores; su módulo vive en `bookings/`:
+  - Lista: `use-client-bookings.ts` (paginada, filtrada y ordenada en el backend + `myBookingCounts`), `booking-card.tsx` (memo), `booking-filter-chips.tsx`, `bookings-empty-state.tsx`, `types.ts`.
+  - Detalle (`bookings/detail/`): `use-client-booking-detail.ts` (datos), `use-cancel-booking.ts` (motivo + nota), `use-review-booking.ts`, `use-report-professional.ts`, `booking-detail.helpers.ts` y la presentación (`booking-professional-card` → perfil, `booking-status-section` con motivo de cancelación, `booking-pin-card`, `booking-summary-card`, `booking-schedule-card` con **Agregar al calendario**, `booking-review-card`, `booking-actions` con **Volver a contratar**, `booking-report-card` y los 3 modales).
+  - Tras cada mutación se refrescan `CLIENT_BOOKING_QUERIES_TO_REFRESH` (el tipo `Booking` no tiene `id`, Apollo no lo normaliza).
 - **Perfil:** `client-profile-menu.tsx` (menú: Mi perfil / Mis direcciones / Cerrar sesión), `client-profile-info.tsx` (edita nombre, teléfono, **departamento, municipio, foto**), `client-addresses.tsx` (CRUD de direcciones con GPS) — todos sobre `use-client-profile.ts`.
 - `explore/` (submódulo): `use-explore-filters.ts` (estado único de filtros; compone `use-filter-catalogs.ts` y `use-explore-results.ts`), `explore-filters.helpers.ts` (variables de la query + chips), `search-bar.tsx` (buscador compartido), `explore-section.tsx` (título + carrusel + error de cada sección), `explore-filters.tsx` (panel), `professional-card.tsx` (card de resultado), `types.ts`, `group.ts` (`groupByProfessional`), `category-chips.tsx`. **Secciones de descubrimiento:** `category-access.tsx` (oficios populares → `POPULAR_WORKS`), `top-rated-pros.tsx` (`TOP_RATED_PROFESSIONALS`), `popular-services.tsx` + `popular-service-card.tsx` (`POPULAR_SERVICES`), `near-you.tsx` (por `user.city`), `pro-mini-card.tsx` (card compacta reusada por mejor-calificados/cerca), `explore-banner.tsx`.
 

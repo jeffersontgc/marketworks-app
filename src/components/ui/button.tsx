@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import clsx from "clsx";
 import { Pressable, Text } from "@/tw";
 
-type Variant = "primary" | "secondary" | "accent";
+type Variant = "primary" | "secondary" | "accent" | "destructive";
 type Size = "md" | "lg";
 
 interface Props {
@@ -25,11 +25,13 @@ const VARIANT_BG: Record<Variant, string> = {
   primary: "bg-ink",
   secondary: "bg-white border border-ink/20",
   accent: "bg-coral",
+  destructive: "bg-destructive",
 };
 const VARIANT_TEXT: Record<Variant, string> = {
   primary: "text-white",
   secondary: "text-ink",
   accent: "text-white",
+  destructive: "text-white",
 };
 const SIZE: Record<Size, string> = {
   md: "min-h-[44px] px-6 py-3",
@@ -39,7 +41,8 @@ const SIZE: Record<Size, string> = {
 /**
  * Botón del sistema (port del `Button` web). Renderiza navegación si recibe
  * `href`, si no ejecuta `onPress`. Variantes primary (ink) / secondary
- * (outline) / accent (coral). Misma API que la web.
+ * (outline) / accent (coral) / destructive (rojo, para confirmar acciones
+ * irreversibles). Misma API que la web.
  */
 const Button: React.FC<Props> = ({
   children,
@@ -83,7 +86,7 @@ const Button: React.FC<Props> = ({
         />
       )}
       {typeof children === "string" || loading ? (
-        <Text className={clsx("font-sans text-base font-bold", VARIANT_TEXT[variant])}>
+        <Text className={clsx("font-sans-bold text-base", VARIANT_TEXT[variant])}>
           {loading ? (loadingText ?? children) : children}
         </Text>
       ) : (

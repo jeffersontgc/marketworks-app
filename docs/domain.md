@@ -18,10 +18,17 @@ Reglas funcionales que el código y la UI deben respetar. Son **idénticas a la 
 ## PIN de inicio
 
 - Lo muestra el **cliente** (en estados `ACCEPTED` / `ON_THE_WAY`) para dárselo al profesional cuando llega. En el dashboard del cliente se renderiza en un card coral con `KeyRound` (ver `app/client/dashboard.tsx`, `PIN_STATES`).
+- **Solo el cliente lo recibe**: el backend devuelve `startPin = null` a cualquier otro (incluido el profesional de la reserva). Se genera al aceptar, tanto desde una oferta del chat como desde el botón "Aceptar" del profesional.
+
+## Cancelación
+
+- Cualquiera de las partes cancela en `PENDING` / `ACCEPTED` / `ON_THE_WAY` (no un trabajo en progreso ni terminado; lo valida el backend por rol).
+- El cliente **elige un motivo** (`CANCELLATION_REASONS`) y puede dejar una nota; la contraparte los ve en el detalle y en la notificación. Se guarda quién y cuándo canceló.
+- En reservas completadas o canceladas, **"Volver a contratar"** abre el detalle del servicio.
 
 ## Ubicación / mapa = solo profesional
 
-- El detalle de reserva del **cliente NO muestra dirección, ni mapa, ni "cómo llegar"** (eso es navegación para el profesional, que es quien se desplaza).
+- El **cliente NO ve dirección, ni mapa, ni "cómo llegar" en ninguna vista de reservas** (lista, detalle ni panel). Eso es navegación para el profesional, que es quien se desplaza.
 - El mapa (`react-native-maps`) aparece en el detalle del **profesional** (`components/professional/booking-detail.tsx`) y en la gestión de cobertura (`components/profile/coverage-map.tsx`). **Requiere dev build / APK** (no corre en Expo Go).
 - La **captura de ubicación GPS** (registro y perfil) sí usa `expo-location` y funciona en Expo Go.
 

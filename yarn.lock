@@ -2700,6 +2700,11 @@ expo-build-properties@~57.0.22:
     resolve-from "^5.0.0"
     semver "^7.6.0"
 
+expo-calendar@~57.0.6:
+  version "57.0.6"
+  resolved "https://registry.yarnpkg.com/expo-calendar/-/expo-calendar-57.0.6.tgz#e83dd1470803636af2a8b1f3cc6bb2c4d970804e"
+  integrity sha512-9eN7mHdCfVvl+6mCWHEsiJz8DTMEFGVHRUVwJm/YKi8a31r0LbBJQCz+lPFjG/fWzSlegnP+PyykM8J89vuJFw==
+
 expo-constants@~57.0.22:
   version "57.0.22"
   resolved "https://registry.yarnpkg.com/expo-constants/-/expo-constants-57.0.22.tgz#cdf2ac117fbb53996229ff8a64af53f8e916ea43"

@@ -53,6 +53,15 @@
       "expo-secure-store",
       "@react-native-community/datetimepicker",
       [
+        "expo-calendar",
+        {
+          "writeOnlyAccess": true,
+          "calendarPermission": "MarketWorks guarda en su calendario las citas que usted agenda.",
+          "writeOnlyCalendarPermission": "MarketWorks guarda en su calendario las citas que usted agenda.",
+          "remindersPermission": "MarketWorks no usa sus recordatorios."
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {

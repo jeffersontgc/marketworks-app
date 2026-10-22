@@ -663,7 +663,6 @@ export const PROFESSIONAL_BOOKING_DETAIL = gql`
       startedAt
       createdAt
       totalPrice
-      startPin
       address
       latitude
       longitude
@@ -693,8 +692,12 @@ export const PROFESSIONAL_BOOKING_DETAIL = gql`
   }
 `;
 
-export const CLIENT_BOOKINGS = gql`
-  query ClientBookings($clientUuid: String!) {
+/**
+ * Reservas del cliente para el PANEL (hero, hoy, métricas). Toma las 100 más
+ * recientes y calcula en el cliente; la lista "Mis reservas" usa la paginada.
+ */
+export const CLIENT_DASHBOARD_BOOKINGS = gql`
+  query ClientDashboardBookings($clientUuid: String!) {
     bookings(clientUuid: $clientUuid, take: 100) {
       data {
         uuid
@@ -702,10 +705,8 @@ export const CLIENT_BOOKINGS = gql`
         status
         scheduledAt
         startedAt
-        createdAt
         totalPrice
         startPin
-        address
         service {
           title
           photo
@@ -716,8 +717,6 @@ export const CLIENT_BOOKINGS = gql`
           lastname
           pictureProfile
           isVerified
-          rating
-          reviewsCount
         }
         conversation {
           uuid
@@ -730,6 +729,66 @@ export const CLIENT_BOOKINGS = gql`
   }
 `;
 
+/** "Mis reservas": paginada, filtrada por estado y ordenada en el backend. */
+export const CLIENT_BOOKINGS = gql`
+  query ClientBookings(
+    $clientUuid: String!
+    $statuses: [BookingStatus!]
+    $page: Int!
+    $take: Int!
+  ) {
+    bookings(
+      clientUuid: $clientUuid
+      statuses: $statuses
+      page: $page
+      take: $take
+      sort: ACTIVE_FIRST
+    ) {
+      total
+      nextPage
+      data {
+        uuid
+        title
+        status
+        scheduledAt
+        totalPrice
+        startPin
+        service {
+          uuid
+          title
+          photo
+          priceType
+        }
+        professional {
+          uuid
+          firstname
+          lastname
+          pictureProfile
+          isVerified
+          rating
+          reviewsCount
+        }
+        review {
+          rating
+        }
+      }
+    }
+  }
+`;
+
+/** Conteos de los filtros de "Mis reservas" (todo el historial). */
+export const CLIENT_BOOKING_COUNTS = gql`
+  query ClientBookingCounts {
+    myBookingCounts {
+      all
+      active
+      completed
+      cancelled
+    }
+  }
+`;
+
+/** Detalle de reserva del CLIENTE (sin dirección/mapa: eso es del profesional). */
 export const CLIENT_BOOKING_DETAIL = gql`
   query ClientBookingDetail($uuid: String!) {
     booking(uuid: $uuid) {
@@ -742,15 +801,17 @@ export const CLIENT_BOOKING_DETAIL = gql`
       startedAt
       totalPrice
       startPin
-      address
-      latitude
-      longitude
+      cancellationReason
+      cancellationNote
+      cancelledAt
+      cancelledBy {
+        uuid
+      }
       service {
         uuid
         title
         description
         priceType
-        basePrice
         photo
       }
       professional {
@@ -762,7 +823,6 @@ export const CLIENT_BOOKING_DETAIL = gql`
         rating
         reviewsCount
         phone
-        description
         city {
           name
         }
@@ -781,6 +841,14 @@ export const CLIENT_BOOKING_DETAIL = gql`
     }
   }
 `;
+
+/** Queries a refrescar tras cambiar una reserva del cliente (el tipo no se normaliza en caché). */
+export const CLIENT_BOOKING_QUERIES_TO_REFRESH = [
+  "ClientBookings",
+  "ClientBookingCounts",
+  "ClientBookingDetail",
+  "ClientDashboardBookings",
+];
 
 export const UPDATE_BOOKING_STATUS = gql`
   mutation UpdateBookingStatus($input: UpdateBookingInput!) {

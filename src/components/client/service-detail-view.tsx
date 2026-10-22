@@ -10,7 +10,8 @@ import { useGoBack } from "@/hook/useGoBack";
 import { useFavorites } from "@/components/client/use-favorites";
 import { useServiceDetail } from "@/components/client/service-detail/use-service-detail";
 import { useContactProfessional } from "@/components/client/service-detail/use-contact-professional";
-import ServiceHero from "@/components/client/service-detail/service-hero";
+import PhotoHero from "@/components/ui/photo-hero";
+import FavoriteHeart from "@/components/client/favorite-heart";
 import ProfessionalSummaryCard from "@/components/client/service-detail/professional-summary-card";
 import ServiceDetailTabs from "@/components/client/service-detail/service-detail-tabs";
 import ServiceInfoTab from "@/components/client/service-detail/service-info-tab";
@@ -76,11 +77,17 @@ const ServiceDetailView: React.FC = () => {
         contentContainerClassName="pb-28"
         showsVerticalScrollIndicator={false}
       >
-        <ServiceHero
+        <PhotoHero
           photo={service.photo}
-          isFavorite={isServiceFavorite(service.uuid)}
-          onToggleFavorite={() => toggleService(service.uuid)}
           onBack={handleBack}
+          rightAction={
+            <FavoriteHeart
+              overlay
+              size={20}
+              active={isServiceFavorite(service.uuid)}
+              onPress={() => toggleService(service.uuid)}
+            />
+          }
         />
 
         {/* Contenido (se solapa levemente con el desvanecido del hero) */}
