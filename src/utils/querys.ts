@@ -1290,3 +1290,74 @@ export const CREATE_CUSTOMER_PORTAL = gql`
     }
   }
 `;
+
+// ─── Chat ──────────────────────────────────────────────────────────────────
+/** Hilo completo: participantes, reserva (estado, precio, PIN del cliente) y mensajes. */
+export const CONVERSATION_DETAIL = gql`
+  query ConversationDetail($uuid: String!) {
+    conversation(uuid: $uuid) {
+      uuid
+      type
+      isClosed
+      booking {
+        uuid
+        title
+        status
+        totalPrice
+        scheduledAt
+        startPin
+        service {
+          title
+        }
+      }
+      client {
+        uuid
+        firstname
+        lastname
+        pictureProfile
+        isVerified
+      }
+      professional {
+        uuid
+        firstname
+        lastname
+        pictureProfile
+        isVerified
+      }
+      messages {
+        uuid
+        type
+        messageText
+        offerAmount
+        offerStatus
+        isRead
+        createdAt
+        sender {
+          uuid
+          firstname
+        }
+        files {
+          uuid
+          fileUrl
+          fileType
+        }
+      }
+    }
+  }
+`;
+
+export const MARK_CONVERSATION_READ = gql`
+  mutation MarkConversationAsRead($conversationUuid: String!, $userUuid: String!) {
+    markConversationAsRead(conversationUuid: $conversationUuid, userUuid: $userUuid) {
+      status
+    }
+  }
+`;
+
+export const RESPOND_TO_OFFER = gql`
+  mutation RespondToOffer($messageUuid: String!, $userUuid: String!, $accept: Boolean!) {
+    respondToOffer(messageUuid: $messageUuid, userUuid: $userUuid, accept: $accept) {
+      status
+    }
+  }
+`;

@@ -78,14 +78,18 @@ Datos estáticos de UI (opciones de select, filtros) viven en `utils/data.ts`, n
 
 | Dirección | Evento | Uso |
 | --------- | ------ | --- |
-| emit | `join_conversation` | al conectar (`{ conversationUuid }`) |
+| emit | `join_conversation` | al conectar y en cada reconexión (`{ conversationUuid }`) |
 | emit | `leave_conversation` | al desmontar |
 | emit | `read_conversation` | marcar como leída |
-| emit | `send_message` | enviar mensaje (texto y ofertas) |
+| emit + ack | `send_message` | enviar (texto, oferta, adjuntos). Se usa `emitWithAck` con timeout: responde `{ status: "ok", uuid }` o `{ status: "error", message }`. El mensaje se muestra al instante como "enviando" y, si falla, queda "No se envió · Reintentar". |
+| emit | `typing` | "escribiendo" (`{ conversationUuid, isTyping }`, con throttle) |
 | on | `new_message` | mensaje entrante → actualiza el hilo |
-| on | `messages_read` | acuse de lectura |
+| on | `messages_read` | acuse de lectura (`readAt`): solo cuenta como leído lo enviado ANTES |
+| on | `offers_updated` | oferta aceptada / rechazada / contraofertada → la tarjeta cambia al instante; si se aceptó, se recarga el hilo (precio, estado y PIN de la reserva) |
+| on | `typing` | indicador "escribiendo…" de la otra parte |
+| on | `conversation_updated` | el chat se cerró (trabajo terminado o cancelado) → se bloquea el composer |
 
-Las ofertas se responden con `RespondToOffer` (inline). Los mensajes se listan con **`FlatList`** (`listRef`). Adjuntos: `expo-document-picker` + `uploadFile`.
+Al **reconectar** se vuelve a pedir el hilo (resincroniza lo perdido). Marcar como leído se agrupa (una consulta por ráfaga, no por mensaje). Las operaciones viven en `utils/querys.ts` (`CONVERSATION_DETAIL`, `MARK_CONVERSATION_READ`, `RESPOND_TO_OFFER`) y la lógica en `components/messages/chat/` (`use-chat-socket.ts`, `use-chat-thread.ts`). Adjuntos: `expo-document-picker` + `uploadFile`; las imágenes se amplían y los PDF abren con `expo-web-browser`.
 
 ## Subidas de archivos — `src/lib/upload.ts`
 

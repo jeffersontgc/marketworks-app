@@ -376,3 +376,27 @@ export const SUPPORT_STATUS: Record<string, { label: string; className: string }
   RESOLVED: { label: "Resuelto", className: "bg-coral text-white" },
   CLOSED: { label: "Cerrado", className: "bg-mist text-ink/60" },
 };
+
+// ─── Chat ───────────────────────────────────────────────────────────────────
+/** Emojis del panel del chat, agrupados (panel propio: sin dependencias nativas). */
+export const CHAT_EMOJI_GROUPS: { label: string; emojis: string[] }[] = [
+  {
+    label: "Frecuentes",
+    emojis: ["👍", "🙏", "😊", "😂", "❤️", "👌", "🤝", "✅", "👏", "🙌", "😉", "🔥"],
+  },
+  {
+    label: "Caras",
+    emojis: ["😀", "😁", "😅", "🙂", "😍", "🤔", "😎", "😮", "😢", "😴", "😬", "🥳"],
+  },
+  {
+    label: "Trabajo",
+    emojis: ["🛠️", "🔧", "🔨", "🧰", "🪛", "🧹", "🚗", "📍", "🏠", "⏰", "📅", "💵"],
+  },
+];
+
+/** Tras cuánto tiempo sin teclear se avisa "dejó de escribir" (ms). */
+export const CHAT_TYPING_IDLE_MS = 3000;
+/** Cada cuánto, como máximo, se reenvía "escribiendo" mientras se teclea (ms). */
+export const CHAT_TYPING_THROTTLE_MS = 2000;
+/** Espera máxima del ack del servidor al enviar un mensaje (ms). */
+export const CHAT_SEND_TIMEOUT_MS = 10000;

@@ -76,5 +76,7 @@ No son componentes de UI de negocio, pero **todo `className` pasa por acá**: `V
 
 - **`dashboard/`**: `dashboard-view.tsx` + `use-dashboard.ts` (panel del profesional, renderizado por `app/professional/dashboard.tsx`). Monta `AppHeader basePath="/professional"`, sección horizontal **"Trabajos de hoy"** ("Ver todas") y **pull-to-refresh** (`RefreshControl`).
 - **`analytics/`**: `analytics-view.tsx` + `use-analytics.ts` (`react-native-gifted-charts`: `PieChart`/`BarChart`/`LineChart`).
-- **`messages/`**: `conversations-list.tsx` (lista de conversaciones), `chat-thread.tsx` (chat realtime con `socket.io-client`, ofertas, adjuntos con `expo-document-picker`).
+- **`messages/`**: `conversations-list.tsx` (lista: fecha relativa, "Cerrado", no leídos) y `chat-thread.tsx` (orquestador del hilo, rol-agnóstico). Módulo `messages/chat/`:
+  - Lógica: `use-chat-socket.ts` (conexión, resincronización al reconectar, envío con ack, "escribiendo", ofertas en vivo, cierre), `use-chat-thread.ts` (query + mensajes optimistas con reintento + ofertas + adjuntos + leído agrupado), `chat.helpers.ts`, `chat.types.ts`.
+  - Presentación: `chat-header` (contraparte, servicio, "escribiendo…"/"Conectando…", acceso a la reserva), `chat-day-separator`, `message-bubble` (enviando/enviado/leído/falló), `offer-card` (Aceptar · Contraofertar · Rechazar), `agreement-card` (**acuerdo cerrado**: monto, fecha, PIN del cliente, ver reserva), `chat-composer` (texto, **emojis**, adjuntos, propuesta prellenada al contraofertar), `emoji-panel` (catálogo en `CHAT_EMOJI_GROUPS`), `attachment-viewer`, `typing-indicator`, `chat-closed-banner`.
 - **`notifications/`**: `notifications-view.tsx`.
