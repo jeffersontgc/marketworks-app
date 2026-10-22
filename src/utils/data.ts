@@ -400,3 +400,7 @@ export const CHAT_TYPING_IDLE_MS = 3000;
 export const CHAT_TYPING_THROTTLE_MS = 2000;
 /** Espera máxima del ack del servidor al enviar un mensaje (ms). */
 export const CHAT_SEND_TIMEOUT_MS = 10000;
+/** Mensajes por página del historial (la primera y cada "ver anteriores"). */
+export const CHAT_MESSAGES_PAGE_SIZE = 30;
+/** Agrupa la recarga de la lista de chats ante una ráfaga de mensajes (ms). */
+export const CONVERSATIONS_REFRESH_DEBOUNCE_MS = 800;

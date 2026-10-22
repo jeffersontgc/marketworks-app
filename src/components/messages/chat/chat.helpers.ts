@@ -42,6 +42,22 @@ const toThreadMessage = (pending: PendingMessage, myUuid?: string): ChatThreadMe
 });
 
 /**
+ * Une el historial ya cargado ("ver anteriores") con la página más reciente:
+ * sin duplicados y en orden cronológico (las páginas se solapan al recargar).
+ */
+export const combineMessagePages = (
+  olderMessages: ChatMessage[],
+  latestMessages: ChatMessage[],
+): ChatMessage[] => {
+  if (olderMessages.length === 0) return latestMessages;
+  const byUuid = new Map<string, ChatMessage>();
+  [...olderMessages, ...latestMessages].forEach((message) => byUuid.set(message.uuid, message));
+  return [...byUuid.values()].sort(
+    (first, second) => new Date(first.createdAt).getTime() - new Date(second.createdAt).getTime(),
+  );
+};
+
+/**
  * Hilo visible = servidor + socket (sin duplicar) + pendientes locales.
  * Los estados de oferta del socket pisan a los del servidor, y los mensajes
  * propios cuentan como leídos solo si son ANTERIORES a la última lectura del

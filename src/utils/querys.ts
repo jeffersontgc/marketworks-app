@@ -1292,9 +1292,31 @@ export const CREATE_CUSTOMER_PORTAL = gql`
 `;
 
 // ─── Chat ──────────────────────────────────────────────────────────────────
-/** Hilo completo: participantes, reserva (estado, precio, PIN del cliente) y mensajes. */
+const CHAT_MESSAGE_FIELDS = gql`
+  fragment ChatMessageFields on Message {
+    uuid
+    type
+    messageText
+    offerAmount
+    offerStatus
+    isRead
+    createdAt
+    sender {
+      uuid
+      firstname
+    }
+    files {
+      uuid
+      fileUrl
+      fileType
+    }
+  }
+`;
+
+/** Hilo: participantes, reserva (estado, precio, PIN del cliente) y la página de mensajes más reciente. */
 export const CONVERSATION_DETAIL = gql`
-  query ConversationDetail($uuid: String!) {
+  ${CHAT_MESSAGE_FIELDS}
+  query ConversationDetail($uuid: String!, $take: Int!) {
     conversation(uuid: $uuid) {
       uuid
       type
@@ -1324,22 +1346,26 @@ export const CONVERSATION_DETAIL = gql`
         pictureProfile
         isVerified
       }
-      messages {
-        uuid
-        type
-        messageText
-        offerAmount
-        offerStatus
-        isRead
-        createdAt
-        sender {
-          uuid
-          firstname
+      messagePage(take: $take) {
+        hasMore
+        data {
+          ...ChatMessageFields
         }
-        files {
-          uuid
-          fileUrl
-          fileType
+      }
+    }
+  }
+`;
+
+/** Mensajes anteriores a `beforeUuid` (el más antiguo que ya se muestra). */
+export const CONVERSATION_MESSAGES_PAGE = gql`
+  ${CHAT_MESSAGE_FIELDS}
+  query ConversationMessagesPage($uuid: String!, $take: Int!, $beforeUuid: String!) {
+    conversation(uuid: $uuid) {
+      uuid
+      messagePage(take: $take, beforeUuid: $beforeUuid) {
+        hasMore
+        data {
+          ...ChatMessageFields
         }
       }
     }

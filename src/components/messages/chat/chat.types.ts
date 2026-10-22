@@ -57,7 +57,13 @@ export interface ChatConversation {
     startPin?: string | null;
     service?: { title: string } | null;
   } | null;
-  messages: ChatMessage[];
+  messagePage: ChatMessagesPage;
+}
+
+/** Página del historial en orden cronológico; `hasMore` = hay más antiguos. */
+export interface ChatMessagesPage {
+  data: ChatMessage[];
+  hasMore: boolean;
 }
 
 /** Elemento de la lista del hilo: separador de día o mensaje. */

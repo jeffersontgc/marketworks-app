@@ -1,7 +1,6 @@
 import React from "react";
-import { io, type Socket } from "socket.io-client";
-import { getToken } from "@/lib/auth-token";
-import { API_URL } from "@/lib/config";
+import type { Socket } from "socket.io-client";
+import { createChatSocket } from "@/lib/chat-socket";
 import { OfferStatus } from "@/graphql/enums";
 import {
   CHAT_SEND_TIMEOUT_MS,
@@ -38,6 +37,8 @@ export interface ChatSocketHandlers {
   onIncomingMessage: () => void;
   /** Se aceptó una oferta: cambió la reserva (precio, estado, PIN). */
   onOfferAccepted: () => void;
+  /** El servidor cortó el socket porque venció el token. */
+  onSessionExpired: () => void;
 }
 
 /**
@@ -72,80 +73,75 @@ export const useChatSocket = (
 
   React.useEffect(() => {
     if (!conversationUuid || !myUuid) return;
-    let socket: Socket | null = null;
-    let isCancelled = false;
     let hasConnectedBefore = false;
+    const socket = createChatSocket();
+    socketRef.current = socket;
 
     const clearRemoteTyping = () => {
       if (remoteTypingTimerRef.current) clearTimeout(remoteTypingTimerRef.current);
       setIsOtherTyping(false);
     };
 
-    void (async () => {
-      const token = await getToken();
-      if (!token || isCancelled) return;
-      socket = io(`${API_URL}/conversations`, { auth: { token }, transports: ["websocket"] });
-      socketRef.current = socket;
+    socket.on("connect", () => {
+      setIsConnected(true);
+      socket.emit("join_conversation", { conversationUuid });
+      socket.emit("read_conversation", { conversationUuid });
+      if (hasConnectedBefore) handlersRef.current.onResync();
+      hasConnectedBefore = true;
+    });
+    socket.on("disconnect", () => setIsConnected(false));
+    // Corte del servidor: socket.io no reconecta solo; la siguiente consulta
+    // resuelve la sesión (la app cierra sesión ante UNAUTHENTICATED).
+    socket.on("session_expired", () => handlersRef.current.onSessionExpired());
 
-      socket.on("connect", () => {
-        setIsConnected(true);
-        socket?.emit("join_conversation", { conversationUuid });
-        socket?.emit("read_conversation", { conversationUuid });
-        if (hasConnectedBefore) handlersRef.current.onResync();
-        hasConnectedBefore = true;
-      });
-      socket.on("disconnect", () => setIsConnected(false));
+    socket.on("new_message", (message: ChatMessage) => {
+      setLiveMessages((previous) =>
+        previous.some((item) => item.uuid === message.uuid) ? previous : [...previous, message],
+      );
+      if (message.sender?.uuid !== myUuid) {
+        clearRemoteTyping();
+        socket.emit("read_conversation", { conversationUuid });
+        handlersRef.current.onIncomingMessage();
+      }
+    });
 
-      socket.on("new_message", (message: ChatMessage) => {
-        setLiveMessages((previous) =>
-          previous.some((item) => item.uuid === message.uuid) ? previous : [...previous, message],
+    socket.on("messages_read", (payload: { readerUuid?: string; readAt?: string }) => {
+      if (payload?.readerUuid && payload.readerUuid !== myUuid) {
+        setReadByOtherAt(payload.readAt ?? new Date().toISOString());
+      }
+    });
+
+    socket.on("offers_updated", (event: OffersUpdatedEvent) => {
+      setOfferStatusByUuid((previous) => ({
+        ...previous,
+        ...Object.fromEntries(event.offers.map((offer) => [offer.uuid, offer.offerStatus])),
+      }));
+      if (event.offers.some((offer) => offer.offerStatus === OfferStatus.Accepted)) {
+        handlersRef.current.onOfferAccepted();
+      }
+    });
+
+    socket.on("typing", (payload: { userUuid?: string; isTyping?: boolean }) => {
+      if (!payload?.userUuid || payload.userUuid === myUuid) return;
+      if (remoteTypingTimerRef.current) clearTimeout(remoteTypingTimerRef.current);
+      setIsOtherTyping(!!payload.isTyping);
+      if (payload.isTyping) {
+        remoteTypingTimerRef.current = setTimeout(
+          () => setIsOtherTyping(false),
+          REMOTE_TYPING_TIMEOUT_MS,
         );
-        if (message.sender?.uuid !== myUuid) {
-          clearRemoteTyping();
-          socket?.emit("read_conversation", { conversationUuid });
-          handlersRef.current.onIncomingMessage();
-        }
-      });
+      }
+    });
 
-      socket.on("messages_read", (payload: { readerUuid?: string; readAt?: string }) => {
-        if (payload?.readerUuid && payload.readerUuid !== myUuid) {
-          setReadByOtherAt(payload.readAt ?? new Date().toISOString());
-        }
-      });
-
-      socket.on("offers_updated", (event: OffersUpdatedEvent) => {
-        setOfferStatusByUuid((previous) => ({
-          ...previous,
-          ...Object.fromEntries(event.offers.map((offer) => [offer.uuid, offer.offerStatus])),
-        }));
-        if (event.offers.some((offer) => offer.offerStatus === OfferStatus.Accepted)) {
-          handlersRef.current.onOfferAccepted();
-        }
-      });
-
-      socket.on("typing", (payload: { userUuid?: string; isTyping?: boolean }) => {
-        if (!payload?.userUuid || payload.userUuid === myUuid) return;
-        if (remoteTypingTimerRef.current) clearTimeout(remoteTypingTimerRef.current);
-        setIsOtherTyping(!!payload.isTyping);
-        if (payload.isTyping) {
-          remoteTypingTimerRef.current = setTimeout(
-            () => setIsOtherTyping(false),
-            REMOTE_TYPING_TIMEOUT_MS,
-          );
-        }
-      });
-
-      socket.on("conversation_updated", (payload: { isClosed?: boolean }) => {
-        if (payload?.isClosed) setIsClosedLive(true);
-      });
-    })();
+    socket.on("conversation_updated", (payload: { isClosed?: boolean }) => {
+      if (payload?.isClosed) setIsClosedLive(true);
+    });
 
     return () => {
-      isCancelled = true;
       if (remoteTypingTimerRef.current) clearTimeout(remoteTypingTimerRef.current);
       if (typingIdleTimerRef.current) clearTimeout(typingIdleTimerRef.current);
-      socket?.emit("leave_conversation", { conversationUuid });
-      socket?.disconnect();
+      socket.emit("leave_conversation", { conversationUuid });
+      socket.disconnect();
       socketRef.current = null;
     };
   }, [conversationUuid, myUuid]);
