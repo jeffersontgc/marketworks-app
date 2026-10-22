@@ -1,11 +1,4 @@
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React from "react";
 import { Animated, Easing } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -39,10 +32,10 @@ interface ToastApi {
   info: (message: string) => void;
 }
 
-const ToastContext = createContext({} as ToastApi);
+const ToastContext = React.createContext({} as ToastApi);
 
 /** Notificaciones (toasts) estandarizadas de la app. */
-export const useToast = (): ToastApi => useContext(ToastContext);
+export const useToast = (): ToastApi => React.useContext(ToastContext);
 
 const DURATION = 2600;
 
@@ -53,11 +46,21 @@ const DURATION = 2600;
  */
 const ToastProvider = ({ children }: { children: React.ReactNode }) => {
   const insets = useSafeAreaInsets();
-  const [toast, setToast] = useState<ToastState | null>(null);
-  const anim = useRef(new Animated.Value(0)).current;
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [toast, setToast] = React.useState<ToastState | null>(null);
+  // Instancia estable del valor animado: estado con inicializador diferido
+  // (leer un ref durante el render rompe las reglas de React).
+  const [anim] = React.useState<Animated.Value>(() => new Animated.Value(0));
+  const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const hide = useCallback(() => {
+  // Limpieza: que un toast pendiente no dispare tras desmontar el provider.
+  React.useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  const hide = React.useCallback(() => {
     Animated.timing(anim, {
       toValue: 0,
       duration: 200,
@@ -67,7 +70,7 @@ const ToastProvider = ({ children }: { children: React.ReactNode }) => {
     });
   }, [anim]);
 
-  const show = useCallback(
+  const show = React.useCallback(
     (message: string, type: ToastType = "info") => {
       if (timer.current) clearTimeout(timer.current);
       setToast({ message, type });
@@ -82,7 +85,7 @@ const ToastProvider = ({ children }: { children: React.ReactNode }) => {
     [anim, hide],
   );
 
-  const api = useMemo<ToastApi>(
+  const api = React.useMemo<ToastApi>(
     () => ({
       show,
       success: (m) => show(m, "success"),

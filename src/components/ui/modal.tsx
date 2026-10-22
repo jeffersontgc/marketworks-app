@@ -16,13 +16,10 @@ interface Props {
  * que no tape los inputs (ej. PIN).
  */
 const Modal: React.FC<Props> = ({ open, onClose, title, children }) => {
-  const [kbHeight, setKbHeight] = React.useState(0);
+  const [kbHeight, setKbHeight] = React.useState<number>(0);
 
   React.useEffect(() => {
-    if (!open) {
-      setKbHeight(0);
-      return;
-    }
+    if (!open) return;
     const showEvt = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
     const hideEvt = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
     const showSub = Keyboard.addListener(showEvt, (e) =>
@@ -32,6 +29,8 @@ const Modal: React.FC<Props> = ({ open, onClose, title, children }) => {
     return () => {
       showSub.remove();
       hideSub.remove();
+      // Al cerrar con el teclado abierto no llega "hide": se limpia aquí.
+      setKbHeight(0);
     };
   }, [open]);
 

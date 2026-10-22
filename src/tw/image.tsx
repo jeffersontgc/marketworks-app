@@ -3,6 +3,7 @@ import React from "react";
 import { StyleSheet } from "react-native";
 import Animated from "react-native-reanimated";
 import { Image as RNImage } from "expo-image";
+import { asCssStyleTarget } from "./css-style-target";
 
 const AnimatedExpoImage = Animated.createAnimatedComponent(RNImage);
 
@@ -27,10 +28,13 @@ function CSSImage(props: React.ComponentProps<typeof AnimatedExpoImage>) {
   );
 }
 
+// Ver `asCssStyleTarget`: tipar expo-image completo desborda a TypeScript.
+const CssStyleImage = asCssStyleTarget(CSSImage);
+
 export const Image = (
   props: React.ComponentProps<typeof CSSImage> & { className?: string }
 ) => {
-  return useCssElement(CSSImage, props, { className: "style" });
+  return useCssElement(CssStyleImage, props, { className: "style" });
 };
 
 Image.displayName = "CSS(Image)";

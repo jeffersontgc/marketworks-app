@@ -1,10 +1,4 @@
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import React from "react";
 import { gql, useMutation, useQuery } from "@apollo/client";
 import { useRouter } from "expo-router";
 import { getToken, setToken, clearToken } from "@/lib/auth-token";
@@ -73,8 +67,8 @@ const ME_QUERY = gql`
   }
 `;
 
-const AuthContext = createContext({} as AuthContextProps);
-export const useAuth = (): AuthContextProps => useContext(AuthContext);
+const AuthContext = React.createContext({} as AuthContextProps);
+export const useAuth = (): AuthContextProps => React.useContext(AuthContext);
 
 const dashboardFor = (role?: string | null) =>
   role === UserRole.Professional
@@ -83,10 +77,10 @@ const dashboardFor = (role?: string | null) =>
 
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Usuario devuelto por login/registro: se muestra mientras llega `me`.
+  const [sessionUser, setSessionUser] = React.useState<User | null>(null);
   // null = aún no sabemos si hay token; true/false = resuelto.
-  const [hasToken, setHasToken] = useState<boolean | null>(null);
+  const [hasToken, setHasToken] = React.useState<boolean | null>(null);
 
   const [loginMutation] = useMutation(LOGIN_MUTATION);
   const [registerClientMutation] = useMutation(REGISTER_CLIENT_MUTATION);
@@ -101,119 +95,127 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     fetchPolicy: "network-only",
   });
 
-  // Al montar: ¿hay token guardado?
-  useEffect(() => {
-    getToken().then((t) => setHasToken(!!t));
+  // Al montar: ¿hay token guardado? (se ignora si el provider se desmontó)
+  React.useEffect(() => {
+    let isMounted = true;
+    getToken().then((token) => {
+      if (isMounted) setHasToken(!!token);
+    });
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  // Estado derivado de ME (o ausencia de token) → resuelve loading.
-  // En error (red o sesión inválida) resolvemos igual para no colgar el splash;
-  // el errorLink maneja el redirect en UNAUTHENTICATED.
-  useEffect(() => {
-    if (hasToken === false) {
-      setUser(null);
-      setLoading(false);
-    } else if (data?.me) {
-      setUser(data.me as User);
-      setLoading(false);
-    } else if (error) {
-      setLoading(false);
-    }
-  }, [hasToken, data, error]);
-
   // Sesión expirada (UNAUTHENTICATED desde el errorLink).
-  useEffect(() => {
+  React.useEffect(() => {
     setOnUnauthenticated(() => {
-      setUser(null);
+      setSessionUser(null);
       setHasToken(false);
       router.replace("/login");
     });
     return () => setOnUnauthenticated(null);
   }, [router]);
 
-  const finishAuth = async (
-    payload: AuthPayload | null | undefined,
-  ): Promise<AuthResult> => {
-    if (!payload?.accessToken) {
-      return { error: true, message: "No se recibió token del servidor" };
-    }
-    await setToken(payload.accessToken);
-    setUser(payload.user);
-    setHasToken(true);
-    router.replace(dashboardFor(payload.user.role?.value) as never);
-    return { error: false };
-  };
+  // Derivados (sin copiarlos a estado con un efecto): sin token no hay usuario;
+  // con token, manda `me` y, mientras llega, el usuario del login. En error de
+  // `me` se deja de cargar igual para no colgar el splash (el errorLink
+  // redirige si fue UNAUTHENTICATED).
+  const me = (data?.me as User | undefined) ?? null;
+  const user = hasToken === false ? null : (me ?? sessionUser);
+  const loading = hasToken === null || (hasToken && !user && !error);
 
-  const signIn = async (input: LoginInput): Promise<AuthResult> => {
-    try {
-      const res = await loginMutation({ variables: { input } });
-      return finishAuth(res.data?.login);
-    } catch (err: any) {
-      return {
-        error: true,
-        message: friendlyError(err, "No se pudo iniciar sesión. Intente de nuevo."),
-      };
-    }
-  };
+  const finishAuth = React.useCallback(
+    async (payload: AuthPayload | null | undefined): Promise<AuthResult> => {
+      if (!payload?.accessToken) {
+        return { error: true, message: "No se recibió token del servidor" };
+      }
+      await setToken(payload.accessToken);
+      setSessionUser(payload.user);
+      setHasToken(true);
+      router.replace(dashboardFor(payload.user.role?.value) as never);
+      return { error: false };
+    },
+    [router],
+  );
 
-  const signInWithGoogle = async (idToken: string): Promise<AuthResult> => {
-    try {
-      const res = await googleMutation({ variables: { idToken } });
-      return finishAuth(res.data?.loginWithGoogle);
-    } catch (err: any) {
-      return {
-        error: true,
-        message: friendlyError(err, "No se pudo entrar con Google. Intente de nuevo."),
-      };
-    }
-  };
+  const signIn = React.useCallback(
+    async (input: LoginInput): Promise<AuthResult> => {
+      try {
+        const res = await loginMutation({ variables: { input } });
+        return finishAuth(res.data?.login);
+      } catch (err) {
+        return {
+          error: true,
+          message: friendlyError(err, "No se pudo iniciar sesión. Intente de nuevo."),
+        };
+      }
+    },
+    [loginMutation, finishAuth],
+  );
 
-  const signUpClient = async (input: RegisterInput): Promise<AuthResult> => {
-    try {
-      const res = await registerClientMutation({ variables: { input } });
-      return finishAuth(res.data?.registerClient);
-    } catch (err: any) {
-      return {
-        error: true,
-        message: friendlyError(err, "No se pudo crear la cuenta. Intente de nuevo."),
-      };
-    }
-  };
+  const signInWithGoogle = React.useCallback(
+    async (idToken: string): Promise<AuthResult> => {
+      try {
+        const res = await googleMutation({ variables: { idToken } });
+        return finishAuth(res.data?.loginWithGoogle);
+      } catch (err) {
+        return {
+          error: true,
+          message: friendlyError(err, "No se pudo entrar con Google. Intente de nuevo."),
+        };
+      }
+    },
+    [googleMutation, finishAuth],
+  );
 
-  const signUpProfessional = async (
-    input: RegisterInput,
-  ): Promise<AuthResult> => {
-    try {
-      const res = await registerProfessionalMutation({ variables: { input } });
-      return finishAuth(res.data?.registerProfessional);
-    } catch (err: any) {
-      return {
-        error: true,
-        message: friendlyError(err, "No se pudo crear la cuenta. Intente de nuevo."),
-      };
-    }
-  };
+  const signUpClient = React.useCallback(
+    async (input: RegisterInput): Promise<AuthResult> => {
+      try {
+        const res = await registerClientMutation({ variables: { input } });
+        return finishAuth(res.data?.registerClient);
+      } catch (err) {
+        return {
+          error: true,
+          message: friendlyError(err, "No se pudo crear la cuenta. Intente de nuevo."),
+        };
+      }
+    },
+    [registerClientMutation, finishAuth],
+  );
 
-  const signOut = async (): Promise<void> => {
+  const signUpProfessional = React.useCallback(
+    async (input: RegisterInput): Promise<AuthResult> => {
+      try {
+        const res = await registerProfessionalMutation({ variables: { input } });
+        return finishAuth(res.data?.registerProfessional);
+      } catch (err) {
+        return {
+          error: true,
+          message: friendlyError(err, "No se pudo crear la cuenta. Intente de nuevo."),
+        };
+      }
+    },
+    [registerProfessionalMutation, finishAuth],
+  );
+
+  const signOut = React.useCallback(async (): Promise<void> => {
     try {
       await logoutMutation();
     } catch {
       // si el backend falla, igual cerramos sesión localmente
     }
     await clearToken();
-    setUser(null);
+    setSessionUser(null);
     setHasToken(false);
     router.replace("/login");
-  };
+  }, [logoutMutation, router]);
 
-  const updateSession = async (): Promise<void> => {
-    if (await getToken()) {
-      const { data: refetched } = await refetch();
-      if (refetched?.me) setUser(refetched.me as User);
-    }
-  };
+  // Re-consulta `me`: el usuario expuesto se actualiza solo (es derivado).
+  const updateSession = React.useCallback(async (): Promise<void> => {
+    if (await getToken()) await refetch();
+  }, [refetch]);
 
-  const value = useMemo(
+  const value = React.useMemo(
     () => ({
       user,
       loading,
@@ -224,8 +226,16 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       signOut,
       updateSession,
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [user, loading],
+    [
+      user,
+      loading,
+      signIn,
+      signInWithGoogle,
+      signUpClient,
+      signUpProfessional,
+      signOut,
+      updateSession,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

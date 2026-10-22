@@ -6,6 +6,7 @@ import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import { useAuth } from "@/context/auth";
 import { useToast } from "@/context/toast";
 import { uploadFile } from "@/lib/upload";
+import { friendlyError } from "@/lib/errors";
 import {
   SERVICE_PRICE_TYPES,
   NEGOTIABLE_PRICE,
@@ -22,6 +23,7 @@ import {
   UPDATE_SERVICE,
 } from "@/utils/querys";
 import type { AttrValues } from "@/components/professional/service-attributes-form";
+import { buildAttrValues } from "./use-service-form.helpers";
 
 interface Service {
   uuid: string;
@@ -84,27 +86,29 @@ export const useServiceForm = () => {
   const [createService] = useMutation(CREATE_SERVICE);
   const [updateService] = useMutation(UPDATE_SERVICE);
 
-  const [title, setTitle] = React.useState("");
-  const [description, setDescription] = React.useState("");
+  const [title, setTitle] = React.useState<string>("");
+  const [description, setDescription] = React.useState<string>("");
   const [photo, setPhoto] = React.useState<string | null>(null);
-  const [uploadingPhoto, setUploadingPhoto] = React.useState(false);
-  const [priceType, setPriceType] = React.useState(SERVICE_PRICE_TYPES[0].value);
-  const [basePrice, setBasePrice] = React.useState("");
-  const [promoEnabled, setPromoEnabled] = React.useState(false);
-  const [promoPrice, setPromoPrice] = React.useState("");
+  const [uploadingPhoto, setUploadingPhoto] = React.useState<boolean>(false);
+  const [priceType, setPriceType] = React.useState<string>(SERVICE_PRICE_TYPES[0].value);
+  const [basePrice, setBasePrice] = React.useState<string>("");
+  const [promoEnabled, setPromoEnabled] = React.useState<boolean>(false);
+  const [promoPrice, setPromoPrice] = React.useState<string>("");
   const [promoStart, setPromoStart] = React.useState<Date | null>(null);
   const [promoEnd, setPromoEnd] = React.useState<Date | null>(null);
-  const [isActive, setIsActive] = React.useState(true);
+  const [isActive, setIsActive] = React.useState<boolean>(true);
   const [schedules, setSchedules] = React.useState<DaySchedule[]>(DEFAULT_SCHEDULE);
   const [coverageUuids, setCoverageUuids] = React.useState<string[]>([]);
-  const [workUuid, setWorkUuid] = React.useState("");
+  const [workUuid, setWorkUuid] = React.useState<string>("");
   const [attrValues, setAttrValues] = React.useState<AttrValues>({});
-  const [saving, setSaving] = React.useState(false);
-  const [hydrated, setHydrated] = React.useState(false);
+  const [saving, setSaving] = React.useState<boolean>(false);
+  const [hydratedServiceUuid, setHydratedServiceUuid] = React.useState<string | null>(null);
 
-  // Hidrata el formulario cuando llega el servicio a editar.
-  React.useEffect(() => {
-    if (!isEdit || !editing || hydrated) return;
+  // Hidrata el formulario UNA vez cuando llega el servicio a editar (la query
+  // es asíncrona). Ajuste durante el render (patrón de React) en vez de un
+  // efecto: comparar por uuid evita repetirlo en cada refetch.
+  if (isEdit && editing && editing.uuid !== hydratedServiceUuid) {
+    setHydratedServiceUuid(editing.uuid);
     setTitle(editing.title);
     setDescription(editing.description);
     setPhoto(editing.photo ?? null);
@@ -116,20 +120,10 @@ export const useServiceForm = () => {
     setPromoEnd(editing.promoEndAt ? new Date(editing.promoEndAt) : null);
     setIsActive(editing.isActive);
     setSchedules(buildScheduleFromService(editing.schedules));
-    setCoverageUuids((editing.coverages ?? []).map((c) => c.uuid));
+    setCoverageUuids((editing.coverages ?? []).map((coverage) => coverage.uuid));
     setWorkUuid(editing.work?.uuid ?? "");
-    const av: AttrValues = {};
-    (editing.attributeValues ?? []).forEach((r) => {
-      av[r.attributeKey] = {
-        optionValues: r.optionValues ?? undefined,
-        valueText: r.valueText ?? undefined,
-        valueNumber: r.valueNumber ?? undefined,
-        valueBool: r.valueBool ?? undefined,
-      };
-    });
-    setAttrValues(av);
-    setHydrated(true);
-  }, [isEdit, editing, hydrated]);
+    setAttrValues(buildAttrValues(editing.attributeValues));
+  }
 
   const needsPrice = priceType !== NEGOTIABLE_PRICE;
 
@@ -167,8 +161,8 @@ export const useServiceForm = () => {
         type: "image/jpeg",
       });
       setPhoto(url);
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo subir el banner.");
+    } catch (err) {
+      toast.error(friendlyError(err, "No se pudo subir el banner."));
     } finally {
       setUploadingPhoto(false);
     }
@@ -292,8 +286,8 @@ export const useServiceForm = () => {
       }
       toast.success(isEdit ? "Servicio actualizado" : "Servicio publicado");
       router.back();
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo guardar el servicio.");
+    } catch (err) {
+      toast.error(friendlyError(err, "No se pudo guardar el servicio."));
     } finally {
       setSaving(false);
     }

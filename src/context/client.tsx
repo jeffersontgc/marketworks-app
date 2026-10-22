@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useState } from "react";
+import React from "react";
 import { useAuth } from "@/context/auth";
 
 export interface ClientLocation {
@@ -12,10 +12,10 @@ interface ClientContextProps {
   setLocation: (loc: ClientLocation | null) => void;
 }
 
-const ClientContext = createContext({} as ClientContextProps);
+const ClientContext = React.createContext({} as ClientContextProps);
 
 /** Estado transversal del cliente (selecciones de UI, no data de servidor). */
-export const useClient = (): ClientContextProps => useContext(ClientContext);
+export const useClient = (): ClientContextProps => React.useContext(ClientContext);
 
 /**
  * Provider del área cliente. Se monta en `app/client/_layout`. Arranca mínimo:
@@ -24,17 +24,20 @@ export const useClient = (): ClientContextProps => useContext(ClientContext);
  */
 const ClientProvider = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
-  const [override, setOverride] = useState<ClientLocation | null>(null);
+  const [override, setOverride] = React.useState<ClientLocation | null>(null);
+  // Primitivos: depender de `user` re-calcularía en cada refetch de `me`.
+  const profileLatitude = user?.latitude;
+  const profileLongitude = user?.longitude;
 
-  const location = useMemo<ClientLocation | null>(() => {
+  const location = React.useMemo<ClientLocation | null>(() => {
     if (override) return override;
-    if (user?.latitude != null && user?.longitude != null) {
-      return { latitude: user.latitude, longitude: user.longitude };
+    if (profileLatitude != null && profileLongitude != null) {
+      return { latitude: profileLatitude, longitude: profileLongitude };
     }
     return null;
-  }, [override, user?.latitude, user?.longitude]);
+  }, [override, profileLatitude, profileLongitude]);
 
-  const value = useMemo(
+  const value = React.useMemo(
     () => ({ location, setLocation: setOverride }),
     [location],
   );

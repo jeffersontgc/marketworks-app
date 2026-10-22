@@ -6,8 +6,10 @@ import * as Location from "expo-location";
 import { useAuth } from "@/context/auth";
 import { useToast } from "@/context/toast";
 import { uploadFile } from "@/lib/upload";
+import { friendlyError } from "@/lib/errors";
 import { WORKS, CITIES, MUNICIPALITIES, UPDATE_MY_PROFILE } from "@/utils/querys";
 import { getInitials } from "@/utils/utils";
+import type { LatLng } from "@/graphql/types";
 
 export interface InfoFormValues {
   firstname: string;
@@ -21,48 +23,40 @@ export const useInfoForm = () => {
   const { user, loading, updateSession } = useAuth();
   const toast = useToast();
 
-  const [photoUrl, setPhotoUrl] = React.useState("");
-  const [uploadingPhoto, setUploadingPhoto] = React.useState(false);
-  const [workTypeUuid, setWorkTypeUuid] = React.useState("");
-  const [cityUuid, setCityUuid] = React.useState("");
-  const [municipalityUuid, setMunicipalityUuid] = React.useState("");
-  const [handlesEmergencies, setHandlesEmergencies] = React.useState(false);
-  const [isBilingual, setIsBilingual] = React.useState(false);
-  const [languages, setLanguages] = React.useState<string[]>([]);
-  const [location, setLocation] = React.useState<{
-    latitude: number;
-    longitude: number;
-  } | null>(null);
-  const [saving, setSaving] = React.useState(false);
-  const [locating, setLocating] = React.useState(false);
-  const [hydrated, setHydrated] = React.useState(false);
+  // El layout del profesional no monta esta pantalla sin sesión (muestra el
+  // Loader o redirige), así que el estado se inicializa una sola vez desde
+  // `user`, de forma diferida: sin efecto de hidratación ni bandera `hydrated`.
+  const [photoUrl, setPhotoUrl] = React.useState<string>(() => user?.pictureProfile ?? "");
+  const [uploadingPhoto, setUploadingPhoto] = React.useState<boolean>(false);
+  const [workTypeUuid, setWorkTypeUuid] = React.useState<string>(() => user?.workType?.uuid ?? "");
+  const [cityUuid, setCityUuid] = React.useState<string>(() => user?.city?.uuid ?? "");
+  const [municipalityUuid, setMunicipalityUuid] = React.useState<string>(
+    () => user?.municipality?.uuid ?? "",
+  );
+  const [handlesEmergencies, setHandlesEmergencies] = React.useState<boolean>(
+    () => !!user?.handlesEmergencies,
+  );
+  const [isBilingual, setIsBilingual] = React.useState<boolean>(() => !!user?.isBilingual);
+  const [languages, setLanguages] = React.useState<string[]>(() =>
+    (user?.languages ?? []).filter(Boolean) as string[],
+  );
+  const [location, setLocation] = React.useState<LatLng | null>(() =>
+    user?.latitude != null && user?.longitude != null
+      ? { latitude: user.latitude, longitude: user.longitude }
+      : null,
+  );
+  const [saving, setSaving] = React.useState<boolean>(false);
+  const [locating, setLocating] = React.useState<boolean>(false);
 
-  const { control, handleSubmit, reset } = useForm<InfoFormValues>({
-    defaultValues: { firstname: "", lastname: "", phone: "", description: "" },
+  // `defaultValues` solo se lee en el primer render.
+  const { control, handleSubmit } = useForm<InfoFormValues>({
+    defaultValues: {
+      firstname: user?.firstname ?? "",
+      lastname: user?.lastname ?? "",
+      phone: user?.phone ?? "",
+      description: user?.description ?? "",
+    },
   });
-
-  React.useEffect(() => {
-    if (!user || hydrated) return;
-    reset({
-      firstname: user.firstname ?? "",
-      lastname: user.lastname ?? "",
-      phone: user.phone ?? "",
-      description: user.description ?? "",
-    });
-    setPhotoUrl(user.pictureProfile ?? "");
-    setWorkTypeUuid(user.workType?.uuid ?? "");
-    setCityUuid(user.city?.uuid ?? "");
-    setMunicipalityUuid(user.municipality?.uuid ?? "");
-    setHandlesEmergencies(!!user.handlesEmergencies);
-    setIsBilingual(!!user.isBilingual);
-    setLanguages((user.languages ?? []).filter(Boolean) as string[]);
-    setLocation(
-      user.latitude != null && user.longitude != null
-        ? { latitude: user.latitude, longitude: user.longitude }
-        : null,
-    );
-    setHydrated(true);
-  }, [user, hydrated, reset]);
 
   const { data: worksData } = useQuery(WORKS, { fetchPolicy: "cache-first" });
   const { data: citiesData } = useQuery(CITIES, { fetchPolicy: "cache-first" });
@@ -103,8 +97,8 @@ export const useInfoForm = () => {
         type: asset.mimeType ?? "image/jpeg",
       });
       setPhotoUrl(url);
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo subir la foto.");
+    } catch (err) {
+      toast.error(friendlyError(err, "No se pudo subir la foto."));
     } finally {
       setUploadingPhoto(false);
     }
@@ -155,8 +149,8 @@ export const useInfoForm = () => {
       });
       await updateSession();
       toast.success("Perfil actualizado");
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo actualizar el perfil.");
+    } catch (err) {
+      toast.error(friendlyError(err, "No se pudo actualizar el perfil."));
     } finally {
       setSaving(false);
     }

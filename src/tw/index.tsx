@@ -14,13 +14,24 @@ import {
   TouchableHighlight as RNTouchableHighlight,
   TextInput as RNTextInput,
   StyleSheet,
+  type ColorValue,
+  type ViewStyle,
 } from "react-native";
+import { asCssStyleTarget } from "./css-style-target";
+
+const CssRouterLink = asCssStyleTarget(RouterLink);
+const CssScrollView = asCssStyleTarget(RNScrollView);
+const CssAnimatedScrollView = asCssStyleTarget(Animated.ScrollView);
+const CssView = asCssStyleTarget(RNView);
+const CssText = asCssStyleTarget(RNText);
+const CssTextInput = asCssStyleTarget(RNTextInput);
+const CssPressable = asCssStyleTarget(RNPressable);
 
 // CSS-enabled Link
 export const Link = (
   props: React.ComponentProps<typeof RouterLink> & { className?: string }
 ) => {
-  return useCssElement(RouterLink, props, { className: "style" });
+  return useCssElement(CssRouterLink, props, { className: "style" });
 };
 
 Link.Trigger = RouterLink.Trigger;
@@ -40,7 +51,7 @@ export type ViewProps = React.ComponentProps<typeof RNView> & {
 };
 
 export const View = (props: ViewProps) => {
-  return useCssElement(RNView, props, { className: "style" });
+  return useCssElement(CssView, props, { className: "style" });
 };
 View.displayName = "CSS(View)";
 
@@ -48,7 +59,7 @@ View.displayName = "CSS(View)";
 export const Text = (
   props: React.ComponentProps<typeof RNText> & { className?: string }
 ) => {
-  return useCssElement(RNText, props, { className: "style" });
+  return useCssElement(CssText, props, { className: "style" });
 };
 Text.displayName = "CSS(Text)";
 
@@ -59,7 +70,7 @@ export const ScrollView = (
     contentContainerClassName?: string;
   }
 ) => {
-  return useCssElement(RNScrollView, props, {
+  return useCssElement(CssScrollView, props, {
     className: "style",
     contentContainerClassName: "contentContainerStyle",
   });
@@ -70,7 +81,7 @@ ScrollView.displayName = "CSS(ScrollView)";
 export const Pressable = (
   props: React.ComponentProps<typeof RNPressable> & { className?: string }
 ) => {
-  return useCssElement(RNPressable, props, { className: "style" });
+  return useCssElement(CssPressable, props, { className: "style" });
 };
 Pressable.displayName = "CSS(Pressable)";
 
@@ -78,7 +89,7 @@ Pressable.displayName = "CSS(Pressable)";
 export const TextInput = (
   props: React.ComponentProps<typeof RNTextInput> & { className?: string }
 ) => {
-  return useCssElement(RNTextInput, props, { className: "style" });
+  return useCssElement(CssTextInput, props, { className: "style" });
 };
 TextInput.displayName = "CSS(TextInput)";
 
@@ -90,18 +101,22 @@ export const AnimatedScrollView = (
     contentContainerClassName?: string;
   }
 ) => {
-  return useCssElement(Animated.ScrollView, props, {
+  return useCssElement(CssAnimatedScrollView, props, {
     className: "style",
     contentClassName: "contentContainerStyle",
     contentContainerClassName: "contentContainerStyle",
   });
 };
 
-// TouchableHighlight with underlayColor extraction
-function XXTouchableHighlight(
+/** NativeWind puede emitir `underlayColor` dentro del estilo (no es de ViewStyle). */
+type TouchableHighlightStyle = ViewStyle & { underlayColor?: ColorValue };
+
+// TouchableHighlight: extrae underlayColor del estilo y lo pasa como prop.
+const UnderlayTouchableHighlight = (
   props: React.ComponentProps<typeof RNTouchableHighlight>
-) {
-  const { underlayColor, ...style } = StyleSheet.flatten(props.style) || {};
+) => {
+  const { underlayColor, ...style } = (StyleSheet.flatten(props.style) ??
+    {}) as TouchableHighlightStyle;
   return (
     <RNTouchableHighlight
       underlayColor={underlayColor}
@@ -109,11 +124,12 @@ function XXTouchableHighlight(
       style={style}
     />
   );
-}
+};
+const CssTouchableHighlight = asCssStyleTarget(UnderlayTouchableHighlight);
 
 export const TouchableHighlight = (
   props: React.ComponentProps<typeof RNTouchableHighlight>
 ) => {
-  return useCssElement(XXTouchableHighlight, props, { className: "style" });
+  return useCssElement(CssTouchableHighlight, props, { className: "style" });
 };
 TouchableHighlight.displayName = "CSS(TouchableHighlight)";

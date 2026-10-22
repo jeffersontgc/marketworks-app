@@ -235,7 +235,7 @@ const ServiceForm: React.FC = () => {
             </>
           ) : (
             <Text className="font-sans text-xs text-ink/55">
-              Defina un precio base (no "A convenir") para poder crear una
+              Defina un precio base (no “A convenir”) para poder crear una
               promoción.
             </Text>
           )}
