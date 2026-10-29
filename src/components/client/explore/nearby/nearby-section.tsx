@@ -104,7 +104,7 @@ const NearbySection: React.FC<NearbySectionProps> = ({ onOpenProfessional, onOpe
           ))}
           {hasMore ? (
             <Button variant="secondary" onPress={handleOpenFullMap}>
-              Ver los {nearby.professionals.length} cerca de usted
+              {`Ver los ${nearby.professionals.length} cerca de usted`}
             </Button>
           ) : null}
         </View>

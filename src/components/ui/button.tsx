@@ -85,13 +85,38 @@ const Button: React.FC<Props> = ({
           color={variant === "secondary" ? "#1e1b2e" : "#ffffff"}
         />
       )}
-      {typeof children === "string" || loading ? (
-        <Text className={clsx("font-sans-bold text-base", VARIANT_TEXT[variant])}>
-          {loading ? (loadingText ?? children) : children}
-        </Text>
-      ) : (
-        children
-      )}
+      {(() => {
+        const textClass = clsx("font-sans-bold text-base", VARIANT_TEXT[variant]);
+        if (loading && loadingText) {
+          return <Text className={textClass}>{loadingText}</Text>;
+        }
+        if (typeof children === "string" || typeof children === "number") {
+          return <Text className={textClass}>{children}</Text>;
+        }
+        if (Array.isArray(children)) {
+          const isOnlyPrimitives = children.every(
+            (c) =>
+              typeof c === "string" ||
+              typeof c === "number" ||
+              c == null ||
+              typeof c === "boolean",
+          );
+          if (isOnlyPrimitives) {
+            return <Text className={textClass}>{children}</Text>;
+          }
+          return children.map((c, i) => {
+            if (typeof c === "string" || typeof c === "number") {
+              return (
+                <Text key={i} className={textClass}>
+                  {c}
+                </Text>
+              );
+            }
+            return c;
+          });
+        }
+        return children;
+      })()}
     </Pressable>
   );
 };

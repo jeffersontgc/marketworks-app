@@ -52,7 +52,9 @@ const NearbyEmptyState: React.FC<NearbyEmptyStateProps> = ({
       </Text>
       <View className="mt-4 flex-row flex-wrap justify-center gap-2">
         {nextRadiusKm ? (
-          <Button onPress={() => onExpandRadius(nextRadiusKm)}>Ampliar a {nextRadiusKm} km</Button>
+          <Button onPress={() => onExpandRadius(nextRadiusKm)}>
+            {`Ampliar a ${nextRadiusKm} km`}
+          </Button>
         ) : null}
         {hasFilters ? (
           <Button variant="secondary" onPress={onClearFilters}>

@@ -101,11 +101,11 @@ const CoverageMap: React.FC<Props> = ({
                 Math.max(zone.radiusKm, MIN_DRAWN_RADIUS_KM),
               )}
             >
-              <Layer type="fill" id={`${zoneKey}-fill`} style={{ fillColor: "rgba(30,27,46,0.06)" }} />
+              <Layer type="fill" id={`${zoneKey}-fill`} paint={{ "fill-color": "rgba(30,27,46,0.06)" }} />
               <Layer
                 type="line"
                 id={`${zoneKey}-line`}
-                style={{ lineColor: "rgba(30,27,46,0.35)", lineWidth: 1 }}
+                paint={{ "line-color": "rgba(30,27,46,0.35)", "line-width": 1 }}
               />
             </GeoJSONSource>
           );
@@ -118,8 +118,8 @@ const CoverageMap: React.FC<Props> = ({
               id="active-zone"
               data={buildCirclePolygon(longitude, latitude, Math.max(radiusKm, MIN_DRAWN_RADIUS_KM))}
             >
-              <Layer type="fill" id="active-fill" style={{ fillColor: "rgba(255,106,76,0.25)" }} />
-              <Layer type="line" id="active-line" style={{ lineColor: INK, lineWidth: 2 }} />
+              <Layer type="fill" id="active-fill" paint={{ "fill-color": "rgba(255,106,76,0.25)" }} />
+              <Layer type="line" id="active-line" paint={{ "line-color": INK, "line-width": 2 }} />
             </GeoJSONSource>
 
             <ViewAnnotation

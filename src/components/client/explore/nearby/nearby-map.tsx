@@ -75,15 +75,15 @@ const NearbyMap: React.FC<NearbyMapProps> = ({
           <Layer
             type="fill"
             id="nearby-radius-fill"
-            style={{ fillColor: NEARBY_MAP_COLORS.radiusFill }}
+            paint={{ "fill-color": NEARBY_MAP_COLORS.radiusFill }}
           />
           <Layer
             type="line"
             id="nearby-radius-line"
-            style={{
-              lineColor: NEARBY_MAP_COLORS.radiusLine,
-              lineWidth: 1.5,
-              lineDasharray: [2, 2],
+            paint={{
+              "line-color": NEARBY_MAP_COLORS.radiusLine,
+              "line-width": 1.5,
+              "line-dasharray": [2, 2],
             }}
           />
         </GeoJSONSource>
