@@ -35,6 +35,7 @@ export interface User {
   unreadMessages?: number | null;
   rating?: number | null;
   reviewsCount?: number | null;
+  createdAt?: string | null;
   handlesEmergencies?: boolean | null;
   isBilingual?: boolean | null;
   languages?: string[] | null;

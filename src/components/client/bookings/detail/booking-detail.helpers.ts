@@ -1,22 +1,13 @@
+import { BookingStatus } from "@/graphql/enums";
 import {
-  BOOKING_TIMELINE_STEPS,
+  BOOKING_HISTORY_STEPS,
   CALENDAR_EVENT_DURATION_MINUTES,
   CANCELLATION_REASON_LABELS,
 } from "@/utils/data";
 import type { CalendarEventInput } from "@/hook/useAddToCalendar";
-import type { CancellationSummary, ClientBookingDetail } from "./types";
+import type { BookingHistoryStep, CancellationSummary, ClientBookingDetail } from "./types";
 
 const MINUTE_MS = 60 * 1000;
-
-/** Índice del paso actual en el timeline (-1 si el estado no forma parte de él). */
-export const getTimelineStepIndex = (booking: ClientBookingDetail): number =>
-  BOOKING_TIMELINE_STEPS.findIndex((step) => step.status === booking.status);
-
-/** "Municipio, Departamento" del profesional. */
-export const getProfessionalLocation = (booking: ClientBookingDetail): string =>
-  [booking.professional.municipality?.name, booking.professional.city?.name]
-    .filter(Boolean)
-    .join(", ");
 
 /** Quién canceló (respecto al cliente que mira) y el motivo legible. */
 export const getCancellationSummary = (
@@ -48,3 +39,43 @@ export const buildBookingCalendarEvent = (
 /** Una cita ya pasada no tiene sentido agregarla al calendario. */
 export const isUpcoming = (booking: ClientBookingDetail): boolean =>
   new Date(booking.scheduledAt).getTime() > Date.now();
+
+/**
+ * Pasos de la historia con su estado visual. La hora solo existe para los
+ * pasos que el backend registra: solicitada (`createdAt`) y en curso (`startedAt`).
+ * Una cancelada muestra lo solicitado y la cancelación (no se sabe qué pasos hubo entre medio).
+ */
+export const getHistorySteps = (booking: ClientBookingDetail): BookingHistoryStep[] => {
+  const requested = BOOKING_HISTORY_STEPS[0];
+  if (booking.status === BookingStatus.Cancelled) {
+    return [
+      { ...requested, state: "done", time: booking.createdAt ?? null },
+      { ...requested, status: BookingStatus.Cancelled, label: "Cancelada", state: "cancelled", time: booking.cancelledAt ?? null },
+    ];
+  }
+  const currentIndex = BOOKING_HISTORY_STEPS.findIndex((step) => step.status === booking.status);
+  const isCompleted = booking.status === BookingStatus.Completed;
+  return BOOKING_HISTORY_STEPS.map((step, index) => {
+    const state: BookingHistoryStep["state"] =
+      index < currentIndex || (isCompleted && index === currentIndex)
+        ? "done"
+        : index === currentIndex
+          ? "current"
+          : "todo";
+    const time =
+      step.status === BookingStatus.Pending
+        ? booking.createdAt
+        : step.status === BookingStatus.InProgress
+          ? booking.startedAt
+          : null;
+    return { ...step, state, time: state === "todo" ? null : (time ?? null) };
+  });
+};
+
+/** "1 h 12 min" / "25 min" desde que empezó el trabajo. */
+export const formatElapsed = (fromIso: string, now: Date = new Date()): string => {
+  const totalMinutes = Math.max(0, Math.floor((now.getTime() - new Date(fromIso).getTime()) / MINUTE_MS));
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`;
+};

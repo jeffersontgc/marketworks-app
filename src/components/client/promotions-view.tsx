@@ -2,102 +2,105 @@ import React from "react";
 import { FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { useQuery, NetworkStatus } from "@apollo/client";
-import { Tag } from "lucide-react-native";
 import { View, Text } from "@/tw";
-import { PROMO_SERVICES } from "@/utils/querys";
 import Loader from "@/components/ui/loader";
-import ListFooter from "@/components/ui/list-footer";
-import AppHeader from "@/components/layout/app-header";
-import PromoCard from "@/components/client/explore/promo-card";
-import type { PopularService } from "@/components/client/explore/types";
+import ErrorState from "@/components/ui/error-state";
+import { friendlyError } from "@/lib/errors";
+import OriginPill from "@/components/client/explore/nearby/origin-pill";
+import OriginPicker from "@/components/client/explore/nearby/origin-picker";
+import { usePromotions } from "@/components/client/promotions/use-promotions";
+import { splitBestPromotion } from "@/components/client/promotions/promotions.helpers";
+import PromotionsTabs from "@/components/client/promotions/promotions-tabs";
+import BestPromotionCard from "@/components/client/promotions/best-promotion-card";
+import PromotionCard from "@/components/client/promotions/promotion-card";
+import PromotionsEmptyState from "@/components/client/promotions/promotions-empty-state";
+import type { PromotionItem } from "@/components/client/promotions/promotions.types";
 
-const PAGE_SIZE = 10;
+const extractPromotionKey = (promotion: PromotionItem) => promotion.service.uuid;
 
-/** Tab "Promociones": servicios con descuento vigente (Pro primero), 10 por página. */
+/**
+ * Tab "Promociones" (propuesta B de `design/promociones-propuestas.html`):
+ * pestañas "Cerca de usted" / "Mis favoritos", la mejor oferta arriba y el
+ * resto en tarjetas con el % sobre la foto.
+ */
 const PromotionsView: React.FC = () => {
   const router = useRouter();
-  const { data, loading, fetchMore, networkStatus, refetch } = useQuery(
-    PROMO_SERVICES,
-    {
-      variables: { page: 1, take: PAGE_SIZE },
-      fetchPolicy: "cache-and-network",
-      notifyOnNetworkStatusChange: true,
-    },
+  const promotions = usePromotions();
+  const [isPickerOpen, setIsPickerOpen] = React.useState<boolean>(false);
+  const { best, rest } = splitBestPromotion(promotions.promotions);
+  const isFavoritesTab = promotions.activeTab === "favorites";
+
+  const openService = React.useCallback(
+    (serviceUuid: string) => router.push(`/client/explore/${serviceUuid}`),
+    [router],
   );
+  const handleUseCurrentLocation = async () => {
+    await promotions.location.locateWithGps();
+    setIsPickerOpen(false);
+  };
 
-  const services: PopularService[] = data?.promoServices?.data ?? [];
-  const nextPage: number | null = data?.promoServices?.nextPage ?? null;
-  const loadingMore = networkStatus === NetworkStatus.fetchMore;
-  const goService = (uuid: string) => router.push(`/client/explore/${uuid}`);
-
-  const loadMore = React.useCallback(() => {
-    if (nextPage == null || loadingMore) return;
-    void fetchMore({
-      variables: { page: nextPage },
-      updateQuery: (prev, { fetchMoreResult }) => {
-        if (!fetchMoreResult) return prev;
-        return {
-          promoServices: {
-            ...fetchMoreResult.promoServices,
-            data: [
-              ...(prev.promoServices?.data ?? []),
-              ...(fetchMoreResult.promoServices?.data ?? []),
-            ],
-          },
-        };
-      },
-    });
-  }, [nextPage, loadingMore, fetchMore]);
+  const listEmpty = () => {
+    if (promotions.isLoading) return <Loader label="Buscando promociones…" />;
+    if (promotions.error) {
+      return (
+        <ErrorState
+          compact
+          message={friendlyError(promotions.error, "No se pudieron cargar las promociones.")}
+          onRetry={() => void promotions.refresh()}
+        />
+      );
+    }
+    if (best) return null;
+    return (
+      <PromotionsEmptyState tab={promotions.activeTab} onExplore={() => router.push("/client/explore")} />
+    );
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-cloud" style={{ flex: 1 }} edges={["top"]}>
-      <AppHeader basePath="/client" />
-      {loading && services.length === 0 ? (
-        <Loader label="Cargando promociones…" className="flex-1" />
-      ) : (
-        <FlatList
-          data={services}
-          keyExtractor={(s) => s.uuid}
-          renderItem={({ item }) => (
-            <PromoCard service={item} onPress={goService} />
-          )}
-          onRefresh={() => refetch()}
-          refreshing={networkStatus === NetworkStatus.refetch}
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.4}
-          contentContainerStyle={{ padding: 20, gap: 16 }}
-          showsVerticalScrollIndicator={false}
-          ListHeaderComponent={
-            <View className="pb-1">
-              <Text className="font-display text-3xl text-ink">Promociones</Text>
-              <Text className="mt-1 font-sans text-base text-ink/70">
-                Servicios con descuento por tiempo limitado.
-              </Text>
-            </View>
-          }
-          ListFooterComponent={
-            <ListFooter
-              loadingMore={loadingMore}
-              end={!loadingMore && nextPage == null && services.length > 0}
-            />
-          }
-          ListEmptyComponent={
-            <View className="mt-10 items-center rounded-3xl border border-dashed border-ink/15 bg-white p-10">
-              <View className="h-14 w-14 items-center justify-center rounded-2xl bg-mist">
-                <Tag color="#1e1b2e66" size={28} />
+      <FlatList
+        data={rest}
+        keyExtractor={extractPromotionKey}
+        renderItem={({ item }) => (
+          <PromotionCard promotion={item} isFavorite={isFavoritesTab} onOpen={openService} />
+        )}
+        ListHeaderComponent={
+          <View className="gap-3.5 pb-1">
+            <View>
+              <View className="flex-row items-center justify-between gap-2.5">
+                <Text className="font-display text-[28px] text-ink">Promociones</Text>
+                <OriginPill
+                  origin={promotions.location.origin}
+                  isLocating={promotions.location.isLocating}
+                  onPress={() => setIsPickerOpen(true)}
+                />
               </View>
-              <Text className="mt-4 font-sans font-bold text-ink">
-                Sin promociones activas
-              </Text>
-              <Text className="mt-1 text-center font-sans text-sm text-ink/60">
-                Vuelva pronto: los profesionales publican descuentos por tiempo
-                limitado.
-              </Text>
+              <Text className="font-sans text-sm text-ink/60">Descuentos por tiempo limitado.</Text>
             </View>
-          }
-        />
-      )}
+            <PromotionsTabs
+              activeTab={promotions.activeTab}
+              counts={promotions.counts}
+              onChange={promotions.setActiveTab}
+            />
+            {best ? <BestPromotionCard promotion={best} tab={promotions.activeTab} onOpen={openService} /> : null}
+          </View>
+        }
+        ListEmptyComponent={listEmpty()}
+        onRefresh={() => void promotions.refresh()}
+        refreshing={promotions.isRefreshing}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 24, gap: 10 }}
+        showsVerticalScrollIndicator={false}
+      />
+
+      <OriginPicker
+        open={isPickerOpen}
+        origin={promotions.location.origin}
+        addresses={promotions.location.addresses}
+        isLocating={promotions.location.isLocating}
+        onClose={() => setIsPickerOpen(false)}
+        onUseCurrentLocation={() => void handleUseCurrentLocation()}
+        onChooseAddress={promotions.location.chooseAddress}
+      />
     </SafeAreaView>
   );
 };

@@ -11,7 +11,8 @@ import {
 } from "@maplibre/maplibre-react-native";
 import { View, Text, Pressable } from "@/tw";
 import MapAttribution from "@/components/ui/map-attribution";
-import { DEFAULT_MAP_CENTER, MAP_RASTER_STYLE } from "@/utils/data";
+import { DEFAULT_MAP_CENTER } from "@/utils/data";
+import { useMapStyle } from "@/hook/useMapStyle";
 import { buildCirclePolygon } from "@/utils/utils";
 
 const INK = "#1e1b2e";
@@ -61,6 +62,7 @@ const CoverageMap: React.FC<Props> = ({
   initialCenter,
   existingZones = [],
 }) => {
+  const mapStyle = useMapStyle();
   const hasPoint = latitude != null && longitude != null;
   const center = hasPoint ? { latitude, longitude } : (initialCenter ?? DEFAULT_MAP_CENTER);
 
@@ -70,13 +72,16 @@ const CoverageMap: React.FC<Props> = ({
     onPick(pickedLatitude, pickedLongitude);
   };
 
+  // Mientras llega el estilo (una vez por sesión) solo el fondo, sin parpadeo.
+  if (!mapStyle) return <View className="relative h-full w-full bg-cloud" />;
+
   return (
     <View className="relative h-full w-full">
       <Map
         style={{ flex: 1 }}
-        mapStyle={MAP_RASTER_STYLE}
+        mapStyle={mapStyle}
         logo={false}
-        // El crédito de OSM va visible en <MapAttribution />, no tras el botón "i".
+        // El crédito va visible en <MapAttribution />, no tras el botón "i".
         attribution={false}
         onPress={handlePickEvent}
       >

@@ -1,7 +1,7 @@
 import React from "react";
-import ClientProfileMenu from "@/components/client/client-profile-menu";
+import ClientProfile from "@/components/client/client-profile";
 
-/** Perfil del cliente: menú de la cuenta. */
+/** Perfil del cliente. */
 export default function ClientProfileScreen() {
-  return <ClientProfileMenu />;
+  return <ClientProfile />;
 }

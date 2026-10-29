@@ -338,45 +338,6 @@ export const POPULAR_SERVICES = gql`
   }
 `;
 
-/** Servicios con promoción vigente (Pro primero + mayor descuento). Tab "Promociones". */
-export const PROMO_SERVICES = gql`
-  query PromoServices($page: Int, $take: Int) {
-    promoServices(page: $page, take: $take) {
-      total
-      currentPage
-      nextPage
-      lastPage
-      data {
-        uuid
-        title
-        photo
-        basePrice
-        promoActive
-        effectivePrice
-        professional {
-          uuid
-          firstname
-          lastname
-          pictureProfile
-          isVerified
-          rating
-          reviewsCount
-          city {
-            name
-          }
-          workType {
-            name
-          }
-        }
-        work {
-          uuid
-          name
-        }
-      }
-    }
-  }
-`;
-
 /** Perfil público de un profesional (para la vista de explorar del cliente). */
 export const PROFESSIONAL_PROFILE = gql`
   query ProfessionalProfile($uuid: String!) {
@@ -751,8 +712,10 @@ export const CLIENT_BOOKINGS = gql`
         title
         status
         scheduledAt
+        startedAt
         totalPrice
         startPin
+        cancellationReason
         service {
           uuid
           title
@@ -767,6 +730,9 @@ export const CLIENT_BOOKINGS = gql`
           isVerified
           rating
           reviewsCount
+        }
+        conversation {
+          uuid
         }
         review {
           rating
@@ -784,6 +750,16 @@ export const CLIENT_BOOKING_COUNTS = gql`
       active
       completed
       cancelled
+    }
+  }
+`;
+
+/** Trabajos del profesional (para los números de su perfil). */
+export const PROFESSIONAL_BOOKING_COUNTS = gql`
+  query ProfessionalBookingCounts {
+    myBookingCounts(asProfessional: true) {
+      active
+      completed
     }
   }
 `;
@@ -823,12 +799,6 @@ export const CLIENT_BOOKING_DETAIL = gql`
         rating
         reviewsCount
         phone
-        city {
-          name
-        }
-        municipality {
-          name
-        }
       }
       conversation {
         uuid
@@ -1328,6 +1298,7 @@ export const NEARBY_PROFESSIONALS = gql`
         reviewsCount
         workType {
           name
+          iconUrl
         }
       }
     }
@@ -1343,6 +1314,49 @@ export const TRENDING_WORKS = gql`
         uuid
         name
       }
+    }
+  }
+`;
+
+// ─── Promociones: de sus favoritos y cerca de usted ────────────────────────
+const PROMOTION_FIELDS = gql`
+  fragment PromotionFields on Promotion {
+    discountPercent
+    distanceKm
+    service {
+      uuid
+      title
+      photo
+      basePrice
+      effectivePrice
+      promoEndAt
+      professional {
+        uuid
+        firstname
+        lastname
+        pictureProfile
+        isVerified
+      }
+    }
+  }
+`;
+
+/** Promos vigentes de sus profesionales favoritos y servicios guardados (con distancia si hay punto). */
+export const FAVORITE_PROMOTIONS = gql`
+  ${PROMOTION_FIELDS}
+  query FavoritePromotions($latitude: Float, $longitude: Float) {
+    favoritePromotions(latitude: $latitude, longitude: $longitude) {
+      ...PromotionFields
+    }
+  }
+`;
+
+/** Promos vigentes dentro del radio, más cercanas primero. */
+export const NEARBY_PROMOTIONS = gql`
+  ${PROMOTION_FIELDS}
+  query NearbyPromotions($latitude: Float!, $longitude: Float!, $radiusKm: Float!) {
+    nearbyPromotions(latitude: $latitude, longitude: $longitude, radiusKm: $radiusKm) {
+      ...PromotionFields
     }
   }
 `;

@@ -1,14 +1,7 @@
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import {
-  ArrowLeft,
-  MessageSquare,
-  Star,
-  Tag,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react-native";
+import { ArrowLeft } from "lucide-react-native";
 import { useQuery, useMutation } from "@apollo/client";
 import { ScrollView, View, Text, Pressable } from "@/tw";
 import { useAuth } from "@/context/auth";
@@ -18,57 +11,17 @@ import {
   MY_NOTIFICATION_SETTINGS,
   UPDATE_NOTIFICATION_SETTINGS,
 } from "@/utils/querys";
+import {
+  CLIENT_NOTIFICATION_OPTIONS,
+  PROFESSIONAL_NOTIFICATION_OPTIONS,
+  type NotificationSettingKey,
+} from "@/utils/data";
 import Switch from "@/components/ui/switch";
 import Loader from "@/components/ui/loader";
 
-type SettingKey =
-  | "allowMessages"
-  | "allowReviews"
-  | "allowServices"
-  | "allowPromos";
-
-interface SettingRow {
-  key: SettingKey;
-  icon: LucideIcon;
-  label: string;
-  desc: string;
-}
-
-const CLIENT_ROWS: SettingRow[] = [
-  {
-    key: "allowMessages",
-    icon: MessageSquare,
-    label: "Mensajes",
-    desc: "Cuando un profesional le escribe.",
-  },
-  {
-    key: "allowPromos",
-    icon: Tag,
-    label: "Promociones",
-    desc: "Descuentos de los profesionales que sigue.",
-  },
-  {
-    key: "allowServices",
-    icon: Sparkles,
-    label: "Servicios nuevos",
-    desc: "Cuando un profesional que sigue publica un servicio.",
-  },
-];
-
-const PRO_ROWS: SettingRow[] = [
-  {
-    key: "allowMessages",
-    icon: MessageSquare,
-    label: "Mensajes",
-    desc: "Cuando un cliente le escribe.",
-  },
-  {
-    key: "allowReviews",
-    icon: Star,
-    label: "Reseñas",
-    desc: "Cuando recibe una reseña nueva.",
-  },
-];
+type SettingKey = NotificationSettingKey;
+const CLIENT_ROWS = CLIENT_NOTIFICATION_OPTIONS;
+const PRO_ROWS = PROFESSIONAL_NOTIFICATION_OPTIONS;
 
 /** Preferencias de notificación (compartida cliente/profesional). */
 const NotificationSettings: React.FC = () => {

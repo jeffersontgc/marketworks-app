@@ -1,7 +1,6 @@
 import type { LngLatBounds } from "@maplibre/maplibre-react-native";
 import {
   DEFAULT_MAP_CENTER,
-  NEARBY_RADIUS_OPTIONS_KM,
   NEARBY_TOP_RATED_MIN,
   NICARAGUA_CITY_CENTERS,
 } from "@/utils/data";
@@ -23,13 +22,14 @@ export const getRadiusBounds = (origin: ExploreOrigin, radiusKm: number): LngLat
   ];
 };
 
+/** Índice estable a partir del uuid: mismo color de avatar/portada en cada render. */
+export const getStableIndex = (uuid: string, length: number): number =>
+  [...uuid].reduce((sum, character) => sum + character.charCodeAt(0), 0) % length;
+
 /** "800 m" o "1.2 km". */
 export const formatDistance = (distanceKm: number): string =>
   distanceKm < 1 ? `${Math.round(distanceKm * METERS_PER_KM)} m` : `${distanceKm.toFixed(1)} km`;
 
-/** Siguiente radio más amplio (para "Ampliar a 20 km"), o null si ya es el máximo. */
-export const getNextRadiusKm = (radiusKm: number): number | null =>
-  NEARBY_RADIUS_OPTIONS_KM.find((option) => option > radiusKm) ?? null;
 
 /** Sin GPS: la dirección predeterminada, si no la primera, si no el centro de su ciudad. */
 export const resolveFallbackOrigin = (
@@ -73,58 +73,3 @@ export const buildNearbyVariables = (
   minRating: activeFilters.has("topRated") ? NEARBY_TOP_RATED_MIN : undefined,
 });
 
-/** Ruta del mapa completo conservando punto, radio y filtros de Explorar. */
-export const buildFullMapHref = (
-  origin: ExploreOrigin,
-  radiusKm: number,
-  activeFilters: ReadonlySet<NearbyFilterKey>,
-): string => {
-  // A mano: el URLSearchParams de React Native no es completo.
-  const query = Object.entries({
-    lat: String(origin.latitude),
-    lng: String(origin.longitude),
-    label: origin.label,
-    source: origin.source,
-    radius: String(radiusKm),
-    filters: serializeFilters(activeFilters),
-  })
-    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
-    .join("&");
-  return `/client/explore/map?${query}`;
-};
-
-const ORIGIN_SOURCES: ExploreOrigin["source"][] = ["gps", "address", "city"];
-
-/** Punto recibido por parámetros de ruta; null si falta o no es válido. */
-export const parseOriginParams = (params: {
-  lat?: string;
-  lng?: string;
-  label?: string;
-  source?: string;
-}): ExploreOrigin | null => {
-  const latitude = Number(params.lat);
-  const longitude = Number(params.lng);
-  if (!params.lat || !params.lng || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-    return null;
-  }
-  const source = ORIGIN_SOURCES.find((item) => item === params.source) ?? "city";
-  return { latitude, longitude, label: params.label || "Ubicación elegida", source };
-};
-
-/** Filtros ↔ parámetro de ruta ("availableToday,verifiedOnly") para el mapa completo. */
-export const serializeFilters = (activeFilters: ReadonlySet<NearbyFilterKey>): string =>
-  [...activeFilters].join(",");
-
-const NEARBY_FILTER_KEYS: NearbyFilterKey[] = [
-  "availableToday",
-  "verifiedOnly",
-  "handlesEmergencies",
-  "topRated",
-];
-
-export const parseFilters = (value?: string): Set<NearbyFilterKey> =>
-  new Set(
-    (value ?? "")
-      .split(",")
-      .filter((key): key is NearbyFilterKey => NEARBY_FILTER_KEYS.includes(key as NearbyFilterKey)),
-  );

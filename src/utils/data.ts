@@ -22,6 +22,10 @@ import {
   Clock3,
   BadgeCheck,
   Siren,
+  Send,
+  Navigation,
+  Wrench,
+  Flag,
 } from "lucide-react-native";
 import {
   BookingCancellationReason,
@@ -185,6 +189,18 @@ export const BOOKING_TIMELINE_STEPS: BookingStep[] = [
   { status: BookingStatus.OnTheWay, label: "En camino", icon: MapPin },
   { status: BookingStatus.InProgress, label: "En progreso", icon: Play },
   { status: BookingStatus.Completed, label: "Completada", icon: Check },
+];
+
+/**
+ * Historia de la reserva en el detalle del cliente (propuesta C de
+ * `design/detalle-reserva-propuestas.html`). Íconos y textos propios del detalle.
+ */
+export const BOOKING_HISTORY_STEPS: BookingStep[] = [
+  { status: BookingStatus.Pending, label: "Solicitada", icon: Send },
+  { status: BookingStatus.Accepted, label: "Aceptada", icon: Check },
+  { status: BookingStatus.OnTheWay, label: "En camino", icon: Navigation },
+  { status: BookingStatus.InProgress, label: "En curso", icon: Wrench },
+  { status: BookingStatus.Completed, label: "Completada", icon: Flag },
 ];
 
 // ─── Reservas del cliente ───────────────────────────────────────────────────
@@ -411,22 +427,36 @@ export const CONVERSATIONS_REFRESH_DEBOUNCE_MS = 800;
 
 // ─── Explorar: mapa "cerca de usted" ────────────────────────────────────────
 
-/** Mapa base raster de OpenStreetMap (sin API key). */
-export const MAP_RASTER_STYLE = JSON.stringify({
-  version: 8,
-  sources: {
-    osm: {
-      type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      tileSize: 256,
-      attribution: "© OpenStreetMap",
-    },
-  },
-  layers: [{ id: "osm", type: "raster", source: "osm" }],
-});
+/**
+ * Mapa base vectorial "Bright" de OpenFreeMap (gratis, sin API key ni límite
+ * de vistas). La app le aplica `MAP_PALETTE` encima (ver `utils/map-style.ts`).
+ */
+export const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/bright";
 
-/** Crédito obligatorio de los tiles de OSM (licencia ODbL): visible y enlazado. */
-export const OSM_ATTRIBUTION_LABEL = "© OpenStreetMap";
+/** Paleta tipo Google Maps sobre Bright: los pines de profesionales resaltan. */
+export const MAP_PALETTE = {
+  land: "#f8f4f0",
+  majorRoad: "#ffe082",
+  majorRoadCasing: "#e2b85c",
+  minorRoad: "#ffffff",
+  water: "#a5bfdd",
+  park: "#c8e6c9",
+};
+
+/**
+ * Capas de Bright que se ocultan: puntos de interés, aeropuertos, escudos de
+ * carreteras y flechas de sentido (compiten con los pines). Se compara por prefijo.
+ */
+export const MAP_HIDDEN_LAYER_PREFIXES = [
+  "poi_",
+  "airport",
+  "road_oneway",
+  "highway-shield",
+  "road_shield",
+];
+
+/** Crédito obligatorio de OpenFreeMap / OpenMapTiles / OpenStreetMap: visible y enlazado. */
+export const MAP_ATTRIBUTION_LABEL = "OpenFreeMap © OpenMapTiles © OpenStreetMap";
 export const OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright";
 
 /** Punto por defecto cuando no hay GPS, dirección ni ciudad conocida. */
@@ -455,17 +485,41 @@ export const NICARAGUA_CITY_CENTERS: Record<string, { latitude: number; longitud
 
 /** Colores de las capas del mapa (las capas nativas no leen las clases de Tailwind). */
 export const NEARBY_MAP_COLORS = {
-  radiusFill: "rgba(255,106,76,0.10)",
-  radiusLine: "rgba(255,106,76,0.65)",
+  radiusFill: "rgba(47,107,255,0.06)",
+  radiusLine: "rgba(47,107,255,0.45)",
 };
 
-/** Radios que el cliente puede elegir (km). */
-export const NEARBY_RADIUS_OPTIONS_KM = [2, 5, 10, 20];
+/** Deslizador del radio de búsqueda (km). */
+export const NEARBY_RADIUS_MIN_KM = 1;
+export const NEARBY_RADIUS_MAX_KM = 15;
 export const DEFAULT_NEARBY_RADIUS_KM = 10;
 /** Calificación mínima del filtro "Mejor calificados". */
 export const NEARBY_TOP_RATED_MIN = 4.5;
-/** Filas de la lista bajo el mapa en Explorar (el resto, en "Ver todos"). */
-export const NEARBY_LIST_PREVIEW_COUNT = 5;
+/** Hoja inferior de Explorar: alto plegada (px); desplegada llega bajo el buscador. */
+export const NEARBY_SHEET_COLLAPSED_HEIGHT = 330;
+/** Fondo de los avatares sin foto (cada profesional conserva siempre el mismo). */
+export const NEARBY_AVATAR_TINTS = [
+  "#1e1b2e",
+  "#3b3260",
+  "#5a3d6b",
+  "#7a3b4f",
+  "#2f4858",
+  "#4a3f2e",
+  "#2e4a3f",
+  "#603b2a",
+];
+/** Portadas de la vista Lista (sin foto del servicio, un degradado de la marca). */
+export const NEARBY_COVER_GRADIENTS: [string, string][] = [
+  ["#ff6a4c", "#e0492a"],
+  ["#1e1b2e", "#3b3260"],
+  ["#2f4858", "#1e1b2e"],
+  ["#7a3b4f", "#ff6a4c"],
+  ["#3b3260", "#ff6a4c"],
+  ["#2e4a3f", "#2f4858"],
+];
+
+/** Filtros activos al abrir Explorar (la propuesta B arranca con "Disponible hoy"). */
+export const NEARBY_DEFAULT_FILTERS: NearbyFilterKey[] = ["availableToday"];
 
 export const NEARBY_FILTER_OPTIONS: { key: NearbyFilterKey; label: string; icon: LucideIcon }[] = [
   { key: "availableToday", label: "Disponible hoy", icon: Clock3 },
@@ -473,3 +527,33 @@ export const NEARBY_FILTER_OPTIONS: { key: NearbyFilterKey; label: string; icon:
   { key: "handlesEmergencies", label: "Emergencias", icon: Siren },
   { key: "topRated", label: `${NEARBY_TOP_RATED_MIN}★ o más`, icon: Star },
 ];
+
+// ─── Notificaciones: opciones por rol (pantalla de ajustes y resumen del perfil) ──
+
+export type NotificationSettingKey = "allowMessages" | "allowReviews" | "allowServices" | "allowPromos";
+
+export interface NotificationOption {
+  key: NotificationSettingKey;
+  icon: LucideIcon;
+  label: string;
+  desc: string;
+}
+
+export const CLIENT_NOTIFICATION_OPTIONS: NotificationOption[] = [
+  { key: "allowMessages", icon: MessageSquare, label: "Mensajes", desc: "Cuando un profesional le escribe." },
+  { key: "allowPromos", icon: Tag, label: "Promociones", desc: "Descuentos de los profesionales que sigue." },
+  {
+    key: "allowServices",
+    icon: Sparkles,
+    label: "Servicios nuevos",
+    desc: "Cuando un profesional que sigue publica un servicio.",
+  },
+];
+
+export const PROFESSIONAL_NOTIFICATION_OPTIONS: NotificationOption[] = [
+  { key: "allowMessages", icon: MessageSquare, label: "Mensajes", desc: "Cuando un cliente le escribe." },
+  { key: "allowReviews", icon: Star, label: "Reseñas", desc: "Cuando recibe una reseña nueva." },
+];
+
+/** Documento mínimo para "Complete su perfil profesional" (los demás suman pero no bloquean). */
+export const ESSENTIAL_DOCUMENT_TYPE = "Documento de identidad";

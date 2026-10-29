@@ -57,7 +57,7 @@ const ME_QUERY = gql`
       uuid firstname lastname email phone description
       latitude longitude pictureProfile isVerified verificationStatus
       unreadNotifications unreadMessages handlesEmergencies isBilingual languages
-      rating reviewsCount
+      rating reviewsCount createdAt
       role { uuid value name status }
       workType { uuid name }
       city { uuid name }

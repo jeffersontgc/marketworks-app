@@ -1,7 +1,7 @@
 import React from "react";
-import ProfileMenu from "@/components/profile/profile-menu";
+import ProfessionalProfile from "@/components/profile/professional-profile";
 
-/** Perfil del profesional: menú de la cuenta. */
+/** Perfil del profesional. */
 export default function ProfessionalProfileScreen() {
-  return <ProfileMenu />;
+  return <ProfessionalProfile />;
 }

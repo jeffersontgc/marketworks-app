@@ -14,6 +14,11 @@
     --color-lime: var(--color-coral);
     --color-violet: var(--color-coral);
     --color-mist: var(--color-cloud);
+    --color-coral-soft: #ffe9e3;
+    --color-ok: #12805c;
+    --color-ok-soft: #e3f5ee;
+    --color-star: #f5a524;
+    --color-locate: #2f6bff;
     --font-sans: "PlusJakartaSans_400Regular";
     --font-sans-medium: "PlusJakartaSans_600SemiBold";
     --font-sans-bold: "PlusJakartaSans_700Bold";

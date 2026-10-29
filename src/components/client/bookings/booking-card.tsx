@@ -1,111 +1,77 @@
 import React from "react";
-import { Clock, KeyRound, Star, type LucideIcon } from "lucide-react-native";
 import { View, Text, Pressable } from "@/tw";
 import { Image } from "@/tw/image";
-import { BookingStatus } from "@/graphql/enums";
-import { PIN_BOOKING_STATUSES } from "@/utils/data";
-import {
-  formatBookingPrice,
-  getInitials,
-  timeLabel,
-  weekdayShortDate,
-} from "@/utils/utils";
+import { formatBookingPrice, getInitials, timeLabel, weekdayShortDate } from "@/utils/utils";
 import StatusBadge, { STATUS_LABEL } from "@/components/ui/status-badge";
-import ServicePhoto from "@/components/ui/service-photo";
 import Check from "@/components/ui/check";
+import BookingDateBlock from "./booking-date-block";
+import BookingCardAction from "./booking-card-action";
 import type { ClientBookingRow } from "./types";
-
-const CORAL = "#ff6a4c";
-const MUTED_ICON = "#1e1b2e66";
-
-interface BookingHint {
-  icon: LucideIcon;
-  text: string;
-}
-
-/** Lo próximo que el cliente tiene que hacer con la reserva, si hay algo. */
-const getBookingHint = (booking: ClientBookingRow): BookingHint | null => {
-  if (PIN_BOOKING_STATUSES.has(booking.status) && booking.startPin) {
-    return { icon: KeyRound, text: "PIN listo para iniciar" };
-  }
-  if (booking.status === BookingStatus.Completed && !booking.review) {
-    return { icon: Star, text: "Califique su experiencia" };
-  }
-  return null;
-};
 
 interface Props {
   booking: ClientBookingRow;
   onPress: (uuid: string) => void;
+  onRate: (uuid: string) => void;
 }
 
-/** Tarjeta de una reserva en "Mis reservas". Memoizada: se pinta dentro de un FlatList. */
-const BookingCard: React.FC<Props> = ({ booking, onPress }) => {
+/**
+ * Reserva en "Mis reservas" (propuesta A, agenda): la fecha al frente y, a la
+ * derecha, servicio, profesional, estado, precio y lo que haya que hacer.
+ * Memoizada: se pinta dentro de un FlatList.
+ */
+const BookingCard: React.FC<Props> = ({ booking, onPress, onRate }) => {
   const professional = booking.professional;
   const title = booking.service?.title ?? booking.title;
+  const hasAgreedPrice = booking.totalPrice != null && booking.totalPrice > 0;
   const scheduledLabel = `${weekdayShortDate(booking.scheduledAt)}, ${timeLabel(booking.scheduledAt)}`;
-  const hint = getBookingHint(booking);
 
   return (
     <Pressable
       onPress={() => onPress(booking.uuid)}
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${STATUS_LABEL(booking.status)}, ${scheduledLabel}`}
-      className="overflow-hidden rounded-3xl border border-ink/10 bg-white active:opacity-90"
+      className="flex-row gap-3 rounded-[20px] border border-ink/[0.06] bg-white p-3 active:opacity-90"
     >
-      {/* Banner del servicio (16:9) + estado sobrepuesto */}
-      <View className="relative w-full overflow-hidden" style={{ aspectRatio: 16 / 9 }}>
-        <ServicePhoto uri={booking.service?.photo} fill />
-        <View className="absolute right-3 top-3">
-          <StatusBadge status={booking.status} size="sm" />
-        </View>
-      </View>
+      <BookingDateBlock scheduledAt={booking.scheduledAt} />
 
-      <View className="p-4">
-        <Text className="font-sans-bold text-ink" numberOfLines={1}>
+      <View className="min-w-0 flex-1 gap-1">
+        <Text className="font-sans-bold text-[15px] text-ink" numberOfLines={1}>
           {title}
         </Text>
 
-        <View className="mt-1.5 flex-row items-center gap-2">
-          <View className="h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-ink">
+        <View className="flex-row items-center gap-1.5">
+          <View className="h-5 w-5 items-center justify-center overflow-hidden rounded-full bg-ink">
             {professional.pictureProfile ? (
-              <Image source={professional.pictureProfile} style={{ width: 28, height: 28 }} />
+              <Image source={professional.pictureProfile} style={{ width: 20, height: 20 }} />
             ) : (
-              <Text className="font-display text-[11px] text-white">
+              <Text className="font-display text-[8px] text-white">
                 {getInitials(professional.firstname, professional.lastname)}
               </Text>
             )}
           </View>
-          <Text className="shrink font-sans text-sm text-ink/60" numberOfLines={1}>
-            {professional.firstname} {professional.lastname}
+          <Text className="shrink font-sans text-[12.5px] text-ink/60" numberOfLines={1}>
+            {`${professional.firstname} ${professional.lastname}`}
           </Text>
           <Check verified={professional.isVerified} size="sm" />
-          {professional.reviewsCount ? (
-            <View className="flex-row items-center gap-0.5">
-              <Star color={CORAL} fill={CORAL} size={12} />
-              <Text className="font-sans text-xs text-ink/50">
-                {professional.rating?.toFixed(1)}
-              </Text>
-            </View>
-          ) : null}
         </View>
 
-        <View className="mt-3 flex-row flex-wrap items-center gap-x-4 gap-y-1">
-          <View className="flex-row items-center gap-1">
-            <Clock color={MUTED_ICON} size={14} />
-            <Text className="font-sans text-xs capitalize text-ink/55">{scheduledLabel}</Text>
-          </View>
-          <Text className="font-sans-medium text-xs text-ink/70">
+        {/* Estado y precio en la misma línea, debajo del profesional. */}
+        <View className="mt-0.5 flex-row items-center gap-2">
+          <StatusBadge status={booking.status} size="sm" />
+          <Text
+            className={
+              hasAgreedPrice ? "font-sans-bold text-sm text-ink" : "font-sans-medium text-sm text-ink/45"
+            }
+            style={{ fontVariant: ["tabular-nums"] }}
+          >
             {formatBookingPrice(booking.totalPrice)}
           </Text>
         </View>
 
-        {hint ? (
-          <View className="mt-3 flex-row items-center gap-1.5 self-start rounded-full bg-coral/10 px-2.5 py-1">
-            <hint.icon color={CORAL} size={14} />
-            <Text className="font-sans-bold text-xs text-coral">{hint.text}</Text>
-          </View>
-        ) : null}
+        {/* Lo del momento (PIN, Calificar, motivo…) en su propia línea. */}
+        <View className="flex-row">
+          <BookingCardAction booking={booking} onRate={onRate} />
+        </View>
       </View>
     </Pressable>
   );

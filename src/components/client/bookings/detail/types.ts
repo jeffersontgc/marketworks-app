@@ -1,6 +1,15 @@
 /** Tipos del detalle de reserva del cliente (espejo de `CLIENT_BOOKING_DETAIL`). */
 
 import type { BookingCancellationReason, BookingStatus } from "@/graphql/enums";
+import type { BookingStep } from "@/utils/data";
+
+/** Paso de la historia del detalle, listo para pintar. */
+export interface BookingHistoryStep extends Omit<BookingStep, "status"> {
+  status: BookingStatus;
+  state: "done" | "current" | "todo" | "cancelled";
+  /** Hora registrada del paso (solo las que el backend guarda). */
+  time: string | null;
+}
 
 export interface ClientBookingDetail {
   uuid: string;
@@ -32,8 +41,6 @@ export interface ClientBookingDetail {
     rating?: number | null;
     reviewsCount?: number | null;
     phone?: string | null;
-    city?: { name: string } | null;
-    municipality?: { name: string } | null;
   };
   conversation?: { uuid: string } | null;
   review?: {

@@ -50,7 +50,7 @@ src/
 │   ├── auth/          ← auth-screen (shell), auth-brand, client/professional-register-form, location-field (GPS), region-fields (depto+municipio)
 │   ├── client/        ← client-dashboard, explore-view (descubrimiento), search-view (búsqueda), service-detail-view, professional-profile-view, bookings-manager, client-profile-menu/info, client-addresses + use-*.ts + explore/ (secciones + filtros)
 │   ├── professional/  ← services/bookings managers + service-form, service-attributes-form, schedule-editor, subscription-manager, verification-premium-card + use-*.ts
-│   ├── profile/       ← info-form, profile-menu, section-header, circuit-pattern, coverage-manager, coverage-map (maps), documents-manager, verification-manager, profile-* + use-*.ts
+│   ├── profile/       ← info-form, account/ (perfil compartido), section-header, coverage-manager, coverage-map (maps), documents-manager, verification-manager, profile-* + use-*.ts
 │   ├── dashboard/     ← dashboard-view + use-dashboard
 │   ├── analytics/     ← analytics-view (gifted-charts) + use-analytics
 │   ├── messages/      ← chat-thread (socket.io), conversations-list

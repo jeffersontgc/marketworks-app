@@ -27,9 +27,18 @@ export interface NearbyProfessional {
     handlesEmergencies?: boolean | null;
     rating?: number | null;
     reviewsCount?: number | null;
-    workType?: { name: string } | null;
+    workType?: { name: string; iconUrl?: string | null } | null;
   };
 }
+
+/** Pedido de centrar el mapa en un pin (cada toque es un pedido nuevo). */
+export interface NearbyFocusRequest {
+  longitude: number;
+  latitude: number;
+  requestedAt: number;
+}
+
+export type NearbyViewMode = "map" | "list";
 
 export interface TrendingWork {
   growthPercent: number;
